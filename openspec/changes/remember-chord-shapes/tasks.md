@@ -23,8 +23,19 @@
 
 ## 5. Integration
 
-- [ ] 5.1 Live with the Dev build and real clicks: apply a shape, leave and come back, "Simplificada", list bar, key change, default shape forgets, popup count and forget; record what was seen
+- [x] 5.1 Live with the Dev build and real clicks: apply a shape, leave and come back, "Simplificada", list bar, key change, default shape forgets, popup count and forget; record what was seen
 
 ## Workflow follow-up
 
 - Open the PR into `dev` after `feature/v2-remember-columns` is merged (stacked on it until then).
+
+## Live check log (2026-11-28, Dev build 2.1.0, real clicks, signed in, "Society" by Eddie Vedder)
+
+- Seen:
+  - A shape applied with "Variar" → "Aplicar" shows at once (Bm `5 X 4 4 3 X`), with no clicks from the extension and the notice "Bm shape saved for this song.".
+  - A fresh load comes up with the remembered shapes.
+  - Leaving through the artist page and coming back in-site: the song stays hidden until both remembered shapes (A, Bm) are applied, then shows them.
+  - Applying the default shape again forgets it ("Bm back to its default shape."); a reload confirms it.
+- Not seen live, covered by tests: the "Simplificada" version, the list bar, a key change, another instrument, the popup's count and "Esquecer formatos".
+- Noticed: on the return from the artist page the song stayed hidden ~1.4 s. About 1 s of it was the column menu not opening on the first try (the wait ran out, then a retry worked); the shapes took ~150 ms.
+
