@@ -28,7 +28,7 @@
 
 ## 6. Builds
 
-- [ ] 6.1 Failing tests for `scripts/build.mjs` (version from package.json, Dev/Test name suffix in every locale, prod zip name, no tracked files changed); then the script and `npm run dev` watch; verify green and `git status` clean after `npm run build`
+- [x] 6.1 Failing tests for `scripts/build.mjs` (version from package.json, Dev/Test name suffix in every locale, prod zip name, no tracked files changed); then the script and `npm run dev` watch; verify green and `git status` clean after `npm run build`
 
 ## 7. Chrome Web Store publishing
 
