@@ -44,7 +44,7 @@
 ## 9. Integration
 
 - [ ] 9.1 Load the Dev build in Chrome on www.cifraclub.com.br and www.cifraclub.com: pick a split, change songs in-site, open a song in a new tab, pick on one site and open a song on the other, restart Chrome, pause, "Esquecer", "Restaurar padrões"; record what was seen
-- [ ] 9.2 `npm run check` green from a clean clone state
+- [x] 9.2 `npm run check` green from a clean clone state
 
 ## Workflow follow-up
 
