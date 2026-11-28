@@ -1,0 +1,101 @@
+# Spec Delta
+
+## Purpose
+
+Remembers the song-page display settings Cifra Club forgets between songs (the column split and the column height and width) and puts them back on every song, using the site's own controls.
+
+## ADDED Requirements
+
+### Requirement: Learn the column split from the site's menu
+The extension SHALL remember the option the user picks in the site's "Dividir em colunas" menu: "Não dividir", "Dividir na tela normal" or "Dividir em tela cheia". Only the user's own picks count; changes the extension makes itself are never learned.
+
+#### Scenario: User picks a split
+- **WHEN** the user opens "Dividir em colunas" on a song and picks "Dividir na tela normal"
+- **THEN** the extension remembers "Dividir na tela normal"
+
+#### Scenario: User turns the split off
+- **WHEN** the user picks "Não dividir"
+- **THEN** the extension remembers "Não dividir" and stops splitting songs
+
+#### Scenario: The extension's own change
+- **WHEN** the extension applies the remembered split on a new song
+- **THEN** what is remembered does not change
+
+### Requirement: Learn the column height and width
+The extension SHALL remember the "Altura da coluna" and "Largura da coluna" percentages the user sets in the same menu.
+
+#### Scenario: User makes columns taller
+- **WHEN** the user presses the plus button next to "Altura da coluna" and it shows 100%
+- **THEN** the extension remembers a column height of 100%
+
+### Requirement: Re-apply on every song page
+When the remembered split is not "Não dividir", the extension SHALL apply it, with the remembered height and width, on every song page: when a song page loads and whenever the site moves to another song without reloading.
+
+#### Scenario: Opening a song in a new tab
+- **WHEN** "Dividir na tela normal" is remembered and the user opens a song page
+- **THEN** the song shows in columns at the remembered height and width without the user opening the menu
+
+#### Scenario: Moving to another song inside the site
+- **WHEN** the user clicks another song from a song page and the site shows it without reloading
+- **THEN** the new song shows in columns at the remembered height and width
+
+#### Scenario: Nothing remembered yet
+- **WHEN** the user has never picked a split
+- **THEN** the extension changes nothing on the page
+
+### Requirement: Apply quietly
+The extension SHALL apply the remembered settings without showing the site's menu, and SHALL leave the menu closed and the page scrolled where it was.
+
+#### Scenario: Applying on load
+- **WHEN** the extension applies the split on a song page
+- **THEN** the "Dividir em colunas" menu never appears on screen and is closed afterwards
+
+### Requirement: Full-screen split without full screen
+Because a browser only enters full screen in response to the user's own click or key, the extension SHALL apply a remembered "Dividir em tela cheia" as "Dividir na tela normal" and SHALL keep "Dividir em tela cheia" as the remembered choice.
+
+#### Scenario: Remembered full-screen split
+- **WHEN** "Dividir em tela cheia" is remembered and the user opens a song
+- **THEN** the song shows in columns in the normal window and the extension still remembers "Dividir em tela cheia"
+
+### Requirement: Restore defaults forgets
+When the user presses the site's "Restaurar padrões", the extension SHALL forget the remembered split, height and width.
+
+#### Scenario: Restoring the site's defaults
+- **WHEN** the user presses "Restaurar padrões"
+- **THEN** the next song opens without a split
+
+### Requirement: Popup
+The toolbar popup SHALL show what is remembered in the site's own words, explain where to change it, and let the user pause the extension or forget what it remembered.
+
+#### Scenario: Something remembered
+- **WHEN** the user opens the popup with "Dividir na tela normal" at 100% height and 80% width remembered
+- **THEN** it shows "Dividir na tela normal", "Altura 100%" and "Largura 80%"
+
+#### Scenario: Pausing
+- **WHEN** the user switches the extension off in the popup
+- **THEN** songs open as the site shows them and nothing new is learned until it is switched back on
+
+#### Scenario: Forgetting
+- **WHEN** the user presses "Esquecer" in the popup
+- **THEN** nothing is remembered and the next song opens as the site shows it
+
+### Requirement: Settings follow the Chrome profile
+The extension SHALL store the remembered settings in the user's Chrome profile storage, synced across the profile's devices when Chrome sync is on, and SHALL keep them across browser restarts.
+
+#### Scenario: Next day
+- **WHEN** the user closes Chrome and opens a song the next day
+- **THEN** the remembered split is applied
+
+### Requirement: Privacy and permissions
+The extension SHALL ask only for storage and access to www.cifraclub.com.br, SHALL store nothing but the remembered settings and the on/off switch, and SHALL send nothing anywhere.
+
+#### Scenario: Installing
+- **WHEN** the user installs the extension
+- **THEN** Chrome asks only for access to data on www.cifraclub.com.br
+
+### Requirement: Never break the page
+When the site's controls cannot be found or do not respond, the extension SHALL leave the page as the site rendered it and SHALL try again on the next song.
+
+#### Scenario: Site markup changed
+- **WHEN** Cifra Club renames the "Dividir em colunas" control
+- **THEN** songs show as the site renders them and no error appears to the user
