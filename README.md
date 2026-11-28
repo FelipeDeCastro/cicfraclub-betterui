@@ -40,9 +40,11 @@ It shows what is remembered, in the site's own words. It also has:
 - **Esquecer**, to forget the split;
 - **Esquecer formatos**, to forget all chord shapes.
 
+After an update that brings something new, the button shows a **Novo** badge until you open it, and the popup starts with a short "Novidades" card. The first song you open also shows that card once, with **Experimentar agora**. **Ver tudo** opens a page that explains each new feature. Nothing opens by itself.
+
 ## Privacy
 
-The extension stores only your column choice, your chord shapes per song and its on/off switch, in your Chrome profile (synced to your other computers when Chrome sync is on). It collects nothing, sends nothing, and runs only on Cifra Club pages. Permissions: `storage` and the two Cifra Club sites.
+The extension stores only your column choice, your chord shapes per song and its on/off switch, in your Chrome profile (synced to your other computers when Chrome sync is on), plus whether you've seen what's new, on this computer only. It collects nothing, sends nothing, and runs only on Cifra Club pages. Permissions: `storage` and the two Cifra Club sites.
 
 ## How it works
 
@@ -73,6 +75,16 @@ npm run dev
 ```
 
 This builds `dist/dev/` and rebuilds on save. In `chrome://extensions`, turn on Developer mode, click **Load unpacked** and pick `dist/dev`. It shows up as "Cifra Club Better UI (Dev)" next to any store copy; press its reload button after each rebuild.
+
+To try what users see after an update, build an older version first, load it, then rebuild and press the extension's reload button:
+
+```bash
+npm run build:dev -- --version 1.0.10
+```
+
+```bash
+npm run build:dev
+```
 
 ```bash
 npm run check

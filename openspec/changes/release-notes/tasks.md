@@ -21,7 +21,7 @@
 
 ## 5. Words and checks
 
-- [ ] 5.1 README "What's new" note and store listing mention of the in-extension news; `build:dev --version` for testing updates; verify `npm run check`
+- [x] 5.1 README note on the badge, cards and page (store listing: privacy lines only; the news itself is not advertised, per Felipe 2026-11-28); `build:dev -- --version` for testing updates; verify `npm run check`
 - [ ] 5.2 Live with the Dev build built as 1.0.10 then 2.1.0: badge, popup card, page card on the first song, "Experimentar agora", "Ver tudo", nothing on the second song, no tab opened by itself; record what was seen
 
 ## Workflow follow-up

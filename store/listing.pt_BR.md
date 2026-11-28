@@ -35,7 +35,7 @@ TELA CHEIA
 O navegador só entra em tela cheia com um clique seu. Por isso, quando "Dividir em tela cheia" está lembrado, a extensão divide a música na tela normal; um clique no menu do site leva para a tela cheia.
 
 PRIVACIDADE
-A extensão só guarda a sua escolha de colunas, os formatos de acordes que você escolheu por música e se ela está ligada. Não coleta dados, não envia nada para lugar nenhum e só roda nas páginas do Cifra Club.
+A extensão só guarda a sua escolha de colunas, os formatos de acordes que você escolheu por música, se ela está ligada e se você já viu as novidades. Não coleta dados, não envia nada para lugar nenhum e só roda nas páginas do Cifra Club.
 
 Extensão não oficial, sem ligação com o Cifra Club. Código aberto: https://github.com/FelipeDeCastro/cicfraclub-betterui
 
@@ -58,7 +58,7 @@ Português (Brasil)
 
 ## Práticas de privacidade (aba "Privacidade")
 - **Finalidade única:** lembrar como o usuário prefere ver as cifras do Cifra Club (divisão em colunas e formatos de acordes) e aplicar essas escolhas sempre.
-- **Justificativa de `storage`:** guardar a escolha de colunas (modo, altura e largura), os formatos de acordes escolhidos por música e o botão liga/desliga.
+- **Justificativa de `storage`:** guardar a escolha de colunas (modo, altura e largura), os formatos de acordes escolhidos por música, o botão liga/desliga e se as novidades da versão já foram vistas (só neste computador).
 - **Justificativa de acesso aos sites (cifraclub.com.br, cifraclub.com):** ler a escolha feita no menu "Dividir em colunas" e reaplicá-la em cada música.
 - **Código remoto:** não usa.
 - **Coleta de dados:** nenhuma.

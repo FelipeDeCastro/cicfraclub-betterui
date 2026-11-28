@@ -35,7 +35,7 @@ FULL SCREEN
 Browsers only go full screen on your own click. So when "Dividir em tela cheia" is remembered, the extension splits the song in the normal window; one click in the site's menu takes it full screen.
 
 PRIVACY
-The extension stores only your column choice, the chord shapes you picked per song, and whether it is on. It collects no data, sends nothing anywhere and runs only on Cifra Club pages.
+The extension stores only your column choice, the chord shapes you picked per song, whether it is on, and whether you have seen what's new. It collects no data, sends nothing anywhere and runs only on Cifra Club pages.
 
 Unofficial extension, not affiliated with Cifra Club. Open source: https://github.com/FelipeDeCastro/cicfraclub-betterui
 
@@ -56,7 +56,7 @@ Same as the Portuguese listing (the site's interface is in Portuguese).
 
 ## Privacy practices
 - **Single purpose:** remember how the user likes to see Cifra Club songs (column split and chord shapes) and apply those choices every time.
-- **`storage` justification:** keep the column choice (mode, height, width), the chord shapes picked per song, and the on/off switch.
+- **`storage` justification:** keep the column choice (mode, height, width), the chord shapes picked per song, the on/off switch, and whether the release news was seen (local only).
 - **Host access justification (cifraclub.com.br, cifraclub.com):** read the choice made in the "Dividir em colunas" menu and re-apply it on each song.
 - **Remote code:** none.
 - **Data collection:** none.
