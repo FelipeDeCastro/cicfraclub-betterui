@@ -2,7 +2,7 @@
 
 ## Why
 
-Version 2.1 replaces everything v1 did and adds the column split memory, notices and chord shapes. 2.0 is never published on its own: everyone goes from v1.0.10 straight to 2.1.0. The ~116 people using v1.0.10 won't know about any of it: the Chrome Web Store has no way to message an extension's users, and "what's new" text only helps those who open the listing. Worse, 2.1 adds a host (www.cifraclub.com), so Chrome turns the extension off after the update until each user accepts it. Those who do should see right away what changed and how to use it. Otherwise the extension looks like it does nothing (v1's print-view tweaks are gone).
+Version 2.1 replaces everything v1 did and adds the column split memory and chord shapes. 2.0 is never published on its own: everyone goes from v1.0.10 straight to 2.1.0. The ~116 people using v1.0.10 won't know about any of it: the Chrome Web Store has no way to message an extension's users, and "what's new" text only helps those who open the listing. Worse, 2.1 adds a host (www.cifraclub.com), so Chrome turns the extension off after the update until each user accepts it. Those who do should see right away what changed and how to use it. Otherwise the extension looks like it does nothing (v1's print-view tweaks are gone).
 
 ## What Changes
 

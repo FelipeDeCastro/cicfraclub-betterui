@@ -23,10 +23,6 @@ FORMATOS DE ACORDES
 • Aplicar o formato padrão de novo faz a extensão esquecer aquele acorde. Os formatos ficam separados por instrumento.
 • Guarda até 400 músicas no seu perfil do Chrome; as usadas há mais tempo são esquecidas primeiro.
 
-ENQUANTO VOCÊ TOCA
-• Quando a extensão salva uma escolha sua, um aviso no estilo do próprio Cifra Club confirma: "Colunas salvas em todas as cifras.", "Formato de Bm salvo nesta cifra.".
-• A extensão nunca mexe em nada enquanto você está usando o menu ou o "Variar".
-
 NO BOTÃO DA EXTENSÃO
 • Veja o que está lembrado, com os mesmos nomes do Cifra Club.
 • Pause quando quiser tocar sem colunas.
@@ -47,7 +43,6 @@ NOVIDADES NA 2.1
 O Cifra Club ganhou um visual novo e as mudanças da versão 1 (layout da página de impressão, ocultar compositor, logo e tom) não são mais necessárias. A 2.1 é uma extensão nova:
 • Lembra a divisão em colunas em todas as músicas.
 • Lembra os seus formatos de acordes por música, inclusive na versão Simplificada e pela sua lista.
-• Avisos no estilo do Cifra Club quando uma escolha é salva.
 Ela também passa a funcionar no cifraclub.com, por isso o Chrome pode pedir que você aceite esse site uma vez. Depois da atualização, a extensão mostra as novidades uma vez, no botão dela e na primeira música que você abrir.
 
 ## Categoria

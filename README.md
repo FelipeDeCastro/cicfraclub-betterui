@@ -32,13 +32,13 @@ To change it, pick another option in the same menu. **Não dividir** or **Restau
 - **To forget a shape,** apply the default one again: it's the first shape **Variar** offers. **Restaurar** in the picker followed by **Aplicar** does the same.
 - **Up to 400 songs are kept** in your Chrome profile. When more room is needed, the songs used longest ago are forgotten first.
 
-## While you play
+## The toolbar button
 
-- **Confirmations.** When the extension saves one of your choices, a notice in Cifra Club's own style confirms it, for example "Colunas salvas em todas as cifras." or "Formato de Bm salvo nesta cifra.".
-- **The toolbar button** shows what is remembered, in the site's own words. It also has:
-  - a switch to pause the extension;
-  - **Esquecer**, to forget the split;
-  - **Esquecer formatos**, to forget all chord shapes.
+It shows what is remembered, in the site's own words. It also has:
+
+- a switch to pause the extension;
+- **Esquecer**, to forget the split;
+- **Esquecer formatos**, to forget all chord shapes.
 
 ## Privacy
 

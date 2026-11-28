@@ -21,7 +21,7 @@
 ## Decisions
 
 ### D1. One fixed list for this release
-2.0.0 is never published on its own: every existing user updates from 1.0.10 straight to 2.1.0 (Felipe, 2026-11-28). So there is no per-version catalog. `extension/src/release-notes.js` exports `NEWS = { version: '2.1.0', features: ['columns', 'notices', 'shapes'] }` and `hasNews(previousVersion, currentVersion)`. That function is true when `previousVersion` is older than `NEWS.version` and `currentVersion` is at least `NEWS.version`, comparing dotted versions numerically.
+2.0.0 is never published on its own: every existing user updates from 1.0.10 straight to 2.1.0 (Felipe, 2026-11-28). So there is no per-version catalog. `extension/src/release-notes.js` exports `NEWS = { version: '2.1.0', features: ['columns', 'shapes'] }` and `hasNews(previousVersion, currentVersion)`. That function is true when `previousVersion` is older than `NEWS.version` and `currentVersion` is at least `NEWS.version`, comparing dotted versions numerically.
 - **Single source.** Everything that shows news reads it: the badge, the popup card, the page card and the page.
 - **The next release with news** replaces `NEWS`, its messages and its media. A per-version catalog is only worth building if two releases with news ever ship to different users.
 
@@ -64,9 +64,8 @@ Rendered by the content script in a shadow root (like `notice.js`):
 - **Media.** It lives in `extension/whats-new/`. Stills come from the store captures (cropped, WebP). Clips are recorded from the live site with the Dev build (browser GIF/recording tool, then converted to WebM). Total under 1.5 MB, so the package stays small.
 
 ### D6. Messages
-Every string goes through `chrome.i18n` (pt_BR default, en). Feature lines reuse the listing's wording. Smooth song changes are not announced: they are how the extension should behave, not a feature (Felipe, 2026-11-28).
+Every string goes through `chrome.i18n` (pt_BR default, en). Feature lines reuse the listing's wording. Smooth song changes and the confirmation notices are not announced: they are how the extension should behave, not features (Felipe, 2026-11-28). A notice may be mentioned where a section explains how a feature works.
 - **columns:** "Suas colunas lembradas em todas as músicas."
-- **notices:** "Avisos no estilo do Cifra Club quando algo é salvo."
 - **shapes:** "Seus formatos de acordes, lembrados por música."
 
 ### D7. Manifest

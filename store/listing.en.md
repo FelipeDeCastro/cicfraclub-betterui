@@ -23,10 +23,6 @@ CHORD SHAPES
 • Applying the default shape again forgets that chord. Shapes are kept per instrument.
 • Keeps up to 400 songs in your Chrome profile; the ones used longest ago are forgotten first.
 
-WHILE YOU PLAY
-• When the extension saves one of your choices, a notice in Cifra Club's own style confirms it.
-• The extension never touches anything while you are using the menu or "Variar" yourself.
-
 IN THE TOOLBAR BUTTON
 • See what is remembered, in Cifra Club's own words.
 • Pause it when you want to play without columns.
@@ -47,7 +43,6 @@ WHAT'S NEW IN 2.1
 Cifra Club has a new design and version 1's changes (print-view layout, hiding composer, logo and key) are no longer needed. 2.1 is a new extension:
 • Remembers the column split on every song.
 • Remembers your chord shapes per song, also on its Simplificada version and from your list.
-• Notices in Cifra Club's style when a choice is saved.
 It now also works on cifraclub.com, so Chrome may ask you to accept that site once. After the update, the extension shows what's new once, in its button and on the first song you open.
 
 ## Category
