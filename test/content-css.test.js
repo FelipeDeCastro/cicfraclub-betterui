@@ -12,8 +12,13 @@ const rule = (selector) => {
 };
 
 describe('content.css', () => {
-  it('hides the menu while the extension works it', () => {
+  it('hides the menu and the chord picker while the extension works them', () => {
     expect(rule('html[data-cbu-applying] #chord-tools-root')).toContain('visibility: hidden');
+    expect(rule('html[data-cbu-applying] #chord-modal-root')).toContain('visibility: hidden');
+  });
+
+  it('on a fresh load, hides the chord diagrams too until their shapes are in place', () => {
+    expect(rule('html[data-cbu-pending]:not([data-cbu-arriving]) [data-chords-list]')).toMatch(/opacity: 0 !important; transition: none/);
   });
 
   // Only the song card fades: its background is the page's. The sidebar's panels have their own background, so

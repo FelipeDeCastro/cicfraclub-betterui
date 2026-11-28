@@ -1,8 +1,12 @@
 // @ts-check
 // Chord shapes: learned from the user's own "Aplicar" in the site's "Variar" picker, re-applied through the
 // same picker on every visit to the song (remember-chord-shapes, design D2, D4).
+import { APPLYING_ATTR } from './apply.js';
 import { songKeyOf } from './shapes-store.js';
-import { instrument, isApplyButton, pickerOptions, selectedOption } from './site.js';
+import {
+  applyButton, diagramMount, diagramTarget, instrument, isApplyButton, isPickerOpen, pickerOptions,
+  selectTarget, selectedOption, variarButton,
+} from './site.js';
 
 /** @param {Event} event */
 const isTrusted = (event) => event.isTrusted;
@@ -13,7 +17,7 @@ const isTrusted = (event) => event.isTrusted;
  *   prefs: import('./prefs.js').PrefsStore,
  *   store: import('./shapes-store.js').ShapesStore,
  *   isUserEvent?: (event: Event) => boolean,
- *   onSaved?: (saved: { kind: 'shape', chord: string, reset: boolean }) => void,
+ *   onSaved?: (saved: { kind: 'shape', chord: string, mount: string, reset: boolean }) => void,
  * }} options
  * @returns {() => void} stops learning
  */
@@ -32,8 +36,74 @@ export function startShapeLearning({ doc, prefs, store, isUserEvent = isTrusted,
     // The first option is the shape the song opens with: applying it again means "back to default".
     const reset = selected.mount === options[0].mount;
     store.setShape(song, inst, chord, reset ? null : selected.mount);
-    onSaved({ kind: 'shape', chord, reset });
+    onSaved({ kind: 'shape', chord, mount: selected.mount, reset });
   };
   doc.addEventListener('click', onClick, true);
   return () => doc.removeEventListener('click', onClick, true);
+}
+
+/** @param {number} ms */
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+/** @param {() => boolean} pred @param {number} timeoutMs @param {number} pollMs */
+async function until(pred, timeoutMs, pollMs) {
+  const end = Date.now() + timeoutMs;
+  while (!pred()) {
+    if (Date.now() >= end) return false;
+    await sleep(pollMs);
+  }
+  return true;
+}
+
+/**
+ * The remembered shapes for this page's instrument that its diagrams don't show yet.
+ * @param {Document} doc @param {import('./shapes-store.js').SongShapes | null} shapes @param {Set<string>} skipped
+ * @returns {[string, string][]} chord, mount
+ */
+export function pendingShapes(doc, shapes, skipped) {
+  const inst = instrument(doc);
+  const wanted = (inst && shapes?.[inst]) || {};
+  return Object.entries(wanted).filter(([chord, mount]) => {
+    if (skipped.has(chord)) return false;
+    const shown = diagramMount(doc, chord);
+    return shown !== null && shown !== mount; // a chord not on the page (another key) is left alone
+  });
+}
+
+/**
+ * Applies remembered shapes through the site's picker: diagram, "Variar", the option, "Aplicar" (design D4).
+ * The menu-hiding attribute (`data-cbu-applying`) keeps the picker out of sight (content.css).
+ * @param {Document} doc
+ * @param {[string, string][]} shapes chord, mount
+ * @param {{ pollMs: number, menuTimeoutMs: number }} timing
+ * @param {Set<string>} skipped chords whose remembered shape the picker doesn't offer (filled in)
+ * @returns {Promise<'applied' | 'not-ready' | 'failed'>}
+ */
+export async function applyShapes(doc, shapes, { pollMs, menuTimeoutMs }, skipped) {
+  const root = doc.documentElement;
+  const scroller = doc.scrollingElement ?? root;
+  const { scrollTop, scrollLeft } = scroller;
+  root.setAttribute(APPLYING_ATTR, '');
+  try {
+    for (const [chord, mount] of shapes) {
+      if (diagramMount(doc, chord) === mount) continue;
+      diagramTarget(doc, chord)?.click();
+      if (!(await until(() => !!variarButton(doc), menuTimeoutMs, pollMs))) return 'not-ready';
+      variarButton(doc)?.click();
+      if (!(await until(() => isPickerOpen(doc), menuTimeoutMs, pollMs))) return 'failed';
+      const option = pickerOptions(doc).find((o) => o.mount === mount);
+      if (option) {
+        selectTarget(option)?.click();
+        await until(() => selectedOption(doc)?.mount === mount, menuTimeoutMs, pollMs);
+      } else {
+        skipped.add(chord); // keep it remembered; "Aplicar" on the current shape just closes the picker
+      }
+      applyButton(doc)?.click();
+      await until(() => !isPickerOpen(doc) && (!option || diagramMount(doc, chord) === mount), menuTimeoutMs, pollMs);
+    }
+    return 'applied';
+  } finally {
+    scroller.scrollTop = scrollTop;
+    scroller.scrollLeft = scrollLeft;
+    root.removeAttribute(APPLYING_ATTR);
+  }
 }

@@ -85,5 +85,23 @@
   },
   "noticeClose": {
     "message": "Close"
+  },
+  "noticeShapeSaved": {
+    "message": "$CHORD$ shape saved for this song.",
+    "placeholders": {
+      "chord": {
+        "content": "$1",
+        "example": "Bm"
+      }
+    }
+  },
+  "noticeShapeReset": {
+    "message": "$CHORD$ back to its default shape.",
+    "placeholders": {
+      "chord": {
+        "content": "$1",
+        "example": "Bm"
+      }
+    }
   }
 }

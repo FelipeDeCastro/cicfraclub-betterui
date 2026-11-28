@@ -12,7 +12,7 @@
 
 ## 3. Applying shapes
 
-- [ ] 3.1 Failing tests: remembered shapes applied on load and on in-site song change before reveal, another version of the song, another instrument untouched, missing chord or shape skipped and kept, picker hidden and closed afterwards, split then shapes, shapes-only songs hidden until applied; then the applier and controller wiring; verify green
+- [x] 3.1 Failing tests: remembered shapes applied on load and on in-site song change before reveal, another version of the song, another instrument untouched, missing chord or shape skipped and kept, picker hidden and closed afterwards, split then shapes, shapes-only songs hidden until applied; then the applier and controller wiring; verify green
 
 ## 4. Popup, words, version
 

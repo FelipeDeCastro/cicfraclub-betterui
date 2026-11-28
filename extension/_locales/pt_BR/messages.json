@@ -108,5 +108,25 @@
   "noticeClose": {
     "message": "Fechar",
     "description": "Accessible name of the notice close button"
+  },
+  "noticeShapeSaved": {
+    "message": "Formato de $CHORD$ salvo nesta cifra.",
+    "description": "Notice after the user applies a chord shape; CHORD is its name, e.g. Bm",
+    "placeholders": {
+      "chord": {
+        "content": "$1",
+        "example": "Bm"
+      }
+    }
+  },
+  "noticeShapeReset": {
+    "message": "$CHORD$ voltou ao formato padrão.",
+    "description": "Notice after the user applies a chord's default shape again",
+    "placeholders": {
+      "chord": {
+        "content": "$1",
+        "example": "Bm"
+      }
+    }
   }
 }

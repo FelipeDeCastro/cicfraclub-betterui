@@ -37,7 +37,8 @@ export function installFakeChords(doc, { isHydrated, userEvent, chords = ['A', '
     applies: 0,
     plays: 0,
   };
-  const options = (/** @type {string} */ chord) => SHAPES[state.instrument][/** @type {'A'} */ (chord)] ?? [];
+  const shapes = structuredClone(SHAPES); // per page: dropShape never leaks into other tests
+  const options = (/** @type {string} */ chord) => shapes[state.instrument][/** @type {'A'} */ (chord)] ?? [];
   const resetShapes = () => { state.current = Object.fromEntries(state.chords.map((c) => [c, options(c)[0]])); };
   resetShapes();
 
@@ -107,7 +108,7 @@ export function installFakeChords(doc, { isHydrated, userEvent, chords = ['A', '
     },
     /** The picker no longer offers a shape (the site changed its list). */
     dropShape(/** @type {string} */ chord, /** @type {string} */ mount) {
-      const list = SHAPES[state.instrument][/** @type {'A'} */ (chord)];
+      const list = shapes[state.instrument][/** @type {'A'} */ (chord)];
       list.splice(list.indexOf(mount), 1);
     },
   };

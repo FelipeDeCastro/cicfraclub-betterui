@@ -30,7 +30,7 @@ describe('learning chord shapes from the picker', () => {
     fake.chords.userPick('Bm', 'X 2 4 2 3 2');
     await settle();
     expect(await store.get(SONG)).toEqual({ guitar: { Bm: 'X 2 4 2 3 2' } });
-    expect(onSaved).toHaveBeenCalledWith({ kind: 'shape', chord: 'Bm', reset: false });
+    expect(onSaved).toHaveBeenCalledWith({ kind: 'shape', chord: 'Bm', mount: 'X 2 4 2 3 2', reset: false });
   });
 
   it('forgets it when the user applies the default shape again', async () => {
@@ -39,7 +39,7 @@ describe('learning chord shapes from the picker', () => {
     fake.chords.userPick('Bm', 'X 2 4 4 3 2');
     await settle();
     expect(await store.get(SONG)).toBeNull();
-    expect(onSaved).toHaveBeenLastCalledWith({ kind: 'shape', chord: 'Bm', reset: true });
+    expect(onSaved).toHaveBeenLastCalledWith({ kind: 'shape', chord: 'Bm', mount: 'X 2 4 4 3 2', reset: true });
   });
 
   it('forgets it after "Restaurar" then "Aplicar"', async () => {
