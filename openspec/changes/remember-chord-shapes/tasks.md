@@ -2,8 +2,8 @@
 
 ## 1. Site model
 
-- [ ] 1.1 Capture the chord list and picker in `test/fixtures/` and extend the fake site (diagram click → "Variar", picker options with play buttons over their middle, label click selects, "Aplicar" changes the diagram and closes, no storage, instrument on the list); verify the fake-site tests
-- [ ] 1.2 Failing tests for the new `site.js` hooks (chord diagrams and their mounts, instrument, "Variar", picker options, selected option, default option, "Aplicar", "Restaurar"); then the hooks; verify green
+- [x] 1.1 Capture the chord list and picker in `test/fixtures/` and extend the fake site (diagram click → "Variar", picker options with play buttons over their middle, label click selects, "Aplicar" changes the diagram and closes, no storage, instrument on the list); verify the fake-site tests
+- [x] 1.2 Failing tests for the new `site.js` hooks (chord diagrams and their mounts, instrument, "Variar", picker options, selected option, default option, "Aplicar", "Restaurar"); then the hooks; verify green
 
 ## 2. Remembering shapes
 
