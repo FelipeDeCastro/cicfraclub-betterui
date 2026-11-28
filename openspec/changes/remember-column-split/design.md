@@ -50,6 +50,8 @@ One `MutationObserver` on `document.body` (childList, subtree) schedules a check
 ### D5. Hydration and retries
 The button can exist before React has wired it up. An apply attempt clicks `#full-screen` and waits up to 1 s for the radios; if they don't appear, it gives up and the next check tries again, with at most 5 attempts per song (keyed by `location.pathname`). Steppers are pressed one at a time, waiting for the value to change; at most 10 presses per stepper, stopping when the value stops changing (its limit).
 
+- **Lost clicks after a song change** (seen live on 2026-11-28). Returning to a song from the artist page, the extension's first click on `#full-screen` (13 ms after the new song appeared) was lost while the site mounted the page. The song then stayed hidden ~1.4 s: the 1 s menu wait, then a retry. Now, if the menu hasn't opened within `openRetryMs` (250 ms) and no menu is on the page at all, the extension clicks again, within the same overall `menuTimeoutMs`. It never clicks again while a menu is present, so it can't toggle one shut.
+
 ### D6. Full-screen choice applied as normal
 A remembered `fullscreen` is applied by clicking the `normal` radio (spec "Full-screen split without full screen"). The popup says so.
 

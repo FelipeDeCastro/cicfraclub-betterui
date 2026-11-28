@@ -13,6 +13,8 @@
 // - "Restaurar padrões" resets everything.
 // - The sidebar sits at the left edge in the split layout and is centered in the one-column layout (live: x 24 vs
 //   634 px). jsdom has no layout, so the aside reports those positions, plus any `translate` set on it.
+// - Right after a song change the site is still mounting the new page: a click on #full-screen within
+//   lostClicksMs is lost (seen live: the extension's first click 13 ms after the new song came to nothing).
 // Clicks before hydrate() are ignored, like React before hydration.
 import { readFileSync } from 'node:fs';
 import { installFakeChords } from './fake-chords.js';
@@ -35,7 +37,7 @@ export const isUserEvent = (event) => /** @type {any} */ (event)[USER] === true;
 export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-caroco/', closeDelayMs = 30, exitMs = 20, stepDelayMs = 0, ...chordOptions } = {}) {
   doc.body.innerHTML = fixture;
   doc.defaultView?.history.replaceState(null, '', path);
-  const state = { mode: 'none', height: LIMITS.height.initial, width: LIMITS.width.initial, open: false, closing: false, hydrated, fullscreenRequests: 0, clicksWhileClosing: 0 };
+  const state = { mode: 'none', height: LIMITS.height.initial, width: LIMITS.width.initial, open: false, closing: false, hydrated, fullscreenRequests: 0, clicksWhileClosing: 0, mountingUntil: 0, lostClicks: 0 };
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let exitTimer;
   const main = /** @type {HTMLElement} */ (doc.querySelector('.mainContainer'));
@@ -85,6 +87,7 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
     if (!state.hydrated) return;
     const target = /** @type {HTMLElement} */ (event.target);
     if (target.closest('#full-screen')) {
+      if (Date.now() < state.mountingUntil) { state.lostClicks += 1; return; }
       if (state.closing) state.clicksWhileClosing += 1;
       if (state.open) close(); else open();
       return;
@@ -151,8 +154,9 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
      * The new song arrives. With staleMs, it is first drawn with the old split, then reset (live site: ~30 ms).
      * With keepSplit, the site keeps the split (in case Cifra Club ever remembers it itself).
      */
-    goToSong(/** @type {string} */ songPath, { staleMs = 0, keepSplit = false, chords: nextChords = undefined, instrument = undefined } = {}) {
+    goToSong(/** @type {string} */ songPath, { staleMs = 0, keepSplit = false, lostClicksMs = 0, chords: nextChords = undefined, instrument = undefined } = {}) {
       doc.defaultView?.history.pushState(null, '', songPath);
+      state.mountingUntil = Date.now() + lostClicksMs;
       chords.reset({ chords: nextChords, instrument });
       clearTimeout(exitTimer);
       Object.assign(state, { open: false, closing: false });

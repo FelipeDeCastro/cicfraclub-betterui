@@ -314,6 +314,22 @@ describe('applying the remembered split', () => {
     expect(notify.mock.calls).toEqual([['noticeSizeSaved']]); // one notice for the burst
   });
 
+  it('clicks again at once when its first click is lost while the site mounts the next song', async () => {
+    fake = createFakeSite(document);
+    const timing = { ...FAST, menuTimeoutMs: 400, openRetryMs: 20, retryDelayMs: 300 };
+    notify = vi.fn();
+    controller = startController({ doc: document, prefs: await prefsWith({ split: 'normal' }), isUserEvent, timing, notify });
+    await controller.idle();
+    const started = Date.now();
+    fake.goToSong('/djavan/samurai/', { staleMs: 5, lostClicksMs: 40 });
+    await sleep(10); // the site has reset the split by now
+    expect(fake.state.mode).toBe('none');
+    expect(await eventually(() => fake.state.mode === 'normal' && !document.documentElement.hasAttribute('data-cbu-arriving'), 2000)).toBe(true);
+    expect(fake.state.lostClicks).toBeGreaterThan(0);
+    expect(Date.now() - started).toBeLessThan(250); // not the full menu wait plus a retry delay (700 ms)
+    expect(fake.state.clicksWhileClosing).toBe(0);
+  });
+
   it('applies a remembered full-screen split in the normal window and keeps remembering full screen', async () => {
     fake = createFakeSite(document);
     const prefs = await prefsWith({ split: 'fullscreen' });

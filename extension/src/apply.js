@@ -5,11 +5,14 @@ import { checkedSplit, isMenuGone, isMenuOpen, isSplitApplied, splitButton, spli
 /** On <html> while the extension works the site's menu: the menu is hidden. */
 export const APPLYING_ATTR = 'data-cbu-applying';
 
-/** @typedef {{ pollMs: number, menuTimeoutMs: number, stepTimeoutMs: number }} ApplyTiming */
+/**
+ * @typedef {{ pollMs: number, menuTimeoutMs: number, stepTimeoutMs: number, openRetryMs?: number }} ApplyTiming
+ * openRetryMs: how long a click on "Dividir em colunas" may go unanswered before it is clicked again.
+ */
 /** @typedef {'applied' | 'not-ready' | 'failed'} ApplyResult */
 
 /** @type {ApplyTiming} */
-export const APPLY_TIMING = { pollMs: 16, menuTimeoutMs: 1000, stepTimeoutMs: 500 };
+export const APPLY_TIMING = { pollMs: 16, menuTimeoutMs: 1000, stepTimeoutMs: 500, openRetryMs: 250 };
 const MAX_PRESSES = 10;
 const MAX_REOPENS = 2;
 
@@ -37,7 +40,7 @@ async function until(pred, timeoutMs, pollMs) {
  * @returns {Promise<ApplyResult>}
  */
 export async function applySplit(doc, prefs, timing = APPLY_TIMING, { onReady } = {}) {
-  const { pollMs, menuTimeoutMs, stepTimeoutMs } = timing;
+  const { pollMs, menuTimeoutMs, stepTimeoutMs, openRetryMs = 250 } = timing;
   const root = doc.documentElement;
   const scroller = doc.scrollingElement ?? root;
   const scrollTop = scroller.scrollTop;
@@ -48,10 +51,18 @@ export async function applySplit(doc, prefs, timing = APPLY_TIMING, { onReady } 
     if (isMenuOpen(doc)) return true;
     // Fading out: wait until it's gone; a click now would toggle it back open.
     if (!(await until(() => isMenuGone(doc), menuTimeoutMs, pollMs))) return false;
-    const button = splitButton(doc);
-    if (!button) return false;
-    button.click();
-    return until(() => isMenuOpen(doc), menuTimeoutMs, pollMs);
+    // Right after a song change the site may still be mounting the page and lose the click: click again
+    // soon rather than waiting the whole time, but only while no menu at all is on the page (never toggle one).
+    const deadline = Date.now() + menuTimeoutMs;
+    while (Date.now() < deadline) {
+      const button = splitButton(doc);
+      if (!button) return false;
+      button.click();
+      const wait = Math.min(openRetryMs, Math.max(0, deadline - Date.now()));
+      if (await until(() => isMenuOpen(doc), wait, pollMs)) return true;
+      if (!isMenuGone(doc)) return until(() => isMenuOpen(doc), Math.max(0, deadline - Date.now()), pollMs);
+    }
+    return false;
   };
 
   root.setAttribute(APPLYING_ATTR, '');
