@@ -56,6 +56,8 @@ export async function applySplit(doc, prefs, timing = APPLY_TIMING) {
       if (!radio) return 'failed';
       radio.click(); // checks it and fires input + change, like the user's click
       if (!(await until(() => isSplitApplied(doc), menuTimeoutMs, pollMs))) return 'failed';
+      // The site closes the menu ~350 ms after a pick, even if reopened meanwhile: wait for it.
+      await until(() => !isMenuOpen(doc), menuTimeoutMs, pollMs);
     }
     if (prefs.height != null || prefs.width != null) {
       if (!(await openMenu())) return 'failed';

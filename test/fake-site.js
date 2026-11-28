@@ -1,8 +1,9 @@
 // Emulates the behavior of Cifra Club's song page observed on 2026-11-28 (see test/fixtures/song-page.html):
 // - #full-screen toggles the "Dividir em colunas" menu, rendered into #chord-tools-root only while open.
-// - Picking a radio applies the split (data-fullscreen="true" on .mainContainer) and closes the menu.
-// - Steppers "Altura da coluna" (80%, steps of 20) and "Largura da coluna" (90%, steps of 10) clamp at
-//   their limits and are disabled while the split is "none".
+// - Picking a radio applies the split (data-fullscreen="true" on .mainContainer) at once and closes the menu
+//   ~350 ms later (closeDelayMs), even if it was reopened meanwhile.
+// - Steppers "Altura da coluna" (80%) and "Largura da coluna" (90%) step by uneven amounts on the live site
+//   (height went 100 -> 80 -> 50); here height steps by 20 and width by 10. Both clamp at their limits and are disabled while the split is "none".
 // - A song change (client-side, same document) replaces the chords and resets the split, height and width.
 // - "Restaurar padrões" resets everything.
 // Clicks before hydrate() are ignored, like React before hydration.
@@ -21,9 +22,9 @@ export const isUserEvent = (event) => /** @type {any} */ (event)[USER] === true;
 
 /**
  * @param {Document} doc
- * @param {{ hydrated?: boolean, path?: string }} [options]
+ * @param {{ hydrated?: boolean, path?: string, closeDelayMs?: number, stepDelayMs?: number }} [options]
  */
-export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-caroco/' } = {}) {
+export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-caroco/', closeDelayMs = 30, stepDelayMs = 0 } = {}) {
   doc.body.innerHTML = fixture;
   doc.defaultView?.history.replaceState(null, '', path);
   const state = { mode: 'none', height: LIMITS.height.initial, width: LIMITS.width.initial, open: false, hydrated, fullscreenRequests: 0 };
@@ -52,8 +53,9 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
       const key = /** @type {'height'|'width'} */ (row.getAttribute('data-row'));
       const { min, max, step: size } = LIMITS[key];
       const sign = step.getAttribute('aria-label') === 'Aumentar tom' ? 1 : -1;
-      state[key] = Math.min(max, Math.max(min, state[key] + sign * size));
-      render();
+      const next = Math.min(max, Math.max(min, state[key] + sign * size));
+      if (stepDelayMs) setTimeout(() => { state[key] = next; render(); }, stepDelayMs);
+      else { state[key] = next; render(); }
       return;
     }
     if (target.closest('button.restore')) { Object.assign(state, { mode: 'none', height: LIMITS.height.initial, width: LIMITS.width.initial, open: false }); render(); }
@@ -63,8 +65,8 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
     if (!state.hydrated || input.name !== 'fullscreen-columns-mode') return;
     state.mode = input.value;
     if (input.value === 'fullscreen') state.fullscreenRequests += 1;
-    state.open = false;
     queueMicrotask(render);
+    setTimeout(() => { state.open = false; render(); }, closeDelayMs);
   });
   render();
 

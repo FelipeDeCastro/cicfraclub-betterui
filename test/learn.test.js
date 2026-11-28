@@ -5,7 +5,7 @@ import { createPrefs } from '../extension/src/prefs.js';
 import { startLearning } from '../extension/src/learn.js';
 import * as site from '../extension/src/site.js';
 
-const settle = () => new Promise((r) => setTimeout(r, 20));
+const settle = () => new Promise((r) => setTimeout(r, 40));
 
 describe('learning from the site menu', () => {
   /** @type {ReturnType<typeof createFakeSite>} */ let fake;

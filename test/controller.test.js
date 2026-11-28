@@ -44,6 +44,13 @@ describe('applying the remembered split', () => {
     expect(site.isSplitApplied(document)).toBe(true);
   });
 
+  it('waits for the menu to close after the pick before setting height and width', async () => {
+    // Live site: the split applies at once, the menu closes ~350 ms later, and each step takes a moment.
+    fake = createFakeSite(document, { closeDelayMs: 30, stepDelayMs: 15 });
+    await start(await prefsWith({ split: 'normal', height: 40, width: 60 })).idle();
+    expect(fake.state).toMatchObject({ mode: 'normal', height: 40, width: 60, open: false });
+  });
+
   it('applies again after an in-site move to another song', async () => {
     fake = createFakeSite(document);
     const c = start(await prefsWith({ split: 'normal', width: 80 }));
