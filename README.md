@@ -1,6 +1,6 @@
 # Cifra Club Better UI
 
-A Chrome extension that remembers how you split songs into columns on [Cifra Club](https://www.cifraclub.com.br) and applies it to every song.
+A Chrome extension that remembers how you split songs into columns, and the chord shapes you pick, on [Cifra Club](https://www.cifraclub.com.br), and applies them every time.
 
 ![Every song opens in columns, with the extension's popup showing what it remembers](store/screenshot-2-todas.png)
 
@@ -16,19 +16,23 @@ Unofficial; not affiliated with Cifra Club.
 
 To change it, pick another option in the same menu. **Não dividir** or **Restaurar padrões** turn it off.
 
-The toolbar button shows what is remembered, pauses the extension, and has **Esquecer** to forget it.
+**Chord shapes:** on any song, tap a chord, **Variar**, pick a shape and **Aplicar**. That shape is remembered for that song and instrument, including its Simplificada version and when you open it from a list. Applying the default shape again forgets it. Up to 400 songs are kept, and the ones used longest ago are forgotten first.
+
+When the extension saves a choice, a notice like Cifra Club's own confirms it ("Colunas salvas em todas as cifras.", "Formato de Bm salvo nesta cifra.").
+
+The toolbar button (pin it from Chrome's puzzle-piece menu) shows what is remembered, pauses the extension, and has **Esquecer** and **Esquecer formatos** to forget the split or the shapes.
 
 **Full screen:** browsers only enter full screen on your own click, so a remembered "Dividir em tela cheia" is applied in the normal window.
 
-**Privacy:** the extension stores only your column choice and its on/off switch, in your Chrome profile (synced to your other computers when Chrome sync is on). It collects nothing, sends nothing, and runs only on Cifra Club pages. Permissions: `storage` and the two Cifra Club sites.
+**Privacy:** the extension stores only your column choice, your chord shapes per song, and its on/off switch, in your Chrome profile (synced to your other computers when Chrome sync is on). It collects nothing, sends nothing, and runs only on Cifra Club pages. Permissions: `storage` and the two Cifra Club sites.
 
 ## How it works
 
-- It learns from your own clicks in the site's "Dividir em colunas" menu. It never learns from its own changes.
-- On every song page (a fresh load or an in-site song change), it opens that menu out of sight, picks your split, sets height and width, and closes it again.
+- It learns from your own clicks in the site's "Dividir em colunas" menu and "Variar" picker. It never learns from its own changes.
+- On every song page (a fresh load or an in-site song change), it opens those controls out of sight: it picks your split, sets height and width, applies your chord shapes, and closes them again.
 - Everything that depends on Cifra Club's markup is in [`extension/src/site.js`](extension/src/site.js). When the site changes, that file and [`test/fixtures/song-page.html`](test/fixtures/song-page.html) are what to update. If the controls can't be found, the page is left as the site rendered it.
 
-The behavior is specified in [`openspec/`](openspec/) (spec `song-display-memory`).
+The behavior is specified in [`openspec/`](openspec/) (specs `song-display-memory` and `chord-shape-memory`).
 
 ## Develop
 

@@ -4,7 +4,7 @@
     "description": "Extension name"
   },
   "extDescription": {
-    "message": "Lembra a divisão em colunas que você escolhe no Cifra Club e aplica em todas as músicas. Extensão não oficial.",
+    "message": "Lembra a divisão em colunas e os formatos de acordes que você escolhe no Cifra Club e aplica sempre. Extensão não oficial.",
     "description": "Store and chrome://extensions description, max 132 chars"
   },
   "popupOn": {
@@ -128,5 +128,39 @@
         "example": "Bm"
       }
     }
+  },
+  "popupShapesTitle": {
+    "message": "Formatos de acordes",
+    "description": "Section heading"
+  },
+  "popupShapesOne": {
+    "message": "Lembrado em 1 música",
+    "description": "One song has remembered chord shapes"
+  },
+  "popupShapesMany": {
+    "message": "Lembrados em $COUNT$ músicas",
+    "description": "COUNT songs have remembered chord shapes",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "popupShapesCap": {
+    "message": "Guarda até 400 músicas no seu perfil do Chrome; as usadas há mais tempo são esquecidas primeiro.",
+    "description": "Explains the cap"
+  },
+  "popupShapesNone": {
+    "message": "Nenhum lembrado. Em qualquer cifra, toque num acorde, em Variar, escolha o formato e Aplicar.",
+    "description": "Empty state, how to remember a shape"
+  },
+  "popupShapesForget": {
+    "message": "Esquecer formatos",
+    "description": "Button that forgets all chord shapes"
+  },
+  "popupShapesForgotten": {
+    "message": "Formatos esquecidos.",
+    "description": "Status after forgetting shapes"
   }
 }

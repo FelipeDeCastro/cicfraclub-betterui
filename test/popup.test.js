@@ -2,17 +2,20 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { createFakeStorageArea } from './fake-storage.js';
 import { makeT } from './i18n.js';
 import { createPrefs, STORAGE_KEY } from '../extension/src/prefs.js';
+import { createShapesStore, SHAPES_PREFIX } from '../extension/src/shapes-store.js';
 import { mountPopup } from '../extension/src/popup-view.js';
 
 const t = makeT('pt_BR');
-/** @param {Record<string, unknown>} stored */
-async function popupWith(stored) {
-  const area = createFakeStorageArea({ [STORAGE_KEY]: { schema: 1, enabled: true, split: null, height: null, width: null, ...stored } });
+/** @param {Record<string, unknown>} stored @param {Record<string, unknown>} [extra] */
+async function popupWith(stored, extra = {}) {
+  const area = createFakeStorageArea({ [STORAGE_KEY]: { schema: 1, enabled: true, split: null, height: null, width: null, ...stored }, ...extra });
   const prefs = await createPrefs(area);
+  const shapes = createShapesStore(area);
   const root = document.createElement('main');
   document.body.replaceChildren(root);
-  mountPopup({ root, prefs, t });
-  return { root, prefs, area, text: () => root.textContent?.replace(/\s+/g, ' ') ?? '' };
+  mountPopup({ root, prefs, shapes, t });
+  await new Promise((r) => setTimeout(r, 0)); // the shapes count loads
+  return { root, prefs, area, shapes, text: () => root.textContent?.replace(/\s+/g, ' ') ?? '' };
 }
 const forgetButton = (/** @type {HTMLElement} */ root) => [...root.querySelectorAll('button')].find((b) => b.textContent === 'Esquecer');
 const toggle = (/** @type {HTMLElement} */ root) => /** @type {HTMLButtonElement} */ (root.querySelector('[role="switch"]'));
@@ -89,5 +92,39 @@ describe('popup', () => {
   it('has the English translation for every Portuguese message', async () => {
     const { loadMessages } = await import('./i18n.js');
     expect(Object.keys(loadMessages('en')).sort()).toEqual(Object.keys(loadMessages('pt_BR')).sort());
+  });
+});
+
+describe('popup: chord shapes', () => {
+  const item = { u: Date.now(), i: { guitar: { Bm: 'X 2 4 2 3 2' } } };
+  const forgetShapes = (/** @type {HTMLElement} */ root) => [...root.querySelectorAll('button')].find((b) => b.textContent === 'Esquecer formatos');
+
+  it('says how many songs have remembered shapes, and the cap', async () => {
+    const { text, root } = await popupWith({}, { [SHAPES_PREFIX + '/a/one/']: item, [SHAPES_PREFIX + '/a/two/']: item });
+    expect(text()).toContain('Formatos de acordes');
+    expect(text()).toContain('Lembrados em 2 músicas');
+    expect(text()).toContain('até 400 músicas');
+    expect(forgetShapes(root)).toBeDefined();
+  });
+
+  it('uses the singular for one song', async () => {
+    const { text } = await popupWith({}, { [SHAPES_PREFIX + '/a/one/']: item });
+    expect(text()).toContain('Lembrado em 1 música');
+  });
+
+  it('explains how to remember a shape when there are none', async () => {
+    const { text, root } = await popupWith({});
+    expect(text()).toContain('Nenhum lembrado');
+    expect(text()).toContain('Variar');
+    expect(forgetShapes(root)).toBeUndefined();
+  });
+
+  it('forgets all shapes, keeping the column split', async () => {
+    const { text, root, area } = await popupWith({ split: 'normal' }, { [SHAPES_PREFIX + '/a/one/']: item });
+    forgetShapes(root)?.click();
+    await new Promise((r) => setTimeout(r, 10));
+    expect(Object.keys(area.data)).toEqual([STORAGE_KEY]);
+    expect(text()).toContain('Formatos esquecidos.');
+    expect(text()).toContain('Dividir na tela normal');
   });
 });

@@ -6,21 +6,30 @@ Paste each block into the field of the same name in the developer dashboard. The
 Cifra Club Better UI
 
 ## Summary (up to 132 characters)
-Remembers the column split you pick on Cifra Club and applies it to every song. Unofficial extension.
+Remembers the column split and chord shapes you pick on Cifra Club and applies them every time. Unofficial extension.
 
 ## Description
 
-Play from chords split into columns? Cifra Club forgets that choice on every song: open another one and you're back in "Dividir em colunas". This extension remembers it for you.
+Play from chords split into columns, or prefer another shape for some chord? Cifra Club forgets those choices: open another song and you're back in "Dividir em colunas", and the shape you picked in "Variar" is back to the default. This extension remembers them for you.
 
 HOW IT WORKS
 • On any song, open "Dividir em colunas" and pick "Dividir na tela normal" or "Dividir em tela cheia". Adjust column height and width if you like.
 • That's it. Every song you open, or move to inside the site, shows in columns the same way.
 • Changed your mind? Pick another option in the same menu and the extension remembers the new one. "Não dividir" or "Restaurar padrões" go back to normal.
 
+CHORD SHAPES
+• On any song, tap a chord, "Variar", pick the shape and "Aplicar".
+• Whenever you come back to that song (also its Simplificada version or from your list), the chord shows in the shape you picked.
+• Applying the default shape again forgets that chord. Shapes are kept per instrument.
+• Keeps up to 400 songs in your Chrome profile; the ones used longest ago are forgotten first.
+
+NOTICES
+When the extension saves a choice, a notice like Cifra Club's own confirms it.
+
 IN THE TOOLBAR BUTTON
 • See what is remembered, in Cifra Club's own words.
 • Pause it when you want to play without columns.
-• "Esquecer" (forget) clears what was remembered.
+• "Esquecer" (forget) clears the remembered split; "Esquecer formatos" clears chord shapes.
 
 WORKS ON
 cifraclub.com.br and cifraclub.com, with the same choice on both. Your choice follows your Chrome profile to other computers when Chrome sync is on.
@@ -29,9 +38,12 @@ FULL SCREEN
 Browsers only go full screen on your own click. So when "Dividir em tela cheia" is remembered, the extension splits the song in the normal window; one click in the site's menu takes it full screen.
 
 PRIVACY
-The extension stores only your column choice and whether it is on. It collects no data, sends nothing anywhere and runs only on Cifra Club pages.
+The extension stores only your column choice, the chord shapes you picked per song, and whether it is on. It collects no data, sends nothing anywhere and runs only on Cifra Club pages.
 
 Unofficial extension, not affiliated with Cifra Club. Open source: https://github.com/FelipeDeCastro/cicfraclub-betterui
+
+WHAT'S NEW IN 2.1
+Chord shapes remembered per song, and notices like Cifra Club's when a choice is saved.
 
 WHAT'S NEW IN 2.0
 Cifra Club has a new design and version 1's changes (print-view layout, hiding composer, logo and key) are no longer needed. 2.0 does one thing: remember the column split. It now also works on cifraclub.com, so Chrome may ask you to accept that site once.
@@ -46,8 +58,8 @@ English
 Same as the Portuguese listing (the site's interface is in Portuguese).
 
 ## Privacy practices
-- **Single purpose:** remember the column split the user picks on Cifra Club songs and apply it to every song.
-- **`storage` justification:** keep the column choice (mode, height, width) and the on/off switch.
+- **Single purpose:** remember how the user likes to see Cifra Club songs (column split and chord shapes) and apply those choices every time.
+- **`storage` justification:** keep the column choice (mode, height, width), the chord shapes picked per song, and the on/off switch.
 - **Host access justification (cifraclub.com.br, cifraclub.com):** read the choice made in the "Dividir em colunas" menu and re-apply it on each song.
 - **Remote code:** none.
 - **Data collection:** none.

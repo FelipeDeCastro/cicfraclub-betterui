@@ -3,7 +3,7 @@
     "message": "Cifra Club Better UI"
   },
   "extDescription": {
-    "message": "Remembers the column split you pick on Cifra Club and applies it to every song. Unofficial extension."
+    "message": "Remembers the column split and chord shapes you pick on Cifra Club and applies them every time. Unofficial extension."
   },
   "popupOn": {
     "message": "On"
@@ -103,5 +103,32 @@
         "example": "Bm"
       }
     }
+  },
+  "popupShapesTitle": {
+    "message": "Chord shapes"
+  },
+  "popupShapesOne": {
+    "message": "Remembered on 1 song"
+  },
+  "popupShapesMany": {
+    "message": "Remembered on $COUNT$ songs",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "popupShapesCap": {
+    "message": "Keeps up to 400 songs in your Chrome profile; the ones used longest ago are forgotten first."
+  },
+  "popupShapesNone": {
+    "message": "None remembered. On any song, tap a chord, Variar, pick a shape and Aplicar."
+  },
+  "popupShapesForget": {
+    "message": "Forget shapes"
+  },
+  "popupShapesForgotten": {
+    "message": "Shapes forgotten."
   }
 }

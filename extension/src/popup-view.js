@@ -18,10 +18,44 @@ function h(tag, attrs = {}, children = []) {
 }
 
 /**
- * @param {{ root: HTMLElement, prefs: import('./prefs.js').PrefsStore, t: Translate, iconUrl?: string }} options
+ * @param {{
+ *   root: HTMLElement, prefs: import('./prefs.js').PrefsStore, t: Translate, iconUrl?: string,
+ *   shapes?: import('./shapes-store.js').ShapesStore,
+ * }} options
  */
-export function mountPopup({ root, prefs, t, iconUrl }) {
+export function mountPopup({ root, prefs, t, iconUrl, shapes }) {
   let justForgot = false;
+  /** @type {number | null} songs with remembered chord shapes (null while counting) */
+  let shapeSongs = null;
+  let shapesForgotten = false;
+  const countShapes = async () => {
+    if (!shapes) return;
+    shapeSongs = await shapes.count();
+    render();
+  };
+
+  /** The chord-shapes section (remember-chord-shapes, design D6). */
+  function shapesSection() {
+    if (!shapes || shapeSongs === null) return null;
+    /** @type {(Node | null)[]} */
+    const children = [h('h2', { class: 'card__label' }, [t('popupShapesTitle')])];
+    if (shapeSongs > 0) {
+      children.push(h('p', { class: 'card__value card__value--small' }, [
+        shapeSongs === 1 ? t('popupShapesOne') : t('popupShapesMany', String(shapeSongs)),
+      ]));
+      children.push(h('p', { class: 'card__note' }, [t('popupShapesCap')]));
+      const forget = h('button', { class: 'button', type: 'button' }, [t('popupShapesForget')]);
+      forget.addEventListener('click', async () => {
+        await shapes?.forgetAll();
+        shapesForgotten = true;
+        await countShapes();
+      });
+      children.push(h('div', { class: 'card__actions' }, [forget]));
+    } else {
+      children.push(h('p', { class: 'card__text' }, [shapesForgotten ? t('popupShapesForgotten') : t('popupShapesNone')]));
+    }
+    return h('section', { class: 'card' + (prefs.current.enabled ? '' : ' is-muted') }, children);
+  }
 
   function render() {
     const p = prefs.current;
@@ -68,9 +102,11 @@ export function mountPopup({ root, prefs, t, iconUrl }) {
       body.push(h('p', { class: 'hint' }, [t('popupChangeHint')]));
     }
 
+    body.push(shapesSection());
     root.replaceChildren(header, ...body.filter((n) => n !== null));
   }
 
   prefs.onChange(render);
   render();
+  countShapes();
 }

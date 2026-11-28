@@ -16,8 +16,8 @@
 
 ## 4. Popup, words, version
 
-- [ ] 4.1 Failing tests for the popup line and "Esquecer formatos" (pt_BR and en, count, empty state); then the popup and messages; verify green and check visually
-- [ ] 4.2 README, store listings and AGENTS.md purpose mention chord shapes; version 2.1.0; verify `npm run check` and the listing tests
+- [x] 4.1 Failing tests for the popup line and "Esquecer formatos" (pt_BR and en, count, empty state); then the popup and messages; verify green and check visually
+- [x] 4.2 README, store listings and AGENTS.md purpose mention chord shapes; version 2.1.0; verify `npm run check` and the listing tests
 
 ## 5. Integration
 
