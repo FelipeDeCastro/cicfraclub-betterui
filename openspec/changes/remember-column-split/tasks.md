@@ -38,8 +38,8 @@
 ## 8. Words and images
 
 - [ ] 8.1 New icon (16/32/48/128); verify it renders in the toolbar and on `chrome://extensions`
-- [ ] 8.2 Store listing in `store/` (pt_BR and en descriptions, 1280×800 screenshots from the live site, 440×280 promo tile); verify sizes and character limits
-- [ ] 8.3 README rewritten for v2 (what it does, install, how to use, privacy, development workflow, one-time Chrome Web Store publishing setup); verify every command in it runs
+- [x] 8.2 Store listing in `store/` (pt_BR and en descriptions, 1280×800 screenshots from the live site, 440×280 promo tile); verify sizes and character limits
+- [x] 8.3 README rewritten for v2 (what it does, install, how to use, privacy, development workflow, one-time Chrome Web Store publishing setup); verify every command in it runs
 
 ## 9. Integration
 
