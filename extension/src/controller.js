@@ -109,8 +109,14 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
     if (stopped || running) return;
     if (!isAlive()) { stop(); return; }
     if (!wanted() || exhausted()) {
-      // A new song may still show the old split for a moment before the site resets it: wait for that.
-      if (Date.now() < settleUntil && !exhausted()) return;
+      // A new song may still show the old split for a moment before the site resets it: wait for that. Timers
+      // can fire a little ahead of Date.now, so check again when the wait is really over.
+      const left = settleUntil - Date.now();
+      if (left > 0 && !exhausted()) {
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(schedule, left + 1);
+        return;
+      }
       reveal();
       return;
     }

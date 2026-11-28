@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createFakeSite, isUserEvent } from './fake-site.js';
 import { createFakeStorageArea } from './fake-storage.js';
 import { createPrefs, STORAGE_KEY } from '../extension/src/prefs.js';
@@ -185,6 +185,23 @@ describe('applying the remembered split', () => {
     await sleep(FAST.settleMs + 20);
     await c.idle();
     expect(document.documentElement.hasAttribute('data-cbu-pending')).toBe(false);
+  });
+
+  it('still reveals the song when the wait timer fires a little early by the clock', async () => {
+    fake = createFakeSite(document);
+    const c = start(await prefsWith({ split: 'normal' }));
+    await c.idle();
+    const realNow = Date.now;
+    fake.goToSong('/djavan/samurai/', { keepSplit: true });
+    await Promise.resolve(); // the wait's deadline is set now, by the real clock
+    const lag = vi.spyOn(Date, 'now').mockImplementation(() => realNow() - 5); // then the timer runs ahead of Date.now
+    try {
+      await sleep(FAST.settleMs + 40);
+      await c.idle();
+      expect(document.documentElement.hasAttribute('data-cbu-arriving')).toBe(false);
+    } finally {
+      lag.mockRestore();
+    }
   });
 
   it.each([
