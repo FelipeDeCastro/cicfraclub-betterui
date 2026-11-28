@@ -1,35 +1,56 @@
 # Cifra Club Better UI
 
-A Chrome extension that remembers how you split songs into columns, and the chord shapes you pick, on [Cifra Club](https://www.cifraclub.com.br), and applies them every time.
+A Chrome extension that remembers how you like to read songs on [Cifra Club](https://www.cifraclub.com.br) and puts it back on every song: the column split, and the chord shapes you pick.
 
 ![Every song opens in columns, with the extension's popup showing what it remembers](store/screenshot-2-todas.png)
 
-Cifra Club's "Dividir em colunas" setting resets on every song: open another one and it's back to one long column. This extension keeps your choice and puts it back each time, including when you move between songs inside the site.
+Cifra Club forgets two choices from one song to the next. **Dividir em colunas** goes back to one long column, and a chord shape picked in **Variar** goes back to the default. This extension remembers both and applies them for you, also when you move between songs inside the site or from a list.
 
 Unofficial; not affiliated with Cifra Club.
 
-## Use it
+## Install
 
-1. Install it from the [Chrome Web Store](https://chromewebstore.google.com/search/Cifra%20Club%20Better%20UI).
-2. Open any song on cifraclub.com.br or cifraclub.com, open **Dividir em colunas** and pick **Dividir na tela normal** or **Dividir em tela cheia**. Adjust **Altura da coluna** and **Largura da coluna** if you like.
-3. That's it: every song now opens split the same way.
+Install it from the [Chrome Web Store](https://chromewebstore.google.com/search/Cifra%20Club%20Better%20UI). Then pin it from Chrome's puzzle-piece menu so its button stays in the toolbar.
+
+## Columns on every song
+
+1. On any song on cifraclub.com.br or cifraclub.com, open **Dividir em colunas** and pick **Dividir na tela normal** or **Dividir em tela cheia**. Adjust **Altura da coluna** and **Largura da coluna** if you like.
+2. That's it: every song now opens split the same way. That includes fresh pages, links, and the list's **next/previous** buttons.
 
 To change it, pick another option in the same menu. **Não dividir** or **Restaurar padrões** turn it off.
 
-**Chord shapes:** on any song, tap a chord, **Variar**, pick a shape and **Aplicar**. That shape is remembered for that song and instrument, including its Simplificada version and when you open it from a list. Applying the default shape again forgets it. Up to 400 songs are kept, and the ones used longest ago are forgotten first.
+**Full screen:** browsers only enter full screen on your own click, so a remembered **Dividir em tela cheia** is applied in the normal window.
 
-When the extension saves a choice, a notice like Cifra Club's own confirms it ("Colunas salvas em todas as cifras.", "Formato de Bm salvo nesta cifra.").
+## Your chord shapes, per song
 
-The toolbar button (pin it from Chrome's puzzle-piece menu) shows what is remembered, pauses the extension, and has **Esquecer** and **Esquecer formatos** to forget the split or the shapes.
+![Picking a chord shape in Variar; the extension keeps it for that song](store/screenshot-3-formatos.png)
 
-**Full screen:** browsers only enter full screen on your own click, so a remembered "Dividir em tela cheia" is applied in the normal window.
+1. On any song, hover or tap a chord diagram, press **Variar**, pick a shape and press **Aplicar**.
+2. Whenever you come back to that song, the chord is already in your shape. This also holds for its **Simplificada** version and when you open it from a list.
 
-**Privacy:** the extension stores only your column choice, your chord shapes per song, and its on/off switch, in your Chrome profile (synced to your other computers when Chrome sync is on). It collects nothing, sends nothing, and runs only on Cifra Club pages. Permissions: `storage` and the two Cifra Club sites.
+- **Shapes are kept per song and instrument.** A chord that isn't in the song (after a key change, say) is left alone, and its shape is kept for when it comes back.
+- **To forget a shape,** apply the default one again: it's the first shape **Variar** offers. **Restaurar** in the picker followed by **Aplicar** does the same.
+- **Up to 400 songs are kept** in your Chrome profile. When more room is needed, the songs used longest ago are forgotten first.
+
+## While you play
+
+- **Confirmations.** When the extension saves one of your choices, a notice in Cifra Club's own style confirms it, for example "Colunas salvas em todas as cifras." or "Formato de Bm salvo nesta cifra.".
+- **Song changes without jumps.** Moving to another song fades the current one out and the next one in, already in columns and with your shapes. The sidebar stays still.
+- **The toolbar button** shows what is remembered, in the site's own words. It also has:
+  - a switch to pause the extension;
+  - **Esquecer**, to forget the split;
+  - **Esquecer formatos**, to forget all chord shapes.
+
+## Privacy
+
+The extension stores only your column choice, your chord shapes per song and its on/off switch, in your Chrome profile (synced to your other computers when Chrome sync is on). It collects nothing, sends nothing, and runs only on Cifra Club pages. Permissions: `storage` and the two Cifra Club sites.
 
 ## How it works
 
 - It learns from your own clicks in the site's "Dividir em colunas" menu and "Variar" picker. It never learns from its own changes.
 - On every song page (a fresh load or an in-site song change), it opens those controls out of sight: it picks your split, sets height and width, applies your chord shapes, and closes them again.
+- During a song change it keeps the song hidden from its first frame until all of that is done, then fades it in. It holds the sidebar where it was through the site's brief one-column layout.
+- It never acts while you are using the site's menu or picker yourself.
 - Everything that depends on Cifra Club's markup is in [`extension/src/site.js`](extension/src/site.js). When the site changes, that file and [`test/fixtures/song-page.html`](test/fixtures/song-page.html) are what to update. If the controls can't be found, the page is left as the site rendered it.
 
 The behavior is specified in [`openspec/`](openspec/) (specs `song-display-memory` and `chord-shape-memory`).

@@ -14,7 +14,7 @@ Play from chords split into columns, or prefer another shape for some chord? Cif
 
 HOW IT WORKS
 • On any song, open "Dividir em colunas" and pick "Dividir na tela normal" or "Dividir em tela cheia". Adjust column height and width if you like.
-• That's it. Every song you open, or move to inside the site, shows in columns the same way.
+• That's it. Every song you open shows in columns the same way: fresh pages, the site's links, or your list's next/previous buttons.
 • Changed your mind? Pick another option in the same menu and the extension remembers the new one. "Não dividir" or "Restaurar padrões" go back to normal.
 
 CHORD SHAPES
@@ -23,8 +23,10 @@ CHORD SHAPES
 • Applying the default shape again forgets that chord. Shapes are kept per instrument.
 • Keeps up to 400 songs in your Chrome profile; the ones used longest ago are forgotten first.
 
-NOTICES
-When the extension saves a choice, a notice like Cifra Club's own confirms it.
+WHILE YOU PLAY
+• When the extension saves one of your choices, a notice in Cifra Club's own style confirms it.
+• Changing songs, the current one fades out and the next fades in already in columns and with your shapes, without jumps. The sidebar stays still.
+• The extension never touches anything while you are using the menu or "Variar" yourself.
 
 IN THE TOOLBAR BUTTON
 • See what is remembered, in Cifra Club's own words.
@@ -43,10 +45,10 @@ The extension stores only your column choice, the chord shapes you picked per so
 Unofficial extension, not affiliated with Cifra Club. Open source: https://github.com/FelipeDeCastro/cicfraclub-betterui
 
 WHAT'S NEW IN 2.1
-Chord shapes remembered per song, and notices like Cifra Club's when a choice is saved.
+Chord shapes remembered per song, also on its Simplificada version and from your list.
 
 WHAT'S NEW IN 2.0
-Cifra Club has a new design and version 1's changes (print-view layout, hiding composer, logo and key) are no longer needed. 2.0 does one thing: remember the column split. It now also works on cifraclub.com, so Chrome may ask you to accept that site once.
+Cifra Club has a new design and version 1's changes (print-view layout, hiding composer, logo and key) are no longer needed. 2.0 remembers the column split on every song, with song changes without jumps and notices in Cifra Club's style. It now also works on cifraclub.com, so Chrome may ask you to accept that site once.
 
 ## Category
 Tools

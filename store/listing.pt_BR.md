@@ -14,7 +14,7 @@ Toca com a cifra dividida em colunas, ou prefere outro formato para algum acorde
 
 COMO FUNCIONA
 • Em qualquer música, abra "Dividir em colunas" e escolha "Dividir na tela normal" ou "Dividir em tela cheia". Ajuste a altura e a largura da coluna se quiser.
-• Pronto. Toda música que você abrir, ou para a qual passar dentro do site, já aparece em colunas, do mesmo jeito.
+• Pronto. Toda música que você abrir já aparece em colunas, do mesmo jeito: em páginas novas, pelos links do site ou pelos botões de próxima/anterior da sua lista.
 • Mudou de ideia? Escolha outra opção no mesmo menu e a extensão passa a lembrar a nova. "Não dividir" ou "Restaurar padrões" voltam ao normal.
 
 FORMATOS DE ACORDES
@@ -23,8 +23,10 @@ FORMATOS DE ACORDES
 • Aplicar o formato padrão de novo faz a extensão esquecer aquele acorde. Os formatos ficam separados por instrumento.
 • Guarda até 400 músicas no seu perfil do Chrome; as usadas há mais tempo são esquecidas primeiro.
 
-AVISOS
-Quando a extensão salva uma escolha sua, um aviso igual ao do próprio Cifra Club confirma: "Colunas salvas em todas as cifras.", "Formato de Bm salvo nesta cifra.".
+ENQUANTO VOCÊ TOCA
+• Quando a extensão salva uma escolha sua, um aviso no estilo do próprio Cifra Club confirma: "Colunas salvas em todas as cifras.", "Formato de Bm salvo nesta cifra.".
+• Ao trocar de música, a atual some suavemente e a próxima aparece já em colunas e com os seus formatos, sem saltos. O menu lateral fica parado.
+• A extensão nunca mexe em nada enquanto você está usando o menu ou o "Variar".
 
 NO BOTÃO DA EXTENSÃO
 • Veja o que está lembrado, com os mesmos nomes do Cifra Club.
@@ -43,10 +45,10 @@ A extensão só guarda a sua escolha de colunas, os formatos de acordes que voc�
 Extensão não oficial, sem ligação com o Cifra Club. Código aberto: https://github.com/FelipeDeCastro/cicfraclub-betterui
 
 NOVIDADES NA 2.1
-Formatos de acordes lembrados por música, e avisos como os do Cifra Club quando uma escolha é salva.
+Formatos de acordes lembrados por música, inclusive na versão Simplificada e pela sua lista.
 
 NOVIDADES NA 2.0
-O Cifra Club ganhou um visual novo e as mudanças da versão 1 (layout da página de impressão, ocultar compositor, logo e tom) não são mais necessárias. A 2.0 faz uma coisa só: lembrar a divisão em colunas. Ela também passa a funcionar no cifraclub.com, por isso o Chrome pode pedir que você aceite esse site uma vez.
+O Cifra Club ganhou um visual novo e as mudanças da versão 1 (layout da página de impressão, ocultar compositor, logo e tom) não são mais necessárias. A 2.0 lembra a divisão em colunas em todas as músicas, com trocas de música sem saltos e avisos no estilo do Cifra Club. Ela também passa a funcionar no cifraclub.com, por isso o Chrome pode pedir que você aceite esse site uma vez.
 
 ## Categoria
 Ferramentas (Tools)
@@ -56,7 +58,7 @@ Português (Brasil)
 
 ## Imagens
 - Ícone: `extension/icons/icon-128.png`
-- Capturas de tela (1280×800): `store/screenshot-1-escolha.png`, `store/screenshot-2-todas.png`
+- Capturas de tela (1280×800): `store/screenshot-1-escolha.png`, `store/screenshot-2-todas.png`, `store/screenshot-3-formatos.png`
 - Bloco promocional pequeno (440×280): `store/promo-small-440x280.png`
 
 ## Práticas de privacidade (aba "Privacidade")
