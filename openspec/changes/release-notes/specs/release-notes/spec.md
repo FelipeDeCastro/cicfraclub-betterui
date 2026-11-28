@@ -11,7 +11,7 @@ When Chrome updates the extension from a version older than the release that car
 
 #### Scenario: Updating from 1.x
 - **WHEN** Chrome updates the extension from 1.0.10 to 2.1.0
-- **THEN** the news lists the column split memory, smooth song changes, notices and chord shapes
+- **THEN** the news lists the column split memory, notices and chord shapes
 
 #### Scenario: Reloading the same version
 - **WHEN** the extension is reloaded or updated without changing to a release with news

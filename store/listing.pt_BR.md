@@ -25,7 +25,6 @@ FORMATOS DE ACORDES
 
 ENQUANTO VOCÊ TOCA
 • Quando a extensão salva uma escolha sua, um aviso no estilo do próprio Cifra Club confirma: "Colunas salvas em todas as cifras.", "Formato de Bm salvo nesta cifra.".
-• Ao trocar de música, a atual some suavemente e a próxima aparece já em colunas e com os seus formatos, sem saltos. O menu lateral fica parado.
 • A extensão nunca mexe em nada enquanto você está usando o menu ou o "Variar".
 
 NO BOTÃO DA EXTENSÃO
@@ -48,7 +47,7 @@ NOVIDADES NA 2.1
 O Cifra Club ganhou um visual novo e as mudanças da versão 1 (layout da página de impressão, ocultar compositor, logo e tom) não são mais necessárias. A 2.1 é uma extensão nova:
 • Lembra a divisão em colunas em todas as músicas.
 • Lembra os seus formatos de acordes por música, inclusive na versão Simplificada e pela sua lista.
-• Troca de música sem saltos e avisos no estilo do Cifra Club.
+• Avisos no estilo do Cifra Club quando uma escolha é salva.
 Ela também passa a funcionar no cifraclub.com, por isso o Chrome pode pedir que você aceite esse site uma vez. Depois da atualização, a extensão mostra as novidades uma vez, no botão dela e na primeira música que você abrir.
 
 ## Categoria

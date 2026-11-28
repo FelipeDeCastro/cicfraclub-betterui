@@ -35,7 +35,6 @@ To change it, pick another option in the same menu. **Não dividir** or **Restau
 ## While you play
 
 - **Confirmations.** When the extension saves one of your choices, a notice in Cifra Club's own style confirms it, for example "Colunas salvas em todas as cifras." or "Formato de Bm salvo nesta cifra.".
-- **Song changes without jumps.** Moving to another song fades the current one out and the next one in, already in columns and with your shapes. The sidebar stays still.
 - **The toolbar button** shows what is remembered, in the site's own words. It also has:
   - a switch to pause the extension;
   - **Esquecer**, to forget the split;

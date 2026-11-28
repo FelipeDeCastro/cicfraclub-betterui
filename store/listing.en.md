@@ -25,7 +25,6 @@ CHORD SHAPES
 
 WHILE YOU PLAY
 • When the extension saves one of your choices, a notice in Cifra Club's own style confirms it.
-• Changing songs, the current one fades out and the next fades in already in columns and with your shapes, without jumps. The sidebar stays still.
 • The extension never touches anything while you are using the menu or "Variar" yourself.
 
 IN THE TOOLBAR BUTTON
@@ -48,7 +47,7 @@ WHAT'S NEW IN 2.1
 Cifra Club has a new design and version 1's changes (print-view layout, hiding composer, logo and key) are no longer needed. 2.1 is a new extension:
 • Remembers the column split on every song.
 • Remembers your chord shapes per song, also on its Simplificada version and from your list.
-• Song changes without jumps, and notices in Cifra Club's style.
+• Notices in Cifra Club's style when a choice is saved.
 It now also works on cifraclub.com, so Chrome may ask you to accept that site once. After the update, the extension shows what's new once, in its button and on the first song you open.
 
 ## Category
