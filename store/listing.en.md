@@ -45,10 +45,11 @@ The extension stores only your column choice, the chord shapes you picked per so
 Unofficial extension, not affiliated with Cifra Club. Open source: https://github.com/FelipeDeCastro/cicfraclub-betterui
 
 WHAT'S NEW IN 2.1
-Chord shapes remembered per song, also on its Simplificada version and from your list.
-
-WHAT'S NEW IN 2.0
-Cifra Club has a new design and version 1's changes (print-view layout, hiding composer, logo and key) are no longer needed. 2.0 remembers the column split on every song, with song changes without jumps and notices in Cifra Club's style. It now also works on cifraclub.com, so Chrome may ask you to accept that site once.
+Cifra Club has a new design and version 1's changes (print-view layout, hiding composer, logo and key) are no longer needed. 2.1 is a new extension:
+• Remembers the column split on every song.
+• Remembers your chord shapes per song, also on its Simplificada version and from your list.
+• Song changes without jumps, and notices in Cifra Club's style.
+It now also works on cifraclub.com, so Chrome may ask you to accept that site once. After the update, the extension shows what's new once, in its button and on the first song you open.
 
 ## Category
 Tools

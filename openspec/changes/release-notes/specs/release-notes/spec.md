@@ -6,16 +6,16 @@ Tells users what's new after the extension updates, once and without getting in 
 
 ## ADDED Requirements
 
-### Requirement: News only after an update that brings something
-After Chrome updates the extension to a version that adds features the user's previous version didn't have, the extension SHALL mark that news as unseen. A fresh install, a reinstall, or an update with nothing new for that user SHALL show no news.
+### Requirement: News only after an update into a release with news
+When Chrome updates the extension from a version older than the release that carries news (2.1.0) to that release, the extension SHALL mark the release's news as unseen. The news is the same for everyone: the release's fixed list of features. A fresh install, a reinstall, or an update between versions without news SHALL show nothing.
 
 #### Scenario: Updating from 1.x
 - **WHEN** Chrome updates the extension from 1.0.10 to 2.1.0
-- **THEN** the news covers everything new in 2.0 and 2.1
+- **THEN** the news lists the column split memory, smooth song changes, notices and chord shapes
 
-#### Scenario: Updating from 2.0
-- **WHEN** Chrome updates the extension from 2.0.0 to 2.1.0
-- **THEN** the news covers only what's new in 2.1
+#### Scenario: Reloading the same version
+- **WHEN** the extension is reloaded or updated without changing to a release with news
+- **THEN** no badge and no news card appear
 
 #### Scenario: Fresh install
 - **WHEN** the user installs the extension for the first time

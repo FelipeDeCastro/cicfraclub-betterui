@@ -20,14 +20,14 @@
 
 ## Decisions
 
-### D1. One catalog of what's new
-`extension/src/release-notes.js` exports `RELEASES = [{ version: '2.0.0', features: ['columns', 'smooth', 'notices'] }, { version: '2.1.0', features: ['shapes'] }]`, plus `newsSince(previous, current)`. That function compares dotted versions numerically and returns the features of every release after `previous` up to `current`, without duplicates, newest last.
+### D1. One fixed list for this release
+2.0.0 is never published on its own: every existing user updates from 1.0.10 straight to 2.1.0 (Felipe, 2026-11-28). So there is no per-version catalog. `extension/src/release-notes.js` exports `NEWS = { version: '2.1.0', features: ['columns', 'smooth', 'notices', 'shapes'] }` and `hasNews(previousVersion, currentVersion)`. That function is true when `previousVersion` is older than `NEWS.version` and `currentVersion` is at least `NEWS.version`, comparing dotted versions numerically.
 - **Single source.** Everything that shows news reads it: the badge, the popup card, the page card and the page.
-- **Adding a release** with something worth telling is one entry here, plus its messages and media.
+- **The next release with news** replaces `NEWS`, its messages and its media. A per-version catalog is only worth building if two releases with news ever ship to different users.
 
 ### D2. Background service worker
 `extension/background.js` (module):
-- **On `onInstalled`** with `reason === 'update'` and a non-empty `newsSince(previousVersion, version)`: writes `news: { from, to, features, seen: false, cardShown: false }` to `chrome.storage.local`, then sets the badge (localized "Novo"/"New", background `#ff6600`).
+- **On `onInstalled`** with `reason === 'update'` and `hasNews(previousVersion, version)`: writes `news: { version, seen: false, cardShown: false }` to `chrome.storage.local`, then sets the badge (localized "Novo"/"New", background `#ff6600`).
 - **On `onStartup`:** sets the badge again while `news.seen` is false.
 - **On the runtime message `{ type: 'open-whats-new' }`** (from the page card): marks news seen and opens the page with `chrome.tabs.create`.
 - **On storage changes:** clears the badge when `news.seen` becomes true.
@@ -53,7 +53,7 @@ Rendered by the content script in a shadow root (like `notice.js`):
 ### D5. The "Novidades" page
 `extension/whats-new.html` + `whats-new.js` + `whats-new.css`, in the same visual system as the popup.
 - **Header.** Icon, "Novidades", the version.
-- **Sections in order.** First the features new for this user (from `news.features`), then "Também na extensão" (also in the extension) for the rest of the catalog.
+- **Sections.** One per feature in `NEWS.features`, in that order.
 - **Each section.**
   - A title and one sentence.
   - Media: a still image, and optionally a short looping muted `<video>` (WebM, at most 600 KB, `playsinline`, a still as `poster`). Under reduced motion only the still shows.
@@ -85,4 +85,6 @@ Every string goes through `chrome.i18n` (pt_BR default, en). Feature lines reuse
 
 ## Migration Plan
 
-Ships inside 2.1.0. Nothing to migrate: users coming from 1.x or 2.0 get news once, and fresh installs get none.
+Ships inside 2.1.0. Nothing to migrate: users coming from 1.x get news once, and fresh installs get none.
+
+**Release order.** CI publishes every new version that reaches `main`, so 2.0.0 must never get there alone. PR #1 (2.0.0) merges into `dev`, the chord-shapes branch (2.1.0, with this change) follows, and only then is `dev` promoted to `test` and `main`.

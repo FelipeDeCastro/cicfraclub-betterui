@@ -2,7 +2,7 @@
 
 ## 1. Catalog and background
 
-- [ ] 1.1 Failing tests for `release-notes.js` (version comparison, `newsSince` from 1.0.10, 2.0.0 and 2.1.0, no duplicates, fresh install empty); then the catalog; verify green
+- [ ] 1.1 Failing tests for `release-notes.js` (`hasNews`: true from 1.0.10 to 2.1.0; false from 2.1.0 to 2.1.0 and on reload; numeric comparison, so 2.10 > 2.9); then `NEWS` and `hasNews`; verify green
 - [ ] 1.2 Failing tests for `background.js` with a fake `chrome` (update writes news and sets the localized badge; install and nothing-new do neither; `onStartup` restores the badge while unseen; seen clears it; `open-whats-new` marks seen and opens the page); then the service worker and manifest `background`; verify green, plus a test that permissions are still only `storage`
 
 ## 2. Popup card
@@ -15,10 +15,15 @@
 
 ## 4. "Novidades" page
 
-- [ ] 4.1 Failing tests: the sections for the user's new features come first, then "Também na extensão"; up to three steps each; the rating link; stills only under reduced motion; media under 1.5 MB; then the page, its CSS and messages; verify green and check it visually
+- [ ] 4.1 Failing tests: one section per feature in `NEWS.features`, in order; up to three steps each; the rating link; stills only under reduced motion; media under 1.5 MB; then the page, its CSS and messages; verify green and check it visually
 - [ ] 4.2 Media: stills from the store captures (WebP) and short clips recorded on the live site with the Dev build (columns applied on a song change, a chord shape picked and coming back, a notice); verify sizes and that clips loop muted
 
 ## 5. Words and checks
 
 - [ ] 5.1 README "What's new" note and store listing mention of the in-extension news; `build:dev --version` for testing updates; verify `npm run check`
 - [ ] 5.2 Live with the Dev build built as 1.0.10 then 2.1.0: badge, popup card, page card on the first song, "Experimentar agora", "Ver tudo", nothing on the second song, no tab opened by itself; record what was seen
+
+## Workflow follow-up
+
+- Release order: merge PR #1 (2.0.0) into `dev`, then the chord-shapes branch (2.1.0, with this change), and only then promote `dev` → `test` → `main`. 2.0.0 must never reach `main` alone, because CI would publish it.
+

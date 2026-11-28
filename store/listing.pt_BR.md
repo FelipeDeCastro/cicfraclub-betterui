@@ -45,10 +45,11 @@ A extensão só guarda a sua escolha de colunas, os formatos de acordes que voc�
 Extensão não oficial, sem ligação com o Cifra Club. Código aberto: https://github.com/FelipeDeCastro/cicfraclub-betterui
 
 NOVIDADES NA 2.1
-Formatos de acordes lembrados por música, inclusive na versão Simplificada e pela sua lista.
-
-NOVIDADES NA 2.0
-O Cifra Club ganhou um visual novo e as mudanças da versão 1 (layout da página de impressão, ocultar compositor, logo e tom) não são mais necessárias. A 2.0 lembra a divisão em colunas em todas as músicas, com trocas de música sem saltos e avisos no estilo do Cifra Club. Ela também passa a funcionar no cifraclub.com, por isso o Chrome pode pedir que você aceite esse site uma vez.
+O Cifra Club ganhou um visual novo e as mudanças da versão 1 (layout da página de impressão, ocultar compositor, logo e tom) não são mais necessárias. A 2.1 é uma extensão nova:
+• Lembra a divisão em colunas em todas as músicas.
+• Lembra os seus formatos de acordes por música, inclusive na versão Simplificada e pela sua lista.
+• Troca de música sem saltos e avisos no estilo do Cifra Club.
+Ela também passa a funcionar no cifraclub.com, por isso o Chrome pode pedir que você aceite esse site uma vez. Depois da atualização, a extensão mostra as novidades uma vez, no botão dela e na primeira música que você abrir.
 
 ## Categoria
 Ferramentas (Tools)
