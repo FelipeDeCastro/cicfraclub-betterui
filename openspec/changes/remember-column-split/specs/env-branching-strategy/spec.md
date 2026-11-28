@@ -25,7 +25,7 @@ The version SHALL be set in one place and written into every build; building SHA
 - **THEN** both zips carry the same version and no tracked file changes
 
 ### Requirement: Git branching model
-The repository SHALL keep `main` for production, `test` for staging and `dev` for integration. Direct commits to `main` and `test` SHALL be blocked by the tracked pre-commit hook, pushes to them by the pre-push hook, and pull requests other than `feature/*` → `dev`, `dev` → `test` and `test` → `main` by the `PR Guard` workflow.
+The repository SHALL keep `main` for production, `test` for staging and `dev` for integration. Without GitHub branch protection, direct commits to `main` and `test` SHALL be blocked by the tracked pre-commit hook, pushes to them by the pre-push hook, and pull requests other than `feature/*` → `dev`, `dev` → `test` and `test` → `main` by the `PR Guard` workflow.
 
 #### Scenario: Pull request from an unexpected branch
 - **WHEN** a pull request is opened from `claude/fix` into `main`
@@ -50,7 +50,7 @@ Every push to `test` SHALL publish the Test build as a downloadable workflow art
 - **THEN** the run offers "cifraclub-betterui-test-<commit>" to download
 
 ### Requirement: Release for the Chrome Web Store
-Every push to `main` with a version that has no release yet SHALL create the GitHub Release `v<version>` with the Production zip attached. Uploading it to the Chrome Web Store stays a manual step for the owner.
+Every push to `main` with a version that has no release yet SHALL create the GitHub Release `v<version>` with the Production zip attached.
 
 #### Scenario: Promoting a new version
 - **WHEN** `test` is merged into `main` with version 2.0.0 and no release `v2.0.0` exists
@@ -59,6 +59,25 @@ Every push to `main` with a version that has no release yet SHALL create the Git
 #### Scenario: Promoting without a version bump
 - **WHEN** `main` receives a merge and release `v2.0.0` already exists
 - **THEN** no release is created or changed
+
+### Requirement: Publish to the Chrome Web Store
+After creating a new release, CI SHALL upload its zip to the existing Chrome Web Store item and submit it for review, so it is published once Google approves it. Listing text and images SHALL stay manual. The job SHALL fail when the store rejects the upload or submission.
+
+#### Scenario: New version released
+- **WHEN** release `v2.0.0` is created on `main`
+- **THEN** the same zip is uploaded to the Chrome Web Store item and submitted for review, and the run shows the store's status
+
+#### Scenario: Store credentials not set up
+- **WHEN** release `v2.0.0` is created and the store credentials are missing
+- **THEN** the release is still created, the upload is skipped, and the run shows a warning naming what is missing
+
+#### Scenario: Store rejects the package
+- **WHEN** the Chrome Web Store refuses the upload (for example, the version was already uploaded)
+- **THEN** the job fails with the store's message and the GitHub Release stays
+
+#### Scenario: No new version
+- **WHEN** `main` receives a merge and release `v2.0.0` already exists
+- **THEN** nothing is uploaded to the Chrome Web Store
 
 ### Requirement: Every change ships with tests
 Every change to the extension's behavior SHALL include automated tests. A change without tests MUST state the exception explicitly.

@@ -43,6 +43,13 @@ When the remembered split is not "Não dividir", the extension SHALL apply it, w
 - **WHEN** the user has never picked a split
 - **THEN** the extension changes nothing on the page
 
+### Requirement: Both Cifra Club sites
+The extension SHALL work the same on www.cifraclub.com.br and www.cifraclub.com, and SHALL use one set of remembered settings for both.
+
+#### Scenario: Picked on one site, applied on the other
+- **WHEN** the user picks "Dividir na tela normal" on www.cifraclub.com.br and then opens a song on www.cifraclub.com
+- **THEN** that song shows in columns
+
 ### Requirement: Apply quietly
 The extension SHALL apply the remembered settings without showing the site's menu, and SHALL leave the menu closed and the page scrolled where it was.
 
@@ -87,11 +94,11 @@ The extension SHALL store the remembered settings in the user's Chrome profile s
 - **THEN** the remembered split is applied
 
 ### Requirement: Privacy and permissions
-The extension SHALL ask only for storage and access to www.cifraclub.com.br, SHALL store nothing but the remembered settings and the on/off switch, and SHALL send nothing anywhere.
+The extension SHALL ask only for storage and access to www.cifraclub.com.br and www.cifraclub.com, SHALL store nothing but the remembered settings and the on/off switch, and SHALL send nothing anywhere.
 
 #### Scenario: Installing
 - **WHEN** the user installs the extension
-- **THEN** Chrome asks only for access to data on www.cifraclub.com.br
+- **THEN** Chrome asks only for access to data on www.cifraclub.com.br and www.cifraclub.com
 
 ### Requirement: Never break the page
 When the site's controls cannot be found or do not respond, the extension SHALL leave the page as the site rendered it and SHALL try again on the next song.

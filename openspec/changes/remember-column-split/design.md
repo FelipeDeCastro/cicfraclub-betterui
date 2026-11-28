@@ -11,6 +11,7 @@ Observed on the live site (2026-11-28, signed in, desktop Chrome):
 - `localStorage["CifraClub@ChordSettings"]` holds `columns`, but the site neither updates it when the split changes nor reads it on load (setting `columns: 2` and reloading still shows one column). Height and width are not stored anywhere.
 - Class names are hashed (`XjgwI`, `GxDW2`); ids, `name`, `value`, `data-*`, `aria-label` and visible text are the stable hooks.
 - "Dividir em tela cheia" also calls the browser's full-screen API, which Chrome allows only during a user gesture.
+- www.cifraclub.com serves the same song page without redirecting: same `#full-screen`, same radios, same Portuguese labels ("Altura da coluna", "Largura da coluna", "Restaurar padrões"). Its `localStorage` is separate from the .com.br site's.
 
 ## Goals / Non-Goals
 
@@ -53,7 +54,7 @@ A remembered `fullscreen` is applied by clicking the `normal` radio (spec "Full-
 `extension/src/site.js` exports the selectors and small helpers (`findSplitButton`, `readRadios`, `readStepper(label)`, `isSplitApplied`, `isSongPage`). Everything else talks to it. The jsdom fixture `test/fixtures/song-page.html` mirrors the observed markup (only the stable hooks), and `test/fake-site.js` emulates the observed behavior (menu toggle, radio applies and closes, steppers step and clamp, song change resets, "Restaurar padrões").
 
 ### D9. ES modules without a bundler
-Content scripts can't be modules, so `extension/content.js` is a ten-line classic script that `import()`s `src/main.js` via `chrome.runtime.getURL`. `src/**` is listed in `web_accessible_resources` for `https://www.cifraclub.com.br/*` only, with `use_dynamic_url: true` so pages can't probe for the extension. The popup is an extension page and loads `popup.js` as a module directly.
+Content scripts can't be modules, so `extension/content.js` is a ten-line classic script that `import()`s `src/main.js` via `chrome.runtime.getURL`. `src/**` is listed in `web_accessible_resources` for the two Cifra Club hosts only, with `use_dynamic_url: true` so pages can't probe for the extension. The popup is an extension page and loads `popup.js` as a module directly.
 - *Alternative: esbuild.* Rejected for now: one more tool for ~300 lines; the dynamic import is the documented pattern.
 
 ### D10. Language
@@ -62,7 +63,23 @@ Extension name, description and popup text go through `chrome.i18n`, `default_lo
 ### D11. Builds and environments
 `scripts/build.mjs <dev|test|prod> [--watch]` copies `extension/` to `dist/<env>/`, writes `package.json`'s version into the manifest, appends " (Dev)"/" (Test)" to `extName` in every locale for non-production, and for `prod` zips `dist/prod/` to `dist/cifraclub-betterui-v<version>.zip` with the system `zip`. It never writes tracked files (spec "One version number").
 
-### D12. Store listing
+### D12. Both sites, one memory
+Content script `matches` and `host_permissions` list `https://www.cifraclub.com.br/*` and `https://www.cifraclub.com/*`. Settings live in `chrome.storage.sync`, which belongs to the extension, not to either site, so one pick serves both (spec "Both Cifra Club sites"). The site code in `site.js` is host-agnostic.
+
+### D13. Publishing to the Chrome Web Store
+The `release` job on `main`, after `gh release create` succeeds for a new version, runs `scripts/cws-publish.mjs <zip>` against Chrome Web Store API v2 (`chromewebstore.googleapis.com`):
+1. `POST /upload/v2/publishers/{publisherId}/items/{itemId}:upload` with the zip as the body.
+2. While the upload state is `IN_PROGRESS`, poll `GET /v2/publishers/{publisherId}/items/{itemId}:fetchStatus` (every 5 s, 2 min limit).
+3. `POST /v2/publishers/{publisherId}/items/{itemId}:publish`, which submits for review and publishes on approval with the item's current visibility.
+4. Print the store's status; exit non-zero on any error with the store's message.
+
+Authentication: a Google Cloud service account registered in the developer dashboard (Account → service account, one per publisher). `google-github-actions/auth` exchanges the JSON key in secret `CWS_SERVICE_ACCOUNT_JSON` for an access token with scope `https://www.googleapis.com/auth/chromewebstore`; the script reads it from `CWS_ACCESS_TOKEN`. Publisher and item ids are repository variables `CWS_PUBLISHER_ID`, `CWS_EXTENSION_ID` (not secret). When any is missing, the step prints a `::warning::` naming them and passes (spec "Store credentials not set up").
+- *Alternative: OAuth client + refresh token.* Rejected: refresh tokens of a Google app left in "testing" expire after 7 days, so releases would silently start failing.
+- *Alternative: a marketplace action (e.g. chrome-webstore-upload).* Rejected: a third-party action would get a token that can publish the extension; ~60 lines of `fetch` with tests is easier to trust.
+- The script takes `fetch` as a parameter so tests run against a fake store.
+- Not automated: listing text and images (no API), staged rollout (needs 10,000+ weekly users).
+
+### D14. Store listing
 `store/` holds `listing.pt_BR.md` and `listing.en.md` (short description ≤ 132 characters, full description), `screenshot-*.png` at 1280×800 taken from the live site with the Dev build, and `promo-small.png` at 440×280 rendered from `store/promo-small.html`. The README reuses the listing's words and one screenshot.
 
 ## Risks / Trade-offs
@@ -72,9 +89,14 @@ Extension name, description and popup text go through `chrome.i18n`, `default_lo
 - [Hidden menu briefly steals focus or scroll] → Scroll restored; focus returned to the previously focused element.
 - [`chrome.storage.sync` write quota (120 writes/min)] → Writes happen only on user picks; a burst of stepper presses is coalesced (write after 300 ms idle).
 - [v1 users lose the print-view tweaks] → Called out in the 2.0.0 store "what's new" text; the print view has its own remembered settings now.
+- [New host www.cifraclub.com raises permissions] → Chrome disables the updated extension until each existing user accepts it once. Accepted: the extension has few users and the prompt names only Cifra Club. Listing text explains it.
+- [Store review rejects 2.0.0] → The release job only submits; the rejection arrives by email and in the dashboard. Fix, bump the version, release again.
+- [Visibility changed in the dashboard] → The API refuses to publish until one manual publish; the job fails with that message.
+- [A leaked service-account key could publish the extension] → Key only in a GitHub secret, used only by the `release` job on `main`; the account has no other roles. Rotate it in Google Cloud if exposed.
 
 ## Migration Plan
 
-1. Ship 2.0.0 through `dev` → `test` (install the Test artifact, check on the live site) → `main` (release zip).
-2. Upload the zip in the Chrome Web Store dashboard, replace the listing text and images from `store/`, update permissions justification ("storage: remember your column choice").
-3. Rollback: upload the previous release zip (v1.0.10 from git history) with a higher version number.
+1. One-time: create the service account with the Chrome Web Store API enabled, add its email in the developer dashboard, add `CWS_SERVICE_ACCOUNT_JSON` (secret) and `CWS_PUBLISHER_ID`, `CWS_EXTENSION_ID` (variables) to the repo. The README lists the steps.
+2. Before the first automated release, replace the listing text and images in the dashboard from `store/` and update the permission justifications ("storage: remember your column choice"; hosts: the two Cifra Club sites).
+3. Ship 2.0.0 through `dev` → `test` (install the Test artifact, check on both live sites) → `main` (release, upload, submit for review).
+4. Rollback: release the previous code (v1.0.10 from git history) under a higher version number.

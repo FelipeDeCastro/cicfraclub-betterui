@@ -5,6 +5,7 @@
 - [x] 1.1 Copy the Family Finance workflow (AGENTS.md, CLAUDE.md, `.agent/` skills and rules, `.claude/skills` symlink, `.githooks/`, `scripts/check-ai-config.mjs`, `PR Guard`, `openspec/`) adapted to this repo; verify `npm run check:ai` passes
 - [ ] 1.2 Dev tooling (Vitest + jsdom, ESLint, `tsc` checkJs, `@types/chrome`) and `npm run check`; verify each script runs
 - [ ] 1.3 CI workflow (checks on dev/test/main and PRs, Test artifact on `test`, release on `main`); verify the YAML parses and the build step it calls works locally
+- [ ] 1.4 AGENTS.md: release section says CI uploads to the Chrome Web Store and submits for review, listing stays manual, no GitHub branch protection; verify `npm run check:ai`
 
 ## 2. Site model and fixture
 
@@ -19,7 +20,7 @@
 
 - [ ] 4.1 Failing tests: learns a trusted radio pick, ignores untrusted ones, learns height/width, Restaurar padrões forgets, paused learns nothing; then `extension/src/learn.js`; verify green
 - [ ] 4.2 Failing tests: applies split, height and width on load; on in-site song change; fullscreen applied as normal; menu hidden and closed afterwards; scroll kept; nothing remembered → no change; missing controls → no error and retried on next song; then `extension/src/apply.js` and `extension/src/main.js`; verify green
-- [ ] 4.3 Manifest V3 (i18n name/description, `storage` permission, host `https://www.cifraclub.com.br/*`, content script loader, `web_accessible_resources`, applying stylesheet); remove v1 files; verify `npm run typecheck` and `npm run lint`
+- [ ] 4.3 Manifest V3 (i18n name/description, `storage` permission, hosts `https://www.cifraclub.com.br/*` and `https://www.cifraclub.com/*`, content script loader, `web_accessible_resources`, applying stylesheet); remove v1 files; verify `npm run typecheck` and `npm run lint`
 
 ## 5. Popup
 
@@ -29,18 +30,24 @@
 
 - [ ] 6.1 Failing tests for `scripts/build.mjs` (version from package.json, Dev/Test name suffix in every locale, prod zip name, no tracked files changed); then the script and `npm run dev` watch; verify green and `git status` clean after `npm run build`
 
-## 7. Words and images
+## 7. Chrome Web Store publishing
 
-- [ ] 7.1 New icon (16/32/48/128); verify it renders in the toolbar and on `chrome://extensions`
-- [ ] 7.2 Store listing in `store/` (pt_BR and en descriptions, 1280×800 screenshots from the live site, 440×280 promo tile); verify sizes and character limits
-- [ ] 7.3 README rewritten for v2 (what it does, install, how to use, privacy, development workflow); verify every command in it runs
+- [ ] 7.1 Failing tests for `scripts/cws-publish.mjs` against a fake store (upload, poll while IN_PROGRESS with time limit, publish, store error fails with its message, missing settings warn and pass); then the script; verify green
+- [ ] 7.2 `release` job runs `google-github-actions/auth` (service-account JSON → access token, Chrome Web Store scope) and the script only when a new release was created; verify with `actionlint` (or YAML parse) and a dry run of the script with the fake store
 
-## 8. Integration
+## 8. Words and images
 
-- [ ] 8.1 Load the Dev build in Chrome and on the live site: pick a split, change songs in-site, open a song in a new tab, restart Chrome, pause, "Esquecer", "Restaurar padrões"; record what was seen
-- [ ] 8.2 `npm run check` green from a clean clone state
+- [ ] 8.1 New icon (16/32/48/128); verify it renders in the toolbar and on `chrome://extensions`
+- [ ] 8.2 Store listing in `store/` (pt_BR and en descriptions, 1280×800 screenshots from the live site, 440×280 promo tile); verify sizes and character limits
+- [ ] 8.3 README rewritten for v2 (what it does, install, how to use, privacy, development workflow, one-time Chrome Web Store publishing setup); verify every command in it runs
+
+## 9. Integration
+
+- [ ] 9.1 Load the Dev build in Chrome on www.cifraclub.com.br and www.cifraclub.com: pick a split, change songs in-site, open a song in a new tab, pick on one site and open a song on the other, restart Chrome, pause, "Esquecer", "Restaurar padrões"; record what was seen
+- [ ] 9.2 `npm run check` green from a clean clone state
 
 ## Workflow follow-up
 
-- Open PR `feature/v2-remember-columns` → `dev`; after approval promote `dev` → `test`, install the Test artifact and repeat 8.1; then `test` → `main` and upload the release zip and `store/` listing to the Chrome Web Store.
+- One-time store setup (service account, secret, variables) and listing text/images from `store/` in the dashboard, before the first `main` release.
+- Open PR `feature/v2-remember-columns` → `dev`; after approval promote `dev` → `test`, install the Test artifact and repeat 9.1; then `test` → `main`, which releases, uploads and submits for review.
 - Archive the change with `/openspec-archive-change` once released.
