@@ -4,6 +4,9 @@ import { createPrefs } from './prefs.js';
 import { startController } from './controller.js';
 import { createNotice } from './notice.js';
 import { createShapesStore } from './shapes-store.js';
+import { createNewsStore } from './news-store.js';
+import { startNewsCard } from './news-card.js';
+import { OPEN_WHATS_NEW } from './release-notes.js';
 
 /** False once the extension was reloaded, updated or removed while this tab stayed open. */
 const isAlive = () => {
@@ -25,5 +28,15 @@ export async function start() {
   startController({
     doc: document, prefs, shapes, isAlive,
     notify: (key, sub) => notice.show(chrome.i18n.getMessage(key, sub === undefined ? undefined : [sub])),
+  });
+  // What's new after an update: once, on the first song page (release-notes).
+  startNewsCard({
+    doc: document,
+    store: createNewsStore(chrome.storage.local),
+    t: (key, subs) => chrome.i18n.getMessage(key, subs),
+    openPage: () => {
+      if (!isAlive()) return;
+      chrome.runtime.sendMessage({ type: OPEN_WHATS_NEW }).catch((error) => console.debug('[Cifra Club Better UI] could not open Novidades:', error));
+    },
   });
 }

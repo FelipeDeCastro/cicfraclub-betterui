@@ -1,0 +1,183 @@
+// @ts-check
+// The one-time "what's new" card on the first song page after an update (release-notes, design D4).
+// Looks like the notice (site's snackbar), in a shadow root; never takes focus from the song.
+import { ARRIVING_ATTR, LEAVING_ATTR, PENDING_ATTR } from './controller.js';
+import { FEATURE_LINE, NEWS, displayVersion } from './release-notes.js';
+import { isSongPage, splitButton } from './site.js';
+
+const HOST_ID = 'cbu-news';
+const EDGE_PX = 24;
+const EXIT_MS = 300;
+const LIST_BAR = 'nav[data-list-mode]';
+
+const CSS = `
+:host { all: initial; }
+[data-card] {
+  position: fixed; right: ${EDGE_PX}px; bottom: ${EDGE_PX}px; z-index: 16;
+  width: 360px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 16px;
+  border-radius: 16px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  font: 14px/20px Roboto, "Helvetica Neue", Arial, sans-serif;
+  transform: translateY(16px); opacity: 0; transition: transform 0.3s, opacity 0.3s;
+}
+[data-card][data-tone="light"] { background: #f1f1f1; color: #1b1b1b; --muted: #555; --button: rgba(0, 0, 0, 0.06); }
+[data-card][data-tone="dark"] { background: #1b1b1b; color: #f1f1f1; --muted: #bbb; --button: rgba(255, 255, 255, 0.1); }
+[data-card][data-visible="true"] { transform: none; opacity: 1; }
+.head { display: flex; align-items: flex-start; gap: 8px; }
+h2 { margin: 0; flex: 1; font-size: 16px; line-height: 24px; font-weight: 700; padding-top: 4px; }
+h2::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ff6600; margin: 0 8px 2px 0; }
+ul { margin: 8px 0 16px; padding: 0 0 0 18px; display: grid; gap: 4px; }
+li::marker { color: #ff6600; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+button {
+  all: unset; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; font-weight: 500; border-radius: 999px; padding: 8px 16px; background: var(--button); color: inherit;
+}
+button.primary { background: #ff6600; color: #fff; }
+button.close { flex: none; width: 32px; height: 32px; padding: 0; border-radius: 10px; }
+button:focus-visible { outline: 2px solid #ff6600; outline-offset: 2px; }
+svg { width: 20px; height: 20px; }
+@media (prefers-reduced-motion: reduce) { [data-card] { transition: none; transform: none; } }
+`;
+
+const CLOSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.3 5.7a1 1 0 0 0-1.4 0L12 10.6 7.1 5.7a1 1 0 1 0-1.4 1.4l4.9 4.9-4.9 4.9a1 1 0 1 0 1.4 1.4l4.9-4.9 4.9 4.9a1 1 0 0 0 1.4-1.4L13.4 12l4.9-4.9a1 1 0 0 0 0-1.4z"/></svg>';
+
+/**
+ * @param {{
+ *   doc: Document,
+ *   store: import('./news-store.js').NewsStore,
+ *   t: (key: string, subs?: string | string[]) => string,
+ *   openPage: () => void,
+ *   delayMs?: number,
+ * }} options
+ * @returns {{ stop(): void }}
+ */
+export function startNewsCard({ doc, store, t, openPage, delayMs = 600 }) {
+  const root = doc.documentElement;
+  const win = doc.defaultView;
+  let stopped = false;
+  let shown = false;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let timer;
+  /** @type {HTMLElement | null} */
+  let cardEl = null;
+
+  const songShown = () => isSongPage(doc) && ![PENDING_ATTR, ARRIVING_ATTR, LEAVING_ATTR].some((a) => root.hasAttribute(a));
+
+  const place = () => {
+    if (!cardEl) return;
+    const bar = doc.querySelector(LIST_BAR);
+    const barHeight = bar ? Math.round(bar.getBoundingClientRect().height) : 0;
+    cardEl.style.bottom = `${EDGE_PX + barHeight}px`;
+  };
+
+  const observer = new MutationObserver(() => (shown ? place() : check()));
+
+  function stop() {
+    stopped = true;
+    clearTimeout(timer);
+    observer.disconnect();
+    win?.removeEventListener('resize', place);
+  }
+
+  function check() {
+    if (stopped || shown) return;
+    if (!songShown()) { clearTimeout(timer); timer = undefined; return; }
+    timer ??= setTimeout(show, delayMs);
+  }
+
+  async function show() {
+    timer = undefined;
+    if (stopped || shown || !songShown()) return;
+    const news = await store.unseen().catch(() => undefined);
+    if (!news || news.cardShown) { stop(); return; }
+    if (stopped || shown || !songShown()) return;
+    shown = true;
+    render();
+    await store.markCardShown().catch(() => {}); // never twice, even if the tab closes without a click (design D3)
+  }
+
+  /** Closes the card and counts the news as seen. */
+  function dismiss() {
+    const card = cardEl;
+    stop();
+    cardEl = null;
+    store.markSeen().catch(() => {}); // the extension may have been reloaded meanwhile
+    if (!card) return;
+    card.setAttribute('data-visible', 'false');
+    setTimeout(() => doc.getElementById(HOST_ID)?.remove(), EXIT_MS);
+  }
+
+  function render() {
+    const host = doc.createElement('div');
+    host.id = HOST_ID;
+    const shadow = host.attachShadow({ mode: 'open' });
+    const style = doc.createElement('style');
+    style.textContent = CSS;
+    const card = doc.createElement('div');
+    card.setAttribute('data-card', '');
+    card.setAttribute('role', 'dialog');
+    card.setAttribute('aria-labelledby', 'cbu-news-title');
+    // The site's "reverse" style, like the notice: light card on the dark theme, dark on the light theme.
+    card.setAttribute('data-tone', root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+    card.setAttribute('data-visible', 'false');
+
+    const title = doc.createElement('h2');
+    title.id = 'cbu-news-title';
+    title.textContent = t('newsTitle', displayVersion(NEWS.version));
+    const close = doc.createElement('button');
+    close.type = 'button';
+    close.className = 'close';
+    close.setAttribute('aria-label', t('noticeClose'));
+    close.innerHTML = CLOSE_ICON;
+    close.addEventListener('click', dismiss);
+    const head = doc.createElement('div');
+    head.className = 'head';
+    head.append(title, close);
+
+    const list = doc.createElement('ul');
+    for (const feature of NEWS.features) {
+      const li = doc.createElement('li');
+      li.textContent = t(FEATURE_LINE[feature]);
+      list.append(li);
+    }
+
+    const actions = doc.createElement('div');
+    actions.className = 'actions';
+    if (splitButton(doc)) {
+      const tryNow = doc.createElement('button');
+      tryNow.type = 'button';
+      tryNow.className = 'primary';
+      tryNow.textContent = t('newsTryNow');
+      tryNow.addEventListener('click', () => {
+        dismiss();
+        // The site's own menu opens for the user; a script click is never learned, their pick is.
+        /** @type {HTMLElement | null} */ (splitButton(doc))?.click();
+      });
+      actions.append(tryNow);
+    }
+    const seeAll = doc.createElement('button');
+    seeAll.type = 'button';
+    seeAll.textContent = t('newsSeeAll');
+    seeAll.addEventListener('click', () => { dismiss(); openPage(); });
+    actions.append(seeAll);
+
+    card.append(head, list, actions);
+    shadow.append(style, card);
+    doc.body.append(host);
+    cardEl = card;
+    place();
+    win?.addEventListener('resize', place);
+    void card.getBoundingClientRect();
+    card.setAttribute('data-visible', 'true');
+  }
+
+  (async () => {
+    const news = await store.unseen().catch(() => undefined);
+    if (!news || news.cardShown || stopped) return;
+    observer.observe(root, { attributes: true, attributeFilter: [PENDING_ATTR, ARRIVING_ATTR, LEAVING_ATTR] });
+    observer.observe(doc.body, { childList: true, subtree: true });
+    check();
+  })();
+
+  return { stop };
+}

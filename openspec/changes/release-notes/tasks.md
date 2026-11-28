@@ -11,7 +11,7 @@
 
 ## 3. Page card
 
-- [ ] 3.1 Failing tests with the fake site: it appears once on the first song page after the song is shown (never while pending or arriving); it stays clear of the chords and above the list bar; "Experimentar agora" opens the site's menu without learning anything; "Ver tudo" asks the background to open the page; close marks seen; it never appears again; no card on non-song pages; then the card (shadow root, notice look, reduced motion); verify green
+- [x] 3.1 Failing tests with the fake site: it appears once on the first song page after the song is shown (never while pending or arriving); it stays clear of the chords and above the list bar; "Experimentar agora" opens the site's menu without learning anything; "Ver tudo" asks the background to open the page; close marks seen; it never appears again; no card on non-song pages; then the card (shadow root, notice look, reduced motion); verify green
 
 ## 4. "Novidades" page
 
