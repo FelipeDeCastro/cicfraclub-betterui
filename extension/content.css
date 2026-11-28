@@ -1,4 +1,19 @@
-/* While the extension applies the remembered split, the site's menu works unseen (design D3). */
+/* While the extension works the site's menu, the menu stays out of sight (design D3). */
 html[data-cbu-applying] #chord-tools-root {
   visibility: hidden !important;
+}
+
+/* A new song waits hidden for its split, then fades in: it is never drawn in one column first (design D15).
+   Hiding is instant; only the reveal is animated. */
+pre[data-chord-content] {
+  transition: opacity 0.14s ease-out;
+}
+html[data-cbu-pending] pre[data-chord-content] {
+  opacity: 0 !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  pre[data-chord-content] {
+    transition: none;
+  }
 }

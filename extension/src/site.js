@@ -29,8 +29,15 @@ export const isSongPage = (doc) => !!doc.querySelector(CHORDS) && !!splitButton(
 /** @param {Document} doc @returns {HTMLElement | null} */
 export const splitButton = (doc) => doc.querySelector(SPLIT_BUTTON);
 
-/** @param {Document} doc */
-export const isMenuOpen = (doc) => !!doc.querySelector(SPLIT_RADIOS);
+/** The menu's popover; it carries data-visible="false" while its exit animation plays. */
+const MENU_POPOVER = '#chord-tools-root [data-visible]';
+
+/** Open and usable: in the DOM and not fading out. @param {Document} doc */
+export const isMenuOpen = (doc) =>
+  !!doc.querySelector(SPLIT_RADIOS) && doc.querySelector(MENU_POPOVER)?.getAttribute('data-visible') !== 'false';
+
+/** Fully closed: its exit animation has finished. @param {Document} doc */
+export const isMenuGone = (doc) => !doc.querySelector(SPLIT_RADIOS);
 
 /** @param {Document} doc @param {SplitMode} mode @returns {HTMLInputElement | null} */
 export const splitRadio = (doc, mode) => doc.querySelector(`${SPLIT_RADIOS}[value="${mode}"]`);

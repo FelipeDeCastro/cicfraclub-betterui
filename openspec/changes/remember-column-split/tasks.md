@@ -20,6 +20,7 @@
 
 - [x] 4.1 Failing tests: learns a trusted radio pick, ignores untrusted ones, learns height/width, Restaurar padrões forgets, paused learns nothing; then `extension/src/learn.js`; verify green
 - [x] 4.2 Failing tests: applies split, height and width on load; on in-site song change; fullscreen applied as normal; menu hidden and closed afterwards; scroll kept; nothing remembered → no change; missing controls → no error and retried on next song; then `extension/src/apply.js` and `extension/src/main.js`; verify green
+- [ ] 4.4 No jump between songs (design D15). Failing tests: song hidden before paint on a song change, revealed once split, height and width are set while the menu still fades out, no clicks during the fade, kept hidden across retries and shown when giving up, never hidden when nothing applies. Then the fix, `content.css` and the fake site's exit animation. Verify green, then check on the live site with the reloaded Dev build
 - [x] 4.3 Manifest V3 (i18n name/description, `storage` permission, hosts `https://www.cifraclub.com.br/*` and `https://www.cifraclub.com/*`, content script loader, `web_accessible_resources`, applying stylesheet); remove v1 files; verify `npm run typecheck` and `npm run lint`
 
 ## 5. Popup

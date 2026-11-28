@@ -17,6 +17,18 @@ async function eventually(pred, ms = 1000) {
 /** @param {Record<string, unknown>} stored */
 const prefsWith = (stored) => createPrefs(createFakeStorageArea({ [STORAGE_KEY]: { schema: 1, enabled: true, split: null, height: null, width: null, ...stored } }));
 
+/** Records, at each change of an attribute on <html>, whether it is set and a snapshot from `probe`. */
+function watchRoot(/** @type {string} */ attr, /** @type {() => Record<string, unknown>} */ probe) {
+  /** @type {Array<{ set: boolean } & Record<string, unknown>>} */
+  const changes = [];
+  const mo = new MutationObserver(() => {
+    const set = document.documentElement.hasAttribute(attr);
+    if (changes.at(-1)?.set !== set) changes.push({ set, ...probe() });
+  });
+  mo.observe(document.documentElement, { attributes: true, attributeFilter: [attr] });
+  return { changes, stop: () => mo.disconnect() };
+}
+
 describe('applying the remembered split', () => {
   /** @type {ReturnType<typeof createFakeSite>} */ let fake;
   /** @type {{ stop(): void, idle(): Promise<void> } | undefined} */ let controller;
@@ -57,6 +69,65 @@ describe('applying the remembered split', () => {
     await c.idle();
     fake.goToSong('/djavan/samurai/');
     expect(await eventually(() => fake.state.mode === 'normal' && fake.state.width === 80 && !fake.state.open)).toBe(true);
+  });
+
+  it('hides the new song before it can be drawn in one column', async () => {
+    fake = createFakeSite(document);
+    const c = start(await prefsWith({ split: 'normal' }));
+    await c.idle();
+    fake.goToSong('/djavan/samurai/');
+    await Promise.resolve(); // mutation callbacks run here, before the browser paints
+    expect(document.documentElement.hasAttribute('data-cbu-pending')).toBe(true);
+    await c.idle();
+    expect(document.documentElement.hasAttribute('data-cbu-pending')).toBe(false);
+    expect(site.isSplitApplied(document)).toBe(true);
+  });
+
+  it('reveals the song once split, height and width are set, while the menu is still closing', async () => {
+    fake = createFakeSite(document, { closeDelayMs: 40, exitMs: 60 });
+    const watch = watchRoot('data-cbu-pending', () => ({ applied: site.isSplitApplied(document), height: fake.state.height, menuGone: site.isMenuGone(document) }));
+    const c = start(await prefsWith({ split: 'normal', height: 100 }));
+    await c.idle();
+    watch.stop();
+    expect(watch.changes.at(-1)).toEqual({ set: false, applied: true, height: 100, menuGone: false });
+  });
+
+  it('sets height and width without closing and reopening the menu', async () => {
+    fake = createFakeSite(document, { closeDelayMs: 40, exitMs: 30 });
+    await start(await prefsWith({ split: 'normal', height: 40, width: 60 })).idle();
+    expect(fake.state).toMatchObject({ mode: 'normal', height: 40, width: 60 });
+    expect(ownClicks.filter(Boolean).length).toBeGreaterThan(0);
+  });
+
+  it('never clicks the menu button while the menu fades out, and hides the menu until it is gone', async () => {
+    fake = createFakeSite(document, { closeDelayMs: 5, exitMs: 40, stepDelayMs: 10 }); // the menu closes mid-stepping
+    const watch = watchRoot('data-cbu-applying', () => ({ menuGone: site.isMenuGone(document) }));
+    await start(await prefsWith({ split: 'normal', height: 40, width: 60 })).idle();
+    watch.stop();
+    expect(fake.state).toMatchObject({ mode: 'normal', height: 40, width: 60, open: false, closing: false });
+    expect(fake.state.clicksWhileClosing).toBe(0);
+    expect(watch.changes.at(-1)).toEqual({ set: false, menuGone: true });
+  });
+
+  it('keeps the song hidden while the site gets ready, and shows it if the site never does', async () => {
+    fake = createFakeSite(document, { hydrated: false });
+    const c = start(await prefsWith({ split: 'normal' }));
+    await sleep(FAST.retryDelayMs + FAST.menuTimeoutMs + 10); // first attempt failed, retry pending
+    expect(document.documentElement.hasAttribute('data-cbu-pending')).toBe(true);
+    await sleep((FAST.retryDelayMs + FAST.menuTimeoutMs) * (FAST.maxAttempts + 1));
+    await c.idle();
+    expect(document.documentElement.hasAttribute('data-cbu-pending')).toBe(false);
+  });
+
+  it('never hides the song when nothing is to be applied', async () => {
+    fake = createFakeSite(document);
+    const watch = watchRoot('data-cbu-pending', () => ({}));
+    const c = start(await prefsWith({ split: 'none' }));
+    await c.idle();
+    fake.goToSong('/djavan/samurai/');
+    await c.idle();
+    watch.stop();
+    expect(watch.changes).toEqual([]);
   });
 
   it('applies a remembered full-screen split in the normal window and keeps remembering full screen', async () => {

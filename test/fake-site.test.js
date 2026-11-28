@@ -6,32 +6,37 @@ import * as site from '../extension/src/site.js';
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 describe('fake Cifra Club song page', () => {
-  it('opens and closes the menu from the split button', () => {
-    createFakeSite(document);
+  it('opens the menu and closes it with an exit animation', async () => {
+    createFakeSite(document, { exitMs: 20 });
     site.splitButton(document)?.click();
     expect(site.isMenuOpen(document)).toBe(true);
     site.splitButton(document)?.click();
     expect(site.isMenuOpen(document)).toBe(false);
+    expect(site.isMenuGone(document)).toBe(false); // still fading out
+    await new Promise((r) => setTimeout(r, 30));
+    expect(site.isMenuGone(document)).toBe(true);
   });
 
   it('applies a picked split at once and closes the menu a moment later', async () => {
-    const fake = createFakeSite(document, { closeDelayMs: 30 });
+    const fake = createFakeSite(document, { closeDelayMs: 30, exitMs: 20 });
     fake.pickSplit('normal');
     await tick();
     expect(site.isSplitApplied(document)).toBe(true);
     expect(site.isMenuOpen(document)).toBe(true);
     await new Promise((r) => setTimeout(r, 40));
     expect(site.isMenuOpen(document)).toBe(false);
+    await new Promise((r) => setTimeout(r, 20));
+    expect(site.isMenuGone(document)).toBe(true);
   });
 
   it('closes the menu after a pick even if it was reopened meanwhile', async () => {
-    const fake = createFakeSite(document, { closeDelayMs: 30 });
+    const fake = createFakeSite(document, { closeDelayMs: 30, exitMs: 10 });
     fake.pickSplit('normal');
     await tick();
     site.splitButton(document)?.click(); // closes
     site.splitButton(document)?.click(); // reopens
-    await new Promise((r) => setTimeout(r, 40));
-    expect(site.isMenuOpen(document)).toBe(false);
+    await new Promise((r) => setTimeout(r, 50));
+    expect(site.isMenuGone(document)).toBe(true);
   });
 
   it('steps and clamps the column height and width', async () => {

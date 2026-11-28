@@ -51,11 +51,19 @@ The extension SHALL work the same on www.cifraclub.com.br and www.cifraclub.com,
 - **THEN** that song shows in columns
 
 ### Requirement: Apply quietly
-The extension SHALL apply the remembered settings without showing the site's menu, and SHALL leave the menu closed and the page scrolled where it was.
+The extension SHALL apply the remembered settings without showing the site's menu, SHALL never show a song in one column before its split when moving between songs, and SHALL leave the menu closed and the page scrolled where it was.
 
 #### Scenario: Applying on load
 - **WHEN** the extension applies the split on a song page
 - **THEN** the "Dividir em colunas" menu never appears on screen and is closed afterwards
+
+#### Scenario: Moving to another song without a jump
+- **WHEN** "Dividir na tela normal" is remembered and the user moves to another song inside the site
+- **THEN** the new song's chords appear already in columns, fading in, without first showing in one column
+
+#### Scenario: The split can't be applied
+- **WHEN** the site never lets the extension apply the split on a song
+- **THEN** the song's chords are shown as the site renders them
 
 ### Requirement: Full-screen split without full screen
 Because a browser only enters full screen in response to the user's own click or key, the extension SHALL apply a remembered "Dividir em tela cheia" as "Dividir na tela normal" and SHALL keep "Dividir em tela cheia" as the remembered choice.

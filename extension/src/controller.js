@@ -1,13 +1,16 @@
 // @ts-check
-// Watches for song pages and re-applies the remembered split; learns the user's picks (design D4, D5).
+// Watches for song pages and re-applies the remembered split; learns the user's picks (design D4, D5, D15).
 import { applySplit, APPLY_TIMING } from './apply.js';
 import { startLearning } from './learn.js';
 import { isSongPage, isSplitApplied } from './site.js';
 
+/** On <html> while a song waits for its split: the song's chords are hidden, then fade in (content.css). */
+export const PENDING_ATTR = 'data-cbu-pending';
+
 /** @typedef {import('./apply.js').ApplyTiming & { retryDelayMs: number, maxAttempts: number }} Timing */
 
 /** @type {Timing} */
-export const TIMING = { ...APPLY_TIMING, retryDelayMs: 400, maxAttempts: 5 };
+export const TIMING = { ...APPLY_TIMING, retryDelayMs: 300, maxAttempts: 5 };
 
 /**
  * @param {{
@@ -19,6 +22,7 @@ export const TIMING = { ...APPLY_TIMING, retryDelayMs: 400, maxAttempts: 5 };
  */
 export function startController({ doc, prefs, isUserEvent, timing = TIMING }) {
   const stopLearning = startLearning({ doc, prefs, isUserEvent });
+  const root = doc.documentElement;
   /** attempts per song, keyed by path */
   const attempts = new Map();
   let running = /** @type {Promise<void> | null} */ (null);
@@ -28,6 +32,9 @@ export function startController({ doc, prefs, isUserEvent, timing = TIMING }) {
   let retry;
 
   const songKey = () => doc.defaultView?.location.pathname ?? '';
+  const exhausted = () => (attempts.get(songKey()) ?? 0) >= timing.maxAttempts;
+  const hide = () => root.setAttribute(PENDING_ATTR, '');
+  const reveal = () => root.removeAttribute(PENDING_ATTR);
 
   const wanted = () => {
     const p = prefs.current;
@@ -36,19 +43,20 @@ export function startController({ doc, prefs, isUserEvent, timing = TIMING }) {
 
   async function check() {
     scheduled = false;
-    if (stopped || running || !wanted()) return;
+    if (stopped || running) return;
+    if (!wanted() || exhausted()) { reveal(); return; }
     const key = songKey();
-    const tries = attempts.get(key) ?? 0;
-    if (tries >= timing.maxAttempts) return;
-    attempts.set(key, tries + 1);
+    attempts.set(key, (attempts.get(key) ?? 0) + 1);
+    hide();
     running = (async () => {
       let result;
       try {
-        result = await applySplit(doc, prefs.current, timing);
+        result = await applySplit(doc, prefs.current, timing, { onReady: reveal });
       } catch {
         result = 'failed'; // never break the page
       }
       if (result === 'applied') attempts.delete(key);
+      else if (exhausted()) reveal(); // give up on this song: show it as the site renders it
       else if (!stopped) {
         clearTimeout(retry);
         retry = setTimeout(schedule, timing.retryDelayMs);
@@ -57,6 +65,7 @@ export function startController({ doc, prefs, isUserEvent, timing = TIMING }) {
     await running;
     running = null;
     if (wanted()) schedule();
+    else if (!retry || exhausted()) reveal();
   }
 
   function schedule() {
@@ -65,9 +74,14 @@ export function startController({ doc, prefs, isUserEvent, timing = TIMING }) {
     queueMicrotask(check);
   }
 
-  const observer = new MutationObserver(schedule);
+  // Mutation callbacks run before the browser paints: hide a new song now, so it is never drawn in one column.
+  const observer = new MutationObserver(() => {
+    if (!running && wanted() && !exhausted()) hide();
+    schedule();
+  });
   observer.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-fullscreen'] });
   const stopPrefs = prefs.onChange(schedule);
+  if (wanted()) hide();
   schedule();
 
   return {
@@ -77,6 +91,7 @@ export function startController({ doc, prefs, isUserEvent, timing = TIMING }) {
       observer.disconnect();
       stopPrefs();
       stopLearning();
+      reveal();
     },
     /** Resolves when no apply is running or queued (for tests). */
     async idle() {

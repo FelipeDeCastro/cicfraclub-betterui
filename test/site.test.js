@@ -25,6 +25,14 @@ describe('site model', () => {
     expect(site.checkedSplit(document)).toBe('none');
   });
 
+  it('treats a menu that is fading out as closing, not open', () => {
+    site.splitButton(document)?.click();
+    site.splitButton(document)?.click(); // starts the exit animation
+    expect(document.querySelector('#chord-tools-root [data-visible="false"]')).not.toBeNull();
+    expect(site.isMenuOpen(document)).toBe(false);
+    expect(site.isMenuGone(document)).toBe(false);
+  });
+
   it('reads the steppers', () => {
     site.splitButton(document)?.click();
     expect(site.stepper(document, 'height')?.value).toBe(80);
