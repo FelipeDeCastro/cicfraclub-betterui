@@ -2,7 +2,7 @@
 // Watches for song pages and re-applies the remembered split; learns the user's picks (design D4, D5, D15, D16).
 import { applySplit, APPLY_TIMING } from './apply.js';
 import { startLearning } from './learn.js';
-import { isSongPage, isSplitApplied, leadsToAnotherPage } from './site.js';
+import { isSongPage, isSplitApplied, leadsToAnotherPage, sidebar } from './site.js';
 
 /** On <html> while a song waits for its split: the song's chords are hidden, then fade in (content.css). */
 export const PENDING_ATTR = 'data-cbu-pending';
@@ -61,8 +61,41 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
     settleUntil = 0;
     root.removeAttribute(PENDING_ATTR);
     root.removeAttribute(ARRIVING_ATTR);
+    releaseSidebar();
   };
   const stopLeaving = () => { clearTimeout(leaveTimer); root.removeAttribute(LEAVING_ATTR); };
+
+  // While the next song arrives, the site lays it out in one column for a moment, which centers the sidebar.
+  // The sidebar stays visible (its panels have their own background, so fading it blinks): it is held where it
+  // was, through CSS variables read by content.css while arriving (design D16).
+  /** @type {[number, number] | null} where the sidebar sits in the split layout */
+  let sidebarHome = null;
+  const shift = () => ['--cbu-sidebar-x', '--cbu-sidebar-y'].map((v) => parseFloat(root.style.getPropertyValue(v)) || 0);
+  /** Remembers where the sidebar sits, while the split layout is on screen. */
+  const recordSidebar = () => {
+    const el = sidebar(doc);
+    if (!el || !isSplitApplied(doc)) return;
+    const r = el.getBoundingClientRect();
+    const [dx, dy] = root.hasAttribute(ARRIVING_ATTR) ? shift() : [0, 0];
+    sidebarHome = [r.left - dx, r.top - dy];
+  };
+  /** Shifts the sidebar back to where it was (runs before paint, in the mutation callback). */
+  const holdSidebar = () => {
+    const el = sidebar(doc);
+    if (!sidebarHome || !el || !root.hasAttribute(ARRIVING_ATTR)) return;
+    const r = el.getBoundingClientRect();
+    const [dx, dy] = shift();
+    const x = Math.round(sidebarHome[0] - (r.left - dx));
+    const y = Math.round(sidebarHome[1] - (r.top - dy));
+    if (x === dx && y === dy) return;
+    root.style.setProperty('--cbu-sidebar-x', `${x}px`);
+    root.style.setProperty('--cbu-sidebar-y', `${y}px`);
+  };
+  const releaseSidebar = () => {
+    root.style.removeProperty('--cbu-sidebar-x');
+    root.style.removeProperty('--cbu-sidebar-y');
+    if (!root.getAttribute('style')) root.removeAttribute('style');
+  };
 
   /** A split other than "none" is remembered and the extension is on. */
   const active = () => {
@@ -112,7 +145,9 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
   /** The site moved to another page: hide the new song from its first frame if a split is to be applied. */
   function onNewPage() {
     if (active() && isSongPage(doc)) {
+      if (!root.hasAttribute(ARRIVING_ATTR)) recordSidebar();
       root.setAttribute(ARRIVING_ATTR, '');
+      holdSidebar();
       hide();
       settleUntil = Date.now() + timing.settleMs;
       clearTimeout(settleTimer);
@@ -129,6 +164,7 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
       onNewPage();
     }
     if (!running && wanted() && !exhausted()) hide();
+    holdSidebar();
     schedule();
   });
   observer.observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-fullscreen'] });
@@ -138,6 +174,7 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
   const onClick = (event) => {
     if (!isAlive()) { stop(); return; }
     if (!isUserEvent(event) || !active() || !isSongPage(doc) || !leadsToAnotherPage(event, location)) return;
+    recordSidebar();
     root.setAttribute(LEAVING_ATTR, '');
     clearTimeout(leaveTimer);
     leaveTimer = setTimeout(stopLeaving, timing.leaveTimeoutMs);

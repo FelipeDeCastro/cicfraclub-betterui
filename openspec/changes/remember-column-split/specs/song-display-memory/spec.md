@@ -63,7 +63,7 @@ The extension SHALL apply the remembered settings without showing the site's men
 
 #### Scenario: Next song from a list
 - **WHEN** "Dividir na tela normal" is remembered and the user presses the next or previous song button in the list bar
-- **THEN** the current song page (sidebar, title, diagrams and chords) fades out while the next one loads, and the next one fades in already in columns, as one piece, without the sidebar moving
+- **THEN** the current song (title, diagrams and chords) fades out while the next one loads, and the next one fades in already in columns, while the sidebar stays still and visible
 
 #### Scenario: Link opened in a new tab
 - **WHEN** the user opens a song link in a new tab (with a modifier key or a new-tab link)

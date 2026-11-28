@@ -155,6 +155,26 @@ describe('applying the remembered split', () => {
     expect(watch.changes).toEqual([]);
   });
 
+  it('keeps the sidebar where it was while the site briefly lays the next song out in one column', async () => {
+    fake = createFakeSite(document);
+    const c = start(await prefsWith({ split: 'normal' }));
+    await c.idle();
+    expect(fake.sidebarAt()).toEqual([24, 64]);
+    /** @type {number[][]} where the sidebar would be drawn at each change while the next song arrives */
+    const drawnAt = [];
+    const mo = new MutationObserver(() => drawnAt.push(fake.sidebarAt()));
+    mo.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['data-fullscreen', 'style', 'data-cbu-arriving'] });
+    fake.clickListButton('next');
+    fake.goToSong('/djavan/samurai/', { staleMs: 10 });
+    await sleep(30);
+    await c.idle();
+    mo.disconnect();
+    expect(drawnAt.length).toBeGreaterThan(0);
+    expect(drawnAt.every(([x, y]) => x === 24 && y === 64)).toBe(true);
+    expect(fake.state.mode).toBe('normal');
+    expect(document.documentElement.style.getPropertyValue('--cbu-sidebar-x')).toBe('');
+  });
+
   it('reveals a new song after a short wait when the site keeps the split by itself', async () => {
     fake = createFakeSite(document);
     const c = start(await prefsWith({ split: 'normal' }));

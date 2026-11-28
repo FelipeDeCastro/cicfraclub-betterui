@@ -11,6 +11,8 @@
 // - Links and the list bar's previous/next buttons start a client-side navigation (links are prevented, like
 //   Next.js does); the new song arrives later through goToSong.
 // - "Restaurar padrões" resets everything.
+// - The sidebar sits at the left edge in the split layout and is centered in the one-column layout (live: x 24 vs
+//   634 px). jsdom has no layout, so the aside reports those positions, plus any `translate` set on it.
 // Clicks before hydrate() are ignored, like React before hydration.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -36,6 +38,19 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let exitTimer;
   const main = /** @type {HTMLElement} */ (doc.querySelector('.mainContainer'));
+  const aside = /** @type {HTMLElement} */ (doc.querySelector('aside'));
+  aside.getBoundingClientRect = () => {
+    const left = state.mode === 'none' ? 634 : 24;
+    const top = state.mode === 'none' ? 96 : 64;
+    const [tx = 0, ty = 0] = sidebarTranslate();
+    return /** @type {DOMRect} */ ({ left: left + tx, top: top + ty, width: 330, height: 900, right: left + tx + 330, bottom: top + ty + 900, x: left + tx, y: top + ty, toJSON() {} });
+  };
+  /** The translate the page's CSS would give the aside: content.css reads --cbu-sidebar-x/y while arriving. */
+  const sidebarTranslate = () => {
+    const root = doc.documentElement;
+    if (!root.hasAttribute('data-cbu-arriving')) return [0, 0];
+    return ['--cbu-sidebar-x', '--cbu-sidebar-y'].map((v) => parseFloat(root.style.getPropertyValue(v)) || 0);
+  };
   const root = /** @type {HTMLElement} */ (doc.getElementById('chord-tools-root'));
 
   function render() {
@@ -113,6 +128,8 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
 
   return {
     state,
+    /** Where the sidebar is drawn now (left, top), shift included. */
+    sidebarAt() { const r = aside.getBoundingClientRect(); return [r.left, r.top]; },
     hydrate() { state.hydrated = true; },
     /** The user opens the menu (if closed) and picks a split. */
     pickSplit(/** @type {string} */ mode) {

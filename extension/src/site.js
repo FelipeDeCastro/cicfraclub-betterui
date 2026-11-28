@@ -29,6 +29,9 @@ export const isSongPage = (doc) => !!doc.querySelector(CHORDS) && !!splitButton(
 /** @param {Document} doc @returns {HTMLElement | null} */
 export const splitButton = (doc) => doc.querySelector(SPLIT_BUTTON);
 
+/** The sidebar holding the song tools and the "Dividir em colunas" button. @param {Document} doc */
+export const sidebar = (doc) => /** @type {HTMLElement | null} */ (splitButton(doc)?.closest('aside') ?? null);
+
 /** The menu's popover; it carries data-visible="false" while its exit animation plays. */
 const MENU_POPOVER = '#chord-tools-root [data-visible]';
 
