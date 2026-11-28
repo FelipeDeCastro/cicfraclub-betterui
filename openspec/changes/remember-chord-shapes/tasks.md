@@ -1,0 +1,28 @@
+# Tasks
+
+## 1. Site model
+
+- [ ] 1.1 Capture the chord list and picker in `test/fixtures/` and extend the fake site (diagram click → "Variar", picker options with play buttons over their middle, label click selects, "Aplicar" changes the diagram and closes, no storage, instrument on the list); verify the fake-site tests
+- [ ] 1.2 Failing tests for the new `site.js` hooks (chord diagrams and their mounts, instrument, "Variar", picker options, selected option, default option, "Aplicar", "Restaurar"); then the hooks; verify green
+
+## 2. Remembering shapes
+
+- [ ] 2.1 Failing tests for the shapes store (song key from path, entry per instrument and chord, set/delete, count, forget all, `chrome.storage.local` items, failed writes never throw); then `extension/src/shapes.js` store; verify green
+- [ ] 2.2 Failing tests for learning: trusted "Aplicar" stores the selected shape, default shape deletes it, "Restaurar" then "Aplicar" deletes it, own clicks and paused are ignored; then the learner; verify green
+
+## 3. Applying shapes
+
+- [ ] 3.1 Failing tests: remembered shapes applied on load and on in-site song change before reveal, another version of the song, another instrument untouched, missing chord or shape skipped and kept, picker hidden and closed afterwards, split then shapes, shapes-only songs hidden until applied; then the applier and controller wiring; verify green
+
+## 4. Popup, words, version
+
+- [ ] 4.1 Failing tests for the popup line and "Esquecer formatos" (pt_BR and en, count, empty state); then the popup and messages; verify green and check visually
+- [ ] 4.2 README, store listings and AGENTS.md purpose mention chord shapes; version 2.1.0; verify `npm run check` and the listing tests
+
+## 5. Integration
+
+- [ ] 5.1 Live with the Dev build and real clicks: apply a shape, leave and come back, "Simplificada", list bar, key change, default shape forgets, popup count and forget; record what was seen
+
+## Workflow follow-up
+
+- Open the PR into `dev` after `feature/v2-remember-columns` is merged (stacked on it until then).
