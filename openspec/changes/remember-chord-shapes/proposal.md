@@ -25,6 +25,6 @@ On a song page, Cifra Club lets you swap a chord's shape: click the chord diagra
 
 - New `extension/src/shapes.js` (learning, storage, applying) and site hooks in `site.js` for the chord list and the picker.
 - The controller applies shapes after the split, before the song is revealed.
-- `chrome.storage.local` for shapes, one entry per song; the column split stays in `chrome.storage.sync`.
+- `chrome.storage.sync` for shapes (follows the Chrome profile like the column split), one entry per song, capped at 400 songs and ~90 KB; when more room is needed, the songs used longest ago are forgotten.
 - Popup: one new line and button; new pt_BR/en messages.
 - Version 2.1.0. Store listing and README gain a sentence on chord shapes.

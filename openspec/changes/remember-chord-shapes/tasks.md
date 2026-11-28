@@ -7,7 +7,7 @@
 
 ## 2. Remembering shapes
 
-- [ ] 2.1 Failing tests for the shapes store (song key from path, entry per instrument and chord, set/delete, count, forget all, `chrome.storage.local` items, failed writes never throw); then `extension/src/shapes.js` store; verify green
+- [ ] 2.1 Failing tests for the shapes store (song key from path, entry per instrument and chord, set/delete, count, forget all, one `chrome.storage.sync` item per song, cap of 400 songs and ~90 KB with least-recently-used songs forgotten first, quota error evicts and retries once, "last used" refreshed at most daily, failed writes never throw); then `extension/src/shapes.js` store; verify green
 - [ ] 2.2 Failing tests for learning: trusted "Aplicar" stores the selected shape, default shape deletes it, "Restaurar" then "Aplicar" deletes it, own clicks and paused are ignored; then the learner; verify green
 
 ## 3. Applying shapes

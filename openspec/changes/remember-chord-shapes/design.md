@@ -23,7 +23,7 @@ Observed on the live site (2026-11-28, signed in, desktop Chrome, "She's Only Ha
 **Non-Goals:**
 - Inline chord tooltips in the lyrics: the site updates them itself through "Variar em toda a cifra".
 - Keys other than the one shown: shapes are keyed by chord name, so a transposed song simply finds other names.
-- Syncing shapes across devices (see D3).
+- Unlimited shapes: sync storage caps them (see D3).
 
 ## Decisions
 
@@ -40,10 +40,12 @@ Observed on the live site (2026-11-28, signed in, desktop Chrome, "She's Only Ha
 - **Saving.** If the selected mount equals the default, the chord is deleted; otherwise it is stored.
 - **"Restaurar".** It needs no handling of its own: it selects the default, and the following "Aplicar" deletes the chord.
 
-### D3. Storage: `chrome.storage.local`, one item per song
-- **Shape.** Keys look like `shapes:/ben-harper/shes-only-happy-in-the-sun/`.
-- **Why not sync.** `chrome.storage.sync` caps items at 512 and 100 KB in total. A guitarist's per-song shapes would silently hit those caps, while `local` has room for tens of thousands of songs.
-- **Trade-off.** Shapes stay on this computer. The column split, a single setting, stays in `sync`. The popup says "neste computador" (on this computer).
+### D3. Storage: `chrome.storage.sync`, one item per song, capped, least recently used forgotten first
+- **Items.** One item per song: `shapes:/ben-harper/shes-only-happy-in-the-sun/` → `{ u: <last used, minutes since epoch>, i: { guitar: { Bm: "X 2 4 2 3 2" } } }`. Shapes follow the Chrome profile like the column split (Felipe's choice, 2026-11-28).
+- **Room.** Chrome's sync storage allows 512 items, 100 KB in total and 8 KB per item. Shapes get at most 400 songs and ~90 KB (key plus JSON), which leaves room for `prefs` and future settings.
+- **Eviction.** Before a write that would pass either limit, the songs with the oldest `u` are removed (`chrome.storage.sync.remove`) until it fits. If a write still fails with a quota error, the oldest song is removed and the write retried once.
+- **"Used".** `u` is set when a shape is learned, and when shapes are applied to the song if `u` is more than a day old. That bounds the writes (sync allows 120 a minute and 1,800 an hour).
+- *Alternative: `chrome.storage.local`.* Unlimited, but shapes would not follow the profile; Felipe preferred sync with a cap.
 
 ### D4. Applying
 1. For each remembered chord on the instrument shown, find the diagram whose `[data-mount]` differs from the remembered mount.
@@ -63,7 +65,7 @@ Observed on the live site (2026-11-28, signed in, desktop Chrome, "She's Only Ha
 - **Shapes alone.** When only shapes are remembered (no split), the same hiding applies on song changes, so a shape never visibly swaps.
 
 ### D6. Popup
-- **Line.** "Formatos de acordes lembrados em N músicas neste computador" with an "Esquecer formatos" button (pt_BR and en). The count comes from the `shapes:` keys.
+- **Line.** "Formatos de acordes lembrados em N músicas" with an "Esquecer formatos" button (pt_BR and en). A hint says up to 400 songs are kept and the least recently used are forgotten first. The count comes from the `shapes:` keys.
 - **Pause.** The existing pause switch stops learning and applying shapes too.
 
 ## Risks / Trade-offs
@@ -71,7 +73,7 @@ Observed on the live site (2026-11-28, signed in, desktop Chrome, "She's Only Ha
 - [Picker markup changes] → Only in `site.js` and the fixture. A missing control skips the chord and leaves the page as rendered.
 - [Applying many shapes takes time (~300 ms each)] → The song stays hidden a little longer when it has several remembered shapes. Accepted; most songs have one or two.
 - [The default shape changes on the site (new first option)] → A remembered mount still matches by value. "Default" is only used to decide when to forget.
-- [Local only] → Shapes don't follow the profile to other computers (D3). Revisit if Felipe asks.
+- [Sync limits] → Capped at 400 songs and ~90 KB, least recently used forgotten first (D3). Sync write-rate limits are respected by updating "last used" at most daily.
 
 ## Migration Plan
 

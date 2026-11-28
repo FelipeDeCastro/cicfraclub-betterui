@@ -56,6 +56,17 @@ The extension SHALL apply shapes without showing the site's chord picker, and SH
 - **WHEN** the extension applies remembered shapes on a song
 - **THEN** the chord picker never appears on screen and is closed afterwards
 
+### Requirement: Shapes follow the profile, with a cap
+The extension SHALL keep shapes in the Chrome profile's synced storage, for up to 400 songs. When a new shape needs room beyond that (or beyond the storage's size limit), it SHALL forget the songs whose shapes were used longest ago, and never fail to save the new one for lack of room.
+
+#### Scenario: Another computer
+- **WHEN** Chrome sync is on and the user opens the song on another computer with the extension
+- **THEN** the remembered shapes are applied there too
+
+#### Scenario: Cap reached
+- **WHEN** shapes are remembered for 400 songs and the user applies a shape on a new song
+- **THEN** the song whose shapes were used longest ago is forgotten and the new shape is remembered
+
 ### Requirement: Shapes in the popup
 The popup SHALL say on how many songs chord shapes are remembered and SHALL let the user forget all of them. The pause switch SHALL stop learning and applying shapes too.
 
