@@ -24,7 +24,7 @@
 
 ## 5. Popup
 
-- [ ] 5.1 Failing tests: popup shows remembered split/height/width in the site's words, empty state, pause switch, "Esquecer"; then `extension/popup.html`/`popup.js`/`popup.css` with pt_BR and en messages; verify green and check it visually in Chrome
+- [x] 5.1 Failing tests: popup shows remembered split/height/width in the site's words, empty state, pause switch, "Esquecer"; then `extension/popup.html`/`popup.js`/`popup.css` with pt_BR and en messages; verify green and check it visually in Chrome
 
 ## 6. Builds
 
