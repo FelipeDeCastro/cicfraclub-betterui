@@ -1,8 +1,9 @@
 name: CI
 
 # Lint, typecheck, tests and a build on every push to the three environment branches and every PR into
-# them. A push to test uploads the Test build as an artifact to install unpacked; a push to main builds
-# the production zip and attaches it to the GitHub Release v<version> (spec env-branching-strategy).
+# them. A push to test uploads the Test build as an artifact to install unpacked. A push to main with a new
+# version creates the GitHub Release v<version> with the production zip, uploads that zip to the Chrome Web
+# Store and submits it for review (spec env-branching-strategy).
 on:
   push:
     branches: [dev, test, main]
@@ -59,10 +60,15 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     needs: checks
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: write
     env:
       GH_TOKEN: ${{ github.token }}
+      # Chrome Web Store settings (README "Publishing"). Without them the upload is skipped with a warning.
+      HAS_CWS_KEY: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON != '' }}
+      CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+      CWS_EXTENSION_ID: ${{ vars.CWS_EXTENSION_ID }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -72,12 +78,30 @@ jobs:
       - run: npm ci
       - run: npm run build
       - name: Create the release (once per version)
+        id: release
         run: |
           version="v$(node -p "require('./package.json').version")"
+          echo "zip=dist/cifraclub-betterui-$version.zip" >> "$GITHUB_OUTPUT"
           if gh release view "$version" >/dev/null 2>&1; then
             echo "Release $version already exists; bump package.json version to release again."
+            echo "created=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
-          gh release create "$version" dist/cifraclub-betterui-$version.zip \
+          gh release create "$version" "dist/cifraclub-betterui-$version.zip" \
             --target "$GITHUB_SHA" --title "$version" \
-            --notes "Upload the attached zip to the Chrome Web Store developer dashboard."
+            --notes "Uploaded to the Chrome Web Store and submitted for review by this run."
+          echo "created=true" >> "$GITHUB_OUTPUT"
+      # Service account key -> short-lived access token for the Chrome Web Store API (design D13).
+      - name: Sign in to Google as the publishing service account
+        id: google
+        if: steps.release.outputs.created == 'true' && env.HAS_CWS_KEY == 'true'
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/chromewebstore
+      - name: Upload to the Chrome Web Store and submit for review
+        if: steps.release.outputs.created == 'true'
+        run: node scripts/cws-publish.mjs "${{ steps.release.outputs.zip }}"
+        env:
+          CWS_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}

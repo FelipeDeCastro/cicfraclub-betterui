@@ -3,8 +3,8 @@
 ## 1. Workflow and tooling
 
 - [x] 1.1 Copy the Family Finance workflow (AGENTS.md, CLAUDE.md, `.agent/` skills and rules, `.claude/skills` symlink, `.githooks/`, `scripts/check-ai-config.mjs`, `PR Guard`, `openspec/`) adapted to this repo; verify `npm run check:ai` passes
-- [ ] 1.2 Dev tooling (Vitest + jsdom, ESLint, `tsc` checkJs, `@types/chrome`) and `npm run check`; verify each script runs
-- [ ] 1.3 CI workflow (checks on dev/test/main and PRs, Test artifact on `test`, release on `main`); verify the YAML parses and the build step it calls works locally
+- [x] 1.2 Dev tooling (Vitest + jsdom, ESLint, `tsc` checkJs, `@types/chrome`) and `npm run check`; verify each script runs
+- [x] 1.3 CI workflow (checks on dev/test/main and PRs, Test artifact on `test`, release on `main`); verify the YAML parses and the build step it calls works locally
 - [x] 1.4 AGENTS.md: release section says CI uploads to the Chrome Web Store and submits for review, listing stays manual, no GitHub branch protection; verify `npm run check:ai`
 
 ## 2. Site model and fixture
@@ -32,8 +32,8 @@
 
 ## 7. Chrome Web Store publishing
 
-- [ ] 7.1 Failing tests for `scripts/cws-publish.mjs` against a fake store (upload, poll while IN_PROGRESS with time limit, publish, store error fails with its message, missing settings warn and pass); then the script; verify green
-- [ ] 7.2 `release` job runs `google-github-actions/auth` (service-account JSON → access token, Chrome Web Store scope) and the script only when a new release was created; verify with `actionlint` (or YAML parse) and a dry run of the script with the fake store
+- [x] 7.1 Failing tests for `scripts/cws-publish.mjs` against a fake store (upload, poll while IN_PROGRESS with time limit, publish, store error fails with its message, missing settings warn and pass); then the script; verify green
+- [x] 7.2 `release` job runs `google-github-actions/auth` (service-account JSON → access token, Chrome Web Store scope) and the script only when a new release was created; verify with `actionlint` (or YAML parse) and a dry run of the script with the fake store
 
 ## 8. Words and images
 
