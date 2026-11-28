@@ -6,6 +6,8 @@ Observed on the live site (2026-11-28, signed in, desktop Chrome):
 
 - The song page is a Next.js app. Moving to another song from a song page is a client-side navigation: same document, new URL, new chord content.
 - The split is chosen in a menu opened by the sidebar button `#full-screen` ("Dividir em colunas"). The menu renders into `#chord-tools-root` only while open and holds three radios `input[name="fullscreen-columns-mode"]` with values `none`, `normal`, `fullscreen`, plus two steppers labelled "Altura da coluna" (default 80%, steps of 20) and "Largura da coluna" (default 90%, steps of 10). Their buttons carry `aria-label="Diminuir tom"` / `"Aumentar tom"` (the site reuses the key-change labels).
+- The site acts on the split radio's `click` (React): a real click on an option fires no `change` event (checked with real clicks on 2026-11-28). Picks must be learned from `click`.
+- During a song change the site's one-column layout lasts ~50 ms and centers the sidebar (x 24 → 634 px), so hiding only the song card left a visible sidebar jump. `main#chordPage` holds the sidebar and the song card, and not the header, the menu or the list bar.
 - Picking a radio applies the split at once; ~160 ms later the menu starts closing, and its exit animation lasts ~185 ms, during which the radios stay in the DOM and the popover carries `data-visible="false"`. Clicking `#full-screen` while open closes it the same way.
 - On an in-site song change the site resets the split, so the new song is drawn in one column until the extension re-applies it (~80 ms measured, five frames): a visible jump.
 - In more detail, a song change goes: `history.pushState` (new URL), then the new chords drawn with the previous song's split for ~30 ms, then the reset. Loading takes ~130 ms from a link and ~360 ms from the list bar.
@@ -36,7 +38,7 @@ Apply the split by opening `#full-screen`, clicking the radio, and pressing the 
 - *Alternative: reproduce the split with our own CSS columns.* Rejected: the site's menu would still say "Não dividir", its own height/width maths (viewport-based) would be duplicated, and it would fight the site's styles. Driving the controls keeps the site's UI truthful.
 
 ### D2. Learn only from trusted events
-A capture-phase listener on `document` records `change` on the radios and `click` on the steppers and on "Restaurar padrões" only when `event.isTrusted`. Our own `.click()` calls produce untrusted events, so the extension never learns from itself (spec "Learn the column split"). Stepper values are read on the next animation frame, after the site re-renders. A user's `fullscreen` pick is stored as `fullscreen`.
+A capture-phase listener on `document` records `click` on the radios (what the site itself reacts to; `change` is also handled, as a fallback), on the steppers and on "Restaurar padrões", only when `event.isTrusted`. The pick is learned before the site re-renders, so the controller never re-applies a split the user just turned off. Our own `.click()` calls produce untrusted events, so the extension never learns from itself (spec "Learn the column split"). Stepper values are read on the next animation frame, after the site re-renders. A user's `fullscreen` pick is stored as `fullscreen`.
 
 ### D3. Hide the menu while applying
 The content script sets `data-cbu-applying` on `<html>` for the duration of an apply; a stylesheet shipped with the content script hides `#chord-tools-root` (`visibility: hidden`) under that attribute. The scroll position is saved before and restored after. If the menu is still open at the end, `#full-screen` is clicked once more to close it.
@@ -76,10 +78,10 @@ Extension name, description and popup text go through `chrome.i18n`, `default_lo
 - *Alternative: keep the site from resetting the split.* Rejected: it would mean patching the site's state rather than using its controls (D1).
 
 ### D16. One fade out, one fade in
-- What fades is the whole song card `[data-song-card]`: title, version tabs, diagrams, chords and song info. It excludes the sidebar, the menu and the list bar, so the title and diagrams don't swap abruptly around a fading text. Pages without a song card fall back to the chords alone.
+- What fades is the song page `main#chordPage`: the sidebar and the song card (title, version tabs, diagrams, chords, song info). It excludes the header, the menu and the list bar. The sidebar has to fade too, because the site's one-column layout centers it for a moment during the change. Pages without `#chordPage` fall back to the chords alone.
 - On the user's click that leads to another page (a same-site link to another path, or the list bar's previous/next buttons; not new-tab or modified clicks, not "Lista"), the controller sets `data-cbu-leaving`. The current card fades out (160 ms, ease-in) while the site loads the next song.
-- When the URL changes, the controller treats it as a new song before the new card is drawn (the URL changes first). It sets `data-cbu-arriving` (whole card hidden) and `data-cbu-pending`, and clears `data-cbu-leaving` in the same callback, so nothing is drawn in between.
-- On a fresh page load the card is already on screen before the extension starts, so only the chords are hidden (`data-cbu-pending` without `data-cbu-arriving`), to avoid blinking the whole card.
+- When the URL changes, the controller treats it as a new song before the new card is drawn (the URL changes first). It sets `data-cbu-arriving` (whole page hidden) and `data-cbu-pending`, and clears `data-cbu-leaving` in the same callback, so nothing is drawn in between.
+- On a fresh page load the page is already on screen before the extension starts, so only the chords are hidden (`data-cbu-pending` without `data-cbu-arriving`), to avoid blinking the whole page.
 - It then waits up to `settleMs` (250 ms) for the site's reset, so the ~30 ms of stale split is never shown. If the site keeps the split by itself, the song is shown after that wait.
 - The new song fades in over 200 ms (ease-out) once the split is applied.
 - If no navigation follows the click, `data-cbu-leaving` is cleared after 1.5 s.

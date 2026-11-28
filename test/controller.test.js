@@ -236,6 +236,25 @@ describe('applying the remembered split', () => {
     expect(fake.state.mode).toBe('none');
   });
 
+  it('turns the split off at once when the user picks "Não dividir" on the current song, and keeps it off', async () => {
+    fake = createFakeSite(document);
+    const prefs = await prefsWith({ split: 'normal' });
+    const c = start(prefs);
+    await c.idle();
+    expect(fake.state.mode).toBe('normal');
+    ownClicks.length = 0;
+    fake.pickSplit('none');
+    await sleep(60);
+    await c.idle();
+    expect(prefs.current.split).toBe('none');
+    expect(fake.state.mode).toBe('none');
+    expect(ownClicks).toHaveLength(0);
+    fake.goToSong('/djavan/samurai/');
+    await sleep(FAST.settleMs + 20);
+    await c.idle();
+    expect(fake.state.mode).toBe('none');
+  });
+
   it('applies a remembered full-screen split in the normal window and keeps remembering full screen', async () => {
     fake = createFakeSite(document);
     const prefs = await prefsWith({ split: 'fullscreen' });

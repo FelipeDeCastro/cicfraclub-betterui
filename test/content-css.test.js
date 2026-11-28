@@ -16,15 +16,17 @@ describe('content.css', () => {
     expect(rule('html[data-cbu-applying] #chord-tools-root')).toContain('visibility: hidden');
   });
 
-  it('fades the whole song card out when leaving, and keeps a new one hidden until revealed', () => {
-    expect(rule('html[data-cbu-leaving] [data-song-card]')).toMatch(/opacity: 0 !important; transition: opacity/);
-    expect(rule('html[data-cbu-arriving] [data-song-card]')).toMatch(/opacity: 0 !important; transition: none/);
-    expect(rule('[data-song-card]')).toMatch(/transition: opacity/);
+  // The site's one-column layout centers the sidebar for ~50 ms during a song change, so the sidebar fades
+  // together with the song: main#chordPage holds both (not the header, the menu or the list bar).
+  it('fades the song page (sidebar and song) out when leaving, and keeps a new one hidden until revealed', () => {
+    expect(rule('html[data-cbu-leaving] #chordPage')).toMatch(/opacity: 0 !important; transition: opacity/);
+    expect(rule('html[data-cbu-arriving] #chordPage')).toMatch(/opacity: 0 !important; transition: none/);
+    expect(rule('#chordPage')).toMatch(/transition: opacity/);
   });
 
-  it('falls back to the chords alone on pages without a song card', () => {
-    expect(rule('html[data-cbu-leaving] body:not(:has([data-song-card])) pre[data-chord-content]')).toContain('opacity: 0');
-    expect(rule('html[data-cbu-arriving] body:not(:has([data-song-card])) pre[data-chord-content]')).toContain('opacity: 0');
+  it('falls back to the chords alone on pages without #chordPage', () => {
+    expect(rule('html[data-cbu-leaving] body:not(:has(#chordPage)) pre[data-chord-content]')).toContain('opacity: 0');
+    expect(rule('html[data-cbu-arriving] body:not(:has(#chordPage)) pre[data-chord-content]')).toContain('opacity: 0');
   });
 
   it('hides only the chords while pending on a fresh load, not twice inside a hidden card', () => {

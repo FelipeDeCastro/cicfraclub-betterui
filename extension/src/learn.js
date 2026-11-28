@@ -20,16 +20,25 @@ export const nextFrame = () => new Promise((resolve) => requestAnimationFrame(()
 export function startLearning({ doc, prefs, isUserEvent = isTrusted, afterRender = nextFrame }) {
   const learning = (/** @type {Event} */ event) => prefs.current.enabled && isUserEvent(event);
 
-  /** @param {Event} event */
-  const onChange = (event) => {
+  /**
+   * A pick in the split menu. The site acts on the option's `click` (a real click fires no `change`), so the
+   * pick is learned there, in the capture phase, before the site re-renders; `change` covers anything else.
+   * @param {Event} event
+   */
+  const onPick = (event) => {
     const radio = asSplitRadio(event.target);
-    if (!radio || !learning(event)) return;
+    if (!radio || !learning(event)) return false;
     prefs.update({ split: /** @type {import('./site.js').SplitMode} */ (radio.value) });
+    return true;
   };
+
+  /** @param {Event} event */
+  const onChange = (event) => { onPick(event); };
 
   /** @param {Event} event */
   const onClick = async (event) => {
     if (!(event.target instanceof Element) || !learning(event)) return;
+    if (onPick(event)) return;
     if (isRestoreDefaults(event.target)) { await prefs.forget(); return; }
     const key = stepperOf(event.target);
     if (!key) return;

@@ -3,7 +3,7 @@
 // - Closing plays an exit animation (~185 ms, exitMs): the menu stays in the DOM with data-visible="false".
 //   Here a click on #full-screen while closing reopens it (worst case; the extension must never do that).
 // - Picking a radio applies the split (data-fullscreen="true" on .mainContainer) at once and starts closing
-//   the menu ~160 ms later (closeDelayMs).
+//   the menu ~160 ms later (closeDelayMs). The site acts on the radio's `click`; a real click fires no `change`.
 // - Steppers "Altura da coluna" (80%) and "Largura da coluna" (90%) step by uneven amounts on the live site
 //   (height went 100 -> 80 -> 50); here height steps by 20 and width by 10. Both clamp at their limits and are disabled while the split is "none".
 // - A song change (client-side, same document) replaces the chords and resets the split, height and width. On the
@@ -88,12 +88,14 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
     if (link && !link.getAttribute('target')) { event.preventDefault(); return; }
     if (target.closest('button.restore')) { Object.assign(state, { mode: 'none', height: LIMITS.height.initial, width: LIMITS.width.initial, open: false, closing: false }); render(); }
   });
-  doc.addEventListener('change', (event) => {
+  // Like React on the live site: the split radios act on `click` (a real click on an option fires no `change`
+  // event that the page could rely on), and the new split is rendered at once.
+  doc.addEventListener('click', (event) => {
     const input = /** @type {HTMLInputElement} */ (event.target);
-    if (!state.hydrated || input.name !== 'fullscreen-columns-mode') return;
+    if (!state.hydrated || !(input instanceof HTMLInputElement) || input.name !== 'fullscreen-columns-mode') return;
     state.mode = input.value;
     if (input.value === 'fullscreen') state.fullscreenRequests += 1;
-    queueMicrotask(render);
+    render();
     setTimeout(close, closeDelayMs);
   });
   render();
@@ -116,7 +118,7 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
     pickSplit(/** @type {string} */ mode) {
       if (!state.open) userEvent(doc.getElementById('full-screen'), 'click');
       const r = radio(mode); if (!r) throw new Error('menu not open');
-      r.checked = true; userEvent(r, 'change');
+      userEvent(r, 'click'); // a real click on an option: `click` only (see above)
     },
     /** The user presses a stepper button (opening the menu if needed). */
     step(/** @type {'height'|'width'} */ key, /** @type {'up'|'down'} */ dir) {

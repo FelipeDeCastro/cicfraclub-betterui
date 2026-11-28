@@ -3,37 +3,39 @@ html[data-cbu-applying] #chord-tools-root {
   visibility: hidden !important;
 }
 
-/* Moving between songs is one fade out and one fade in of the whole song card: title, version tabs, diagrams,
-   chords (design D15, D16). Pages without a song card fall back to the chords alone.
-   - leaving: after a click to another song, the current card fades out while the site loads the next one;
-   - arriving: the next song's card is hidden from its first frame (instantly) until its split is in place;
+/* Moving between songs is one fade out and one fade in of the song page, main#chordPage: the sidebar and the
+   song card (title, version tabs, diagrams, chords). The sidebar fades too because the site's one-column layout
+   centers it for a moment during the change. Header, menu and list bar stay. Pages without #chordPage fall
+   back to the chords alone (design D15, D16).
+   - leaving: after a click to another song, the page fades out while the site loads the next one;
+   - arriving: the next song is hidden from its first frame (instantly) until its split is in place;
    - pending: on a fresh page load, only the chords are hidden while the split is applied;
    - then it fades in. */
-[data-song-card],
-body:not(:has([data-song-card])) pre[data-chord-content],
+#chordPage,
+body:not(:has(#chordPage)) pre[data-chord-content],
 html:not([data-cbu-arriving]) pre[data-chord-content] {
   transition: opacity 0.2s cubic-bezier(0.2, 0, 0, 1);
 }
-html[data-cbu-leaving] [data-song-card],
-html[data-cbu-leaving] body:not(:has([data-song-card])) pre[data-chord-content] {
+html[data-cbu-leaving] #chordPage,
+html[data-cbu-leaving] body:not(:has(#chordPage)) pre[data-chord-content] {
   opacity: 0 !important;
   transition: opacity 0.16s cubic-bezier(0.4, 0, 1, 1) !important;
 }
-html[data-cbu-arriving] [data-song-card],
-html[data-cbu-arriving] body:not(:has([data-song-card])) pre[data-chord-content],
+html[data-cbu-arriving] #chordPage,
+html[data-cbu-arriving] body:not(:has(#chordPage)) pre[data-chord-content],
 html[data-cbu-pending]:not([data-cbu-arriving]) pre[data-chord-content] {
   opacity: 0 !important;
   transition: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-song-card],
+  #chordPage,
   pre[data-chord-content],
-  html[data-cbu-leaving] [data-song-card],
-  html[data-cbu-leaving] body:not(:has([data-song-card])) pre[data-chord-content] {
+  html[data-cbu-leaving] #chordPage,
+  html[data-cbu-leaving] body:not(:has(#chordPage)) pre[data-chord-content] {
     transition: none !important;
   }
-  html[data-cbu-leaving] [data-song-card],
-  html[data-cbu-leaving] body:not(:has([data-song-card])) pre[data-chord-content] {
+  html[data-cbu-leaving] #chordPage,
+  html[data-cbu-leaving] body:not(:has(#chordPage)) pre[data-chord-content] {
     opacity: 1 !important;
   }
 }
