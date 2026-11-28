@@ -119,7 +119,7 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
   /** @param {Element | null} el @param {string} type */
   const userEvent = (el, type) => {
     if (!el) throw new Error(`no element for user ${type}`);
-    const event = type === 'click' ? new MouseEvent('click', { bubbles: true, cancelable: true }) : new Event(type, { bubbles: true });
+    const event = type === 'click' || type === 'mouseover' ? new MouseEvent(type, { bubbles: true, cancelable: true }) : new Event(type, { bubbles: true });
     Object.defineProperty(event, USER, { value: true });
     el.dispatchEvent(event);
   };

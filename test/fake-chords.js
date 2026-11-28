@@ -1,6 +1,7 @@
 // Emulates the chord diagrams and the "Variar" picker observed on 2026-11-28 (design.md of remember-chord-shapes):
 // - [data-chords-list] > ul[data-instrument] > li[data-chord-name] holds [data-mount] (the shape) and
-//   strong[data-chord-label]. Clicking a diagram shows a "Variar" button in #chord-modal-root.
+//   strong[data-chord-label]. Hovering a diagram (mouseover) shows a "Variar" bubble in #chord-modal-root; a
+//   script click alone does not (checked live).
 // - "Variar" opens the picker: options are li (data-selected on the chosen one) with [data-mount], a label and a
 //   "Tocar acorde" play button over their middle (clicking it plays, it does not select). Clicking the label or
 //   shape selects. "Restaurar" selects the first option (the song's default). "Aplicar" sets the diagram to the
@@ -62,11 +63,14 @@ export function installFakeChords(doc, { isHydrated, userEvent, chords = ['A', '
       <button type="button" data-variant="neutral-outline">Variar</button>${picker}</div></div>`;
   }
 
+  doc.addEventListener('mouseover', (event) => {
+    if (!isHydrated() || !listEl.isConnected || state.variantOpen) return;
+    const diagram = /** @type {Element} */ (event.target).closest('[data-chords-list] li[data-chord-name]');
+    if (diagram) { state.preview = diagram.getAttribute('data-chord-name'); render(); }
+  });
   doc.addEventListener('click', (event) => {
     if (!isHydrated() || !listEl.isConnected) return;
     const t = /** @type {Element} */ (event.target);
-    const diagram = t.closest('[data-chords-list] li[data-chord-name]');
-    if (diagram) { state.preview = diagram.getAttribute('data-chord-name'); state.variantOpen = false; render(); return; }
     if (!t.closest('#chord-modal-root') || !state.preview) return;
     const button = t.closest('button');
     if (button?.textContent?.trim() === 'Variar') { state.variantOpen = true; state.selected = Math.max(0, options(state.preview).indexOf(state.current[state.preview])); render(); return; }
@@ -93,7 +97,7 @@ export function installFakeChords(doc, { isHydrated, userEvent, chords = ['A', '
     },
     /** The user picks a shape for a chord and presses "Aplicar", all with their own clicks. */
     userPick(/** @type {string} */ chord, /** @type {string} */ mount) {
-      userEvent(doc.querySelector(`[data-chords-list] li[data-chord-name="${chord}"] [data-chord-label]`), 'click');
+      userEvent(doc.querySelector(`[data-chords-list] li[data-chord-name="${chord}"] [data-chord-label]`), 'mouseover');
       userEvent([...modal().querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Variar') ?? null, 'click');
       const i = options(chord).indexOf(mount);
       userEvent(modal().querySelector(`li[data-option="${i}"] [data-chord-label]`), 'click');
@@ -101,7 +105,7 @@ export function installFakeChords(doc, { isHydrated, userEvent, chords = ['A', '
     },
     /** The user opens the picker, presses "Restaurar", then "Aplicar". */
     userRestore(/** @type {string} */ chord) {
-      userEvent(doc.querySelector(`[data-chords-list] li[data-chord-name="${chord}"] [data-chord-label]`), 'click');
+      userEvent(doc.querySelector(`[data-chords-list] li[data-chord-name="${chord}"] [data-chord-label]`), 'mouseover');
       userEvent([...modal().querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Variar') ?? null, 'click');
       userEvent(modal().querySelector('button[aria-labelledby="reset"]'), 'click');
       userEvent([...modal().querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Aplicar') ?? null, 'click');

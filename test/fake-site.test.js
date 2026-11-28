@@ -80,7 +80,7 @@ describe('fake chord diagrams and "Variar" picker', () => {
 
   it('plays rather than selects when the play button over an option is clicked', () => {
     const fake = createFakeSite(document);
-    document.querySelector('[data-chord-name="Bm"] [data-chord-label]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    document.querySelector('[data-chord-name="Bm"] [data-chord-label]')?.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
     [...document.querySelectorAll("#chord-modal-root button")].map((b) => /** @type {HTMLButtonElement} */ (b)).find((b) => b.textContent?.trim() === 'Variar')?.click();
     /** @type {HTMLButtonElement | null} */ (document.querySelector('#chord-modal-root li[data-option="1"] [data-chord-play-button]'))?.click();
     expect(fake.chords.state.plays).toBe(1);

@@ -5,12 +5,12 @@
 Observed on the live site (2026-11-28, signed in, desktop Chrome, "She's Only Happy In The Sun", guitar):
 
 - **Chord diagram row.** `[data-chords-list] ul[data-instrument="guitar"] > li[data-chord-name="Bm"]`. Inside, `[data-mount="X 2 4 4 3 2"]` spells the shape (strings low to high: fret, `X` muted, `0` open, `P<n>` barre) and `strong[data-chord-label]` the name.
-- **Opening the picker.** Clicking a diagram shows a "Variar" button (`data-variant="neutral-outline"`). "Variar" opens the picker in `#chord-modal-root` (`[data-is-chords-modal][data-variant-open="true"]`).
+- **Opening the picker.** Hovering a diagram (`pointerover`/`mouseover`) shows a "Variar" bubble (`data-variant="neutral-outline"`); a script click alone does not open it (checked live). "Variar" opens the picker in `#chord-modal-root` (`[data-is-chords-modal][data-variant-open="true"]`).
 - **Inside the picker:**
   - The options are `li` elements with their own `[data-mount]`, and the selected one has `data-selected="true"`. Each option has a "Tocar acorde" play button across its middle, so a click there plays the chord; selecting needs a click on the option's label.
   - The first option is the shape the song opens with.
   - Other controls: "Ir para a próxima montagem" / "Voltar na montagem anterior" (scroll the options), "Restaurar" (`aria-labelledby="reset"`), "Aplicar" (`data-variant="neutral-filled"`), and a disabled, checked "Variar em toda a cifra" (`#apply-to-all`).
-- **After "Aplicar".** The diagram's `data-mount` changes and the picker closes. Nothing is written to `localStorage`/`sessionStorage` and no request is made. `localStorage["chords_<artist>_<song>"]` stays `[]`.
+- **After "Aplicar".** The diagram's `data-mount` changes, and the picker and its bubble close. When the picker opens, the current shape is the selected option and the first option is the default (checked live). Nothing is written to `localStorage`/`sessionStorage` and no request is made. `localStorage["chords_<artist>_<song>"]` stays `[]`.
 - **Pages.**
   - The instrument is on the list (`data-instrument`).
   - In list mode the URL carries `?instrument=ukulele&key=E`.
@@ -49,7 +49,7 @@ Observed on the live site (2026-11-28, signed in, desktop Chrome, "She's Only Ha
 
 ### D4. Applying
 1. For each remembered chord on the instrument shown, find the diagram whose `[data-mount]` differs from the remembered mount.
-2. Click the diagram and wait for "Variar".
+2. Hover the diagram (dispatch `pointerover` and `mouseover`) and wait for "Variar".
 3. Click "Variar" and wait for the picker.
 4. Find the option whose `[data-mount]` equals the remembered one; if none, skip this chord and close the picker.
 5. Click its label (never the play button), wait for `data-selected`, then click "Aplicar".

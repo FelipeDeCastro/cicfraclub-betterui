@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { createFakeSite } from './fake-site.js';
 import * as site from '../extension/src/site.js';
 
-const click = (/** @type {Element | null | undefined} */ el) => el?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+const hover = (/** @type {Element | null | undefined} */ el) => el?.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
 
 describe('site model: chord diagrams and the "Variar" picker', () => {
   beforeEach(() => { createFakeSite(document); });
@@ -19,9 +19,9 @@ describe('site model: chord diagrams and the "Variar" picker', () => {
     expect(site.instrument(document)).toBe('ukulele');
   });
 
-  it('finds "Variar" after a diagram is clicked, then the picker and its options', () => {
+  it('finds "Variar" when a diagram is hovered, then the picker and its options', () => {
     expect(site.variarButton(document)).toBeNull();
-    click(site.chordDiagram(document, 'Bm')?.querySelector('[data-chord-label]'));
+    hover(site.chordDiagram(document, 'Bm')?.querySelector('[data-chord-label]'));
     expect(site.variarButton(document)?.textContent?.trim()).toBe('Variar');
     expect(site.isPickerOpen(document)).toBe(false);
     site.variarButton(document)?.click();
@@ -33,14 +33,14 @@ describe('site model: chord diagrams and the "Variar" picker', () => {
   });
 
   it('selects an option through its label, never its play button', () => {
-    click(site.chordDiagram(document, 'Bm')?.querySelector('[data-chord-label]'));
+    hover(site.chordDiagram(document, 'Bm')?.querySelector('[data-chord-label]'));
     site.variarButton(document)?.click();
     site.selectTarget(site.pickerOptions(document)[2])?.click();
     expect(site.selectedOption(document)?.mount).toBe('5 X 4 4 3 X');
   });
 
   it('recognises the picker\'s "Aplicar", including clicks inside it', () => {
-    click(site.chordDiagram(document, 'Bm')?.querySelector('[data-chord-label]'));
+    hover(site.chordDiagram(document, 'Bm')?.querySelector('[data-chord-label]'));
     site.variarButton(document)?.click();
     const apply = site.applyButton(document);
     expect(apply && site.isApplyButton(apply)).toBe(true);

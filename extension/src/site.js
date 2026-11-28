@@ -153,7 +153,7 @@ export const chordDiagram = (doc, chord) =>
 /** The shape a diagram shows, e.g. "X 2 4 4 3 2". @param {Document} doc @param {string} chord */
 export const diagramMount = (doc, chord) => mountOf(chordDiagram(doc, chord));
 
-/** What to click to open a diagram's bubble (its shape, not empty space around it). @param {Document} doc @param {string} chord */
+/** What to hover to open a diagram's "Variar" bubble (its shape). @param {Document} doc @param {string} chord */
 export const diagramTarget = (doc, chord) =>
   /** @type {HTMLElement | null} */ (chordDiagram(doc, chord)?.querySelector('[data-mount]') ?? null);
 

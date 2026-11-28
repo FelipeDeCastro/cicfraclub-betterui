@@ -44,6 +44,16 @@ export function startShapeLearning({ doc, prefs, store, isUserEvent = isTrusted,
 
 /** @param {number} ms */
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Moves the pointer over an element, as far as the page can tell (pointerover + mouseover bubble). @param {Element | null} el */
+function hover(el) {
+  if (!el) return;
+  const { left, top, width, height } = el.getBoundingClientRect();
+  const init = { bubbles: true, cancelable: true, composed: true, clientX: left + width / 2, clientY: top + height / 2 };
+  const PointerEventCtor = el.ownerDocument.defaultView?.PointerEvent;
+  if (PointerEventCtor) el.dispatchEvent(new PointerEventCtor('pointerover', { ...init, pointerType: 'mouse', isPrimary: true }));
+  el.dispatchEvent(new MouseEvent('mouseover', init));
+}
 /** @param {() => boolean} pred @param {number} timeoutMs @param {number} pollMs */
 async function until(pred, timeoutMs, pollMs) {
   const end = Date.now() + timeoutMs;
@@ -86,7 +96,8 @@ export async function applyShapes(doc, shapes, { pollMs, menuTimeoutMs }, skippe
   try {
     for (const [chord, mount] of shapes) {
       if (diagramMount(doc, chord) === mount) continue;
-      diagramTarget(doc, chord)?.click();
+      // The "Variar" bubble opens on hover (a script click alone does not open it; checked live).
+      hover(diagramTarget(doc, chord));
       if (!(await until(() => !!variarButton(doc), menuTimeoutMs, pollMs))) return 'not-ready';
       variarButton(doc)?.click();
       if (!(await until(() => isPickerOpen(doc), menuTimeoutMs, pollMs))) return 'failed';

@@ -51,7 +51,7 @@ describe('learning chord shapes from the picker', () => {
   });
 
   it('learns nothing from the extension\'s own clicks or while paused', async () => {
-    site.diagramTarget(document, 'Bm')?.click();
+    site.diagramTarget(document, 'Bm')?.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
     site.variarButton(document)?.click();
     site.selectTarget(site.pickerOptions(document)[1])?.click();
     site.applyButton(document)?.click();
