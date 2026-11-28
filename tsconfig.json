@@ -7,9 +7,23 @@
     "checkJs": true,
     "noEmit": true,
     "strict": true,
-    "lib": ["es2022", "dom", "dom.iterable"],
-    "types": ["chrome", "node"],
+    "lib": [
+      "es2022",
+      "dom",
+      "dom.iterable"
+    ],
+    "types": [
+      "chrome",
+      "node"
+    ],
     "skipLibCheck": true
   },
-  "include": ["extension/**/*.js", "scripts/**/*.mjs", "test/**/*.js"]
+  "include": [
+    "extension/**/*.js",
+    "scripts/**/*.mjs",
+    "test/**/*.js"
+  ],
+  "exclude": [
+    "scripts/check-ai-config.mjs"
+  ]
 }

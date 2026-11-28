@@ -1,0 +1,96 @@
+{
+  "extName": {
+    "message": "Cifra Club Better UI",
+    "description": "Extension name"
+  },
+  "extDescription": {
+    "message": "Lembra a divisão em colunas que você escolhe no Cifra Club e aplica em todas as músicas. Extensão não oficial.",
+    "description": "Store and chrome://extensions description, max 132 chars"
+  },
+  "popupOn": {
+    "message": "Ligada",
+    "description": "Switch label when on"
+  },
+  "popupOff": {
+    "message": "Pausada",
+    "description": "Switch label when off"
+  },
+  "popupSwitchLabel": {
+    "message": "Lembrar e aplicar a divisão em colunas",
+    "description": "Accessible name of the on/off switch"
+  },
+  "popupRemembered": {
+    "message": "Lembrado",
+    "description": "Section heading"
+  },
+  "popupSplitLabel": {
+    "message": "Dividir em colunas",
+    "description": "Site's menu name, verbatim"
+  },
+  "popupSplitNone": {
+    "message": "Não dividir",
+    "description": "Site's option, verbatim"
+  },
+  "popupSplitNormal": {
+    "message": "Dividir na tela normal",
+    "description": "Site's option, verbatim"
+  },
+  "popupSplitFullscreen": {
+    "message": "Dividir em tela cheia",
+    "description": "Site's option, verbatim"
+  },
+  "popupHeight": {
+    "message": "Altura $VALUE$",
+    "description": "Column height, e.g. Altura 100%",
+    "placeholders": {
+      "VALUE": {
+        "content": "$1",
+        "example": "100%"
+      }
+    }
+  },
+  "popupWidth": {
+    "message": "Largura $VALUE$",
+    "description": "Column width, e.g. Largura 80%",
+    "placeholders": {
+      "VALUE": {
+        "content": "$1",
+        "example": "80%"
+      }
+    }
+  },
+  "popupSiteDefault": {
+    "message": "padrão do site",
+    "description": "Used when height or width was never changed"
+  },
+  "popupFullscreenNote": {
+    "message": "Aplicada na tela normal: o navegador só entra em tela cheia com um clique seu.",
+    "description": "Why full screen isn't applied automatically"
+  },
+  "popupNoneNote": {
+    "message": "As músicas abrem sem colunas."
+  },
+  "popupEmpty": {
+    "message": "Nada lembrado ainda.",
+    "description": "Empty state title"
+  },
+  "popupHowTo": {
+    "message": "Abra uma música, toque em Dividir em colunas e escolha como prefere. A extensão lembra e aplica em todas as músicas, no cifraclub.com.br e no cifraclub.com.",
+    "description": "Empty state instructions"
+  },
+  "popupChangeHint": {
+    "message": "Para mudar, use o menu Dividir em colunas de qualquer música.",
+    "description": "Hint under remembered settings"
+  },
+  "popupPausedNote": {
+    "message": "Pausada: as músicas abrem como o Cifra Club mostra e nada novo é lembrado."
+  },
+  "popupForget": {
+    "message": "Esquecer",
+    "description": "Button that clears remembered settings"
+  },
+  "popupForgotten": {
+    "message": "Esquecido. A próxima música abre como o Cifra Club mostra.",
+    "description": "Status after forgetting"
+  }
+}

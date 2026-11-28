@@ -9,7 +9,12 @@ export default [
     languageOptions: { globals: { ...globals.browser, chrome: 'readonly' } },
   },
   {
-    files: ['scripts/**/*.mjs', 'test/**/*.js', '*.config.js'],
+    files: ['scripts/**/*.mjs', '*.config.js'],
     languageOptions: { globals: { ...globals.node } },
+  },
+  {
+    // Tests run in jsdom: browser and Node globals.
+    files: ['test/**/*.js'],
+    languageOptions: { globals: { ...globals.browser, ...globals.node } },
   },
 ];

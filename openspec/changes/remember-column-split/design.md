@@ -54,7 +54,7 @@ A remembered `fullscreen` is applied by clicking the `normal` radio (spec "Full-
 `extension/src/site.js` exports the selectors and small helpers (`findSplitButton`, `readRadios`, `readStepper(label)`, `isSplitApplied`, `isSongPage`). Everything else talks to it. The jsdom fixture `test/fixtures/song-page.html` mirrors the observed markup (only the stable hooks), and `test/fake-site.js` emulates the observed behavior (menu toggle, radio applies and closes, steppers step and clamp, song change resets, "Restaurar padrões").
 
 ### D9. ES modules without a bundler
-Content scripts can't be modules, so `extension/content.js` is a ten-line classic script that `import()`s `src/main.js` via `chrome.runtime.getURL`. `src/**` is listed in `web_accessible_resources` for the two Cifra Club hosts only, with `use_dynamic_url: true` so pages can't probe for the extension. The popup is an extension page and loads `popup.js` as a module directly.
+Content scripts can't be modules, so `extension/content.js` is a ten-line classic script that `import()`s `src/main.js` via `chrome.runtime.getURL`. `src/*.js` is listed in `web_accessible_resources` for the two Cifra Club hosts only (without `use_dynamic_url`, which `chrome.runtime.getURL` imports don't support reliably; the modules hold nothing private). The popup is an extension page and loads `popup.js` as a module directly.
 - *Alternative: esbuild.* Rejected for now: one more tool for ~300 lines; the dynamic import is the documented pattern.
 
 ### D10. Language
@@ -64,7 +64,7 @@ Extension name, description and popup text go through `chrome.i18n`, `default_lo
 `scripts/build.mjs <dev|test|prod> [--watch]` copies `extension/` to `dist/<env>/`, writes `package.json`'s version into the manifest, appends " (Dev)"/" (Test)" to `extName` in every locale for non-production, and for `prod` zips `dist/prod/` to `dist/cifraclub-betterui-v<version>.zip` with the system `zip`. It never writes tracked files (spec "One version number").
 
 ### D12. Both sites, one memory
-Content script `matches` and `host_permissions` list `https://www.cifraclub.com.br/*` and `https://www.cifraclub.com/*`. Settings live in `chrome.storage.sync`, which belongs to the extension, not to either site, so one pick serves both (spec "Both Cifra Club sites"). The site code in `site.js` is host-agnostic.
+Content script `matches` list `https://www.cifraclub.com.br/*` and `https://www.cifraclub.com/*`; no `host_permissions` are needed, since nothing is fetched. Settings live in `chrome.storage.sync`, which belongs to the extension, not to either site, so one pick serves both (spec "Both Cifra Club sites"). The site code in `site.js` is host-agnostic.
 
 ### D13. Publishing to the Chrome Web Store
 The `release` job on `main`, after `gh release create` succeeds for a new version, runs `scripts/cws-publish.mjs <zip>` against Chrome Web Store API v2 (`chromewebstore.googleapis.com`):

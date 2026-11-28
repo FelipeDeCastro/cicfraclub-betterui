@@ -1,0 +1,4 @@
+/* While the extension applies the remembered split, the site's menu works unseen (design D3). */
+html[data-cbu-applying] #chord-tools-root {
+  visibility: hidden !important;
+}
