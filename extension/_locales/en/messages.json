@@ -130,5 +130,9 @@
   },
   "popupShapesForgotten": {
     "message": "Shapes forgotten."
+  },
+  "newsBadge": {
+    "message": "New",
+    "description": "Toolbar badge while there is unseen news (keep it to 4 characters)"
   }
 }

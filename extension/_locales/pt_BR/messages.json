@@ -162,5 +162,9 @@
   "popupShapesForgotten": {
     "message": "Formatos esquecidos.",
     "description": "Status after forgetting shapes"
+  },
+  "newsBadge": {
+    "message": "Novo",
+    "description": "Toolbar badge while there is unseen news (keep it to 4 characters)"
   }
 }

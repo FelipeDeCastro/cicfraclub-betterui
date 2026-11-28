@@ -2,8 +2,8 @@
 
 ## 1. Catalog and background
 
-- [ ] 1.1 Failing tests for `release-notes.js` (`hasNews`: true from 1.0.10 to 2.1.0; false from 2.1.0 to 2.1.0 and on reload; numeric comparison, so 2.10 > 2.9); then `NEWS` and `hasNews`; verify green
-- [ ] 1.2 Failing tests for `background.js` with a fake `chrome` (update writes news and sets the localized badge; install and nothing-new do neither; `onStartup` restores the badge while unseen; seen clears it; `open-whats-new` marks seen and opens the page); then the service worker and manifest `background`; verify green, plus a test that permissions are still only `storage`
+- [x] 1.1 Failing tests for `release-notes.js` (`hasNews`: true from 1.0.10 to 2.1.0; false from 2.1.0 to 2.1.0 and on reload; numeric comparison, so 2.10 > 2.9); then `NEWS` and `hasNews`; verify green
+- [x] 1.2 Failing tests for `background.js` with a fake `chrome` (update writes news and sets the localized badge; install and nothing-new do neither; `onStartup` restores the badge while unseen; seen clears it; `open-whats-new` marks seen and opens the page); then the service worker and manifest `background`; verify green, plus a test that permissions are still only `storage`
 
 ## 2. Popup card
 
