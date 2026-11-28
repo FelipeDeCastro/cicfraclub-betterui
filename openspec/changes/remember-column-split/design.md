@@ -76,12 +76,19 @@ Extension name, description and popup text go through `chrome.i18n`, `default_lo
 - *Alternative: keep the site from resetting the split.* Rejected: it would mean patching the site's state rather than using its controls (D1).
 
 ### D16. One fade out, one fade in
-- On the user's click that leads to another page (a same-site link to another path, or the list bar's previous/next buttons; not new-tab or modified clicks, not "Lista"), the controller sets `data-cbu-leaving`. The current chords fade out (160 ms, ease-in) while the site loads the next song.
-- When the URL changes, the controller treats it as a new song before the new chords are drawn (the URL changes first). It hides the song (`data-cbu-pending`) and clears `data-cbu-leaving` in the same callback, so nothing is drawn in between.
+- What fades is the whole song card `[data-song-card]`: title, version tabs, diagrams, chords and song info. It excludes the sidebar, the menu and the list bar, so the title and diagrams don't swap abruptly around a fading text. Pages without a song card fall back to the chords alone.
+- On the user's click that leads to another page (a same-site link to another path, or the list bar's previous/next buttons; not new-tab or modified clicks, not "Lista"), the controller sets `data-cbu-leaving`. The current card fades out (160 ms, ease-in) while the site loads the next song.
+- When the URL changes, the controller treats it as a new song before the new card is drawn (the URL changes first). It sets `data-cbu-arriving` (whole card hidden) and `data-cbu-pending`, and clears `data-cbu-leaving` in the same callback, so nothing is drawn in between.
+- On a fresh page load the card is already on screen before the extension starts, so only the chords are hidden (`data-cbu-pending` without `data-cbu-arriving`), to avoid blinking the whole card.
 - It then waits up to `settleMs` (250 ms) for the site's reset, so the ~30 ms of stale split is never shown. If the site keeps the split by itself, the song is shown after that wait.
 - The new song fades in over 200 ms (ease-out) once the split is applied.
 - If no navigation follows the click, `data-cbu-leaving` is cleared after 1.5 s.
 - Under reduced motion there are no fades and nothing fades out; a new song is still hidden until it is split.
+
+### D17. Reloads under an open tab
+- When the extension is reloaded, updated or removed, Chrome leaves the old content script running in open tabs, but its extension APIs throw "Extension context invalidated" (seen in `chrome://extensions` on 2026-11-28).
+- `main.js` passes `isAlive` (`chrome.runtime?.id`) to the controller. Once it is false, the controller stops on its next event (observer, click or check): it disconnects, removes every attribute it set, and leaves the page as the site renders it.
+- `prefs` reports failed writes to `onError` (a `console.debug` line) instead of rejecting. A reloaded tab gets the new copy.
 
 ### D12. Both sites, one memory
 Content script `matches` list `https://www.cifraclub.com.br/*` and `https://www.cifraclub.com/*`; no `host_permissions` are needed, since nothing is fetched. Settings live in `chrome.storage.sync`, which belongs to the extension, not to either site, so one pick serves both (spec "Both Cifra Club sites"). The site code in `site.js` is host-agnostic.

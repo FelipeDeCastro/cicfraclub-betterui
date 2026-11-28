@@ -75,6 +75,20 @@ describe('createPrefs', () => {
     expect(seen).toHaveBeenCalledWith(expect.objectContaining({ split: 'normal' }));
   });
 
+  it('keeps working in memory when a write fails (for example after the extension was reloaded)', async () => {
+    vi.useFakeTimers();
+    const area = createFakeStorageArea();
+    area.set = async () => { throw new Error('Extension context invalidated.'); };
+    const onError = vi.fn();
+    const prefs = await createPrefs(area, { writeDelayMs: 10, onError });
+    prefs.update({ split: 'normal' });
+    await vi.advanceTimersByTimeAsync(10);
+    await expect(prefs.forget()).resolves.toBeUndefined();
+    await expect(prefs.setEnabled(false)).resolves.toBeUndefined();
+    expect(prefs.current).toMatchObject({ enabled: false, split: null });
+    expect(onError).toHaveBeenCalledTimes(3);
+  });
+
   it('writes pending changes on flush', async () => {
     const area = createFakeStorageArea();
     const prefs = await createPrefs(area, { writeDelayMs: 10_000 });

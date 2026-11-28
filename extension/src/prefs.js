@@ -51,9 +51,11 @@ function validPatch(patch) {
 
 /**
  * @param {StorageArea} area
- * @param {{ writeDelayMs?: number }} [options] writes are coalesced: storage.sync allows ~120 writes a minute
+ * @param {{ writeDelayMs?: number, onError?: (error: unknown) => void }} [options]
+ *   writes are coalesced (storage.sync allows ~120 writes a minute); a failed write (quota, or the extension
+ *   reloaded under an open tab: "Extension context invalidated") is reported to onError, never thrown.
  */
-export async function createPrefs(area, { writeDelayMs = 300 } = {}) {
+export async function createPrefs(area, { writeDelayMs = 300, onError = () => {} } = {}) {
   let current = normalize((await area.get(STORAGE_KEY))[STORAGE_KEY]);
   /** @type {Set<(prefs: Prefs) => void>} */
   const listeners = new Set();
@@ -64,7 +66,11 @@ export async function createPrefs(area, { writeDelayMs = 300 } = {}) {
   const write = async () => {
     clearTimeout(timer);
     timer = undefined;
-    await area.set({ [STORAGE_KEY]: current });
+    try {
+      await area.set({ [STORAGE_KEY]: current });
+    } catch (error) {
+      onError(error);
+    }
   };
 
   area.onChanged.addListener((changes) => {

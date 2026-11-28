@@ -63,7 +63,7 @@ The extension SHALL apply the remembered settings without showing the site's men
 
 #### Scenario: Next song from a list
 - **WHEN** "Dividir na tela normal" is remembered and the user presses the next or previous song button in the list bar
-- **THEN** the current song's chords fade out while the next one loads, and the next one fades in already in columns
+- **THEN** the current song (title, diagrams and chords) fades out while the next one loads, and the next one fades in already in columns, as one piece
 
 #### Scenario: Link opened in a new tab
 - **WHEN** the user opens a song link in a new tab (with a modifier key or a new-tab link)
@@ -122,3 +122,7 @@ When the site's controls cannot be found or do not respond, the extension SHALL 
 #### Scenario: Site markup changed
 - **WHEN** Cifra Club renames the "Dividir em colunas" control
 - **THEN** songs show as the site renders them and no error appears to the user
+
+#### Scenario: Extension reloaded or updated under an open tab
+- **WHEN** the extension is reloaded, updated or removed while a Cifra Club tab stays open
+- **THEN** the copy running in that tab stops without errors and leaves the page as the site renders it, until the tab is reloaded

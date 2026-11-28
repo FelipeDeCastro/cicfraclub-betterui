@@ -46,8 +46,8 @@ describe('applying the remembered split', () => {
     document.removeEventListener('click', recordOwnClicks, true);
   });
 
-  /** @param {import('../extension/src/prefs.js').PrefsStore} prefs */
-  const start = (prefs) => { controller = startController({ doc: document, prefs, isUserEvent, timing: FAST }); return controller; };
+  /** @param {import('../extension/src/prefs.js').PrefsStore} prefs @param {() => boolean} [isAlive] */
+  const start = (prefs, isAlive) => { controller = startController({ doc: document, prefs, isUserEvent, timing: FAST, isAlive }); return controller; };
 
   it('applies split, height and width when a song page loads', async () => {
     fake = createFakeSite(document);
@@ -145,6 +145,16 @@ describe('applying the remembered split', () => {
     expect(fake.state.mode).toBe('normal');
   });
 
+  it('on a fresh page load hides only the chords, never the song card already on screen', async () => {
+    fake = createFakeSite(document);
+    const watch = watchRoot('data-cbu-arriving', () => ({}));
+    const c = start(await prefsWith({ split: 'normal' }));
+    expect(document.documentElement.hasAttribute('data-cbu-pending')).toBe(true);
+    await c.idle();
+    watch.stop();
+    expect(watch.changes).toEqual([]);
+  });
+
   it('reveals a new song after a short wait when the site keeps the split by itself', async () => {
     fake = createFakeSite(document);
     const c = start(await prefsWith({ split: 'normal' }));
@@ -169,10 +179,11 @@ describe('applying the remembered split', () => {
     expect(document.documentElement.hasAttribute('data-cbu-leaving')).toBe(true);
     fake.goToSong('/djavan/samurai/', { staleMs: 5 });
     await Promise.resolve();
-    expect(document.documentElement.hasAttribute('data-cbu-pending')).toBe(true);
+    expect(document.documentElement.hasAttribute('data-cbu-arriving')).toBe(true); // the whole song card stays hidden
     expect(document.documentElement.hasAttribute('data-cbu-leaving')).toBe(false);
     await sleep(20);
     await c.idle();
+    expect(document.documentElement.hasAttribute('data-cbu-arriving')).toBe(false);
     expect(document.documentElement.hasAttribute('data-cbu-pending')).toBe(false);
   });
 
@@ -204,6 +215,25 @@ describe('applying the remembered split', () => {
     await c.idle();
     fake.clickListButton('next');
     expect(document.documentElement.hasAttribute('data-cbu-leaving')).toBe(false);
+  });
+
+  it('stops quietly once the extension is reloaded or removed, leaving the page as the site renders it', async () => {
+    fake = createFakeSite(document);
+    let alive = true;
+    const c = start(await prefsWith({ split: 'normal' }), () => alive);
+    await c.idle();
+    alive = false;
+    ownClicks.length = 0;
+    fake.clickListButton('next');
+    fake.goToSong('/djavan/samurai/');
+    await Promise.resolve();
+    await sleep(30);
+    await c.idle();
+    expect(ownClicks).toHaveLength(0);
+    for (const attr of ['data-cbu-pending', 'data-cbu-leaving', 'data-cbu-applying']) {
+      expect(document.documentElement.hasAttribute(attr)).toBe(false);
+    }
+    expect(fake.state.mode).toBe('none');
   });
 
   it('applies a remembered full-screen split in the normal window and keeps remembering full screen', async () => {
