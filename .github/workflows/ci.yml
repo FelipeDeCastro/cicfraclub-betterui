@@ -1,0 +1,83 @@
+name: CI
+
+# Lint, typecheck, tests and a build on every push to the three environment branches and every PR into
+# them. A push to test uploads the Test build as an artifact to install unpacked; a push to main builds
+# the production zip and attaches it to the GitHub Release v<version> (spec env-branching-strategy).
+on:
+  push:
+    branches: [dev, test, main]
+  pull_request:
+    branches: [dev, test, main]
+
+concurrency:
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Tests
+        run: npm test
+      - name: Build
+        run: npm run build
+
+  test-build:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/test'
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build:test
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cifraclub-betterui-test-${{ github.sha }}
+          path: dist/test
+          retention-days: 30
+
+  release:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Create the release (once per version)
+        run: |
+          version="v$(node -p "require('./package.json').version")"
+          if gh release view "$version" >/dev/null 2>&1; then
+            echo "Release $version already exists; bump package.json version to release again."
+            exit 0
+          fi
+          gh release create "$version" dist/cifraclub-betterui-$version.zip \
+            --target "$GITHUB_SHA" --title "$version" \
+            --notes "Upload the attached zip to the Chrome Web Store developer dashboard."
