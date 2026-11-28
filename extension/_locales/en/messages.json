@@ -73,5 +73,17 @@
   },
   "popupForgotten": {
     "message": "Forgotten. The next song opens as Cifra Club shows it."
+  },
+  "noticeSplitSaved": {
+    "message": "Columns saved for all songs."
+  },
+  "noticeNoSplitSaved": {
+    "message": "No columns for all songs."
+  },
+  "noticeSizeSaved": {
+    "message": "Column size saved."
+  },
+  "noticeClose": {
+    "message": "Close"
   }
 }

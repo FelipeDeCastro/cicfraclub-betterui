@@ -14,14 +14,15 @@ export const ARRIVING_ATTR = 'data-cbu-arriving';
 /**
  * @typedef {import('./apply.js').ApplyTiming & {
  *   retryDelayMs: number, maxAttempts: number,
- *   settleMs: number, leaveTimeoutMs: number,
+ *   settleMs: number, leaveTimeoutMs: number, noticeBurstMs: number,
  * }} Timing
  * settleMs: how long a new song waits for the site to reset the split before it is shown as is.
  * leaveTimeoutMs: how long the current song stays faded out if no navigation follows the click.
+ * noticeBurstMs: column-size presses closer together than this get one notice.
  */
 
 /** @type {Timing} */
-export const TIMING = { ...APPLY_TIMING, retryDelayMs: 300, maxAttempts: 5, settleMs: 250, leaveTimeoutMs: 1500 };
+export const TIMING = { ...APPLY_TIMING, retryDelayMs: 300, maxAttempts: 5, settleMs: 250, leaveTimeoutMs: 1500, noticeBurstMs: 600 };
 
 /** @param {Event} event */
 const isTrusted = (event) => event.isTrusted;
@@ -33,11 +34,23 @@ const isTrusted = (event) => event.isTrusted;
  *   isUserEvent?: (event: Event) => boolean,
  *   timing?: Timing,
  *   isAlive?: () => boolean,
+ *   notify?: (messageKey: 'noticeSplitSaved' | 'noticeNoSplitSaved' | 'noticeSizeSaved') => void,
  * }} options
  * isAlive: false once the extension was reloaded, updated or removed under this tab; the controller then stops.
  */
-export function startController({ doc, prefs, isUserEvent = isTrusted, timing = TIMING, isAlive = () => true }) {
-  const stopLearning = startLearning({ doc, prefs, isUserEvent });
+export function startController({ doc, prefs, isUserEvent = isTrusted, timing = TIMING, isAlive = () => true, notify = () => {} }) {
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let sizeNotice;
+  // Confirm what was saved, like the site's own notice (design D18); a burst of size presses gets one.
+  /** @param {{ kind: 'split', split: import('./site.js').SplitMode } | { kind: 'size' }} saved */
+  const onSaved = (saved) => {
+    if (saved.kind === 'split') notify(saved.split === 'none' ? 'noticeNoSplitSaved' : 'noticeSplitSaved');
+    else {
+      clearTimeout(sizeNotice);
+      sizeNotice = setTimeout(() => notify('noticeSizeSaved'), timing.noticeBurstMs);
+    }
+  };
+  const stopLearning = startLearning({ doc, prefs, isUserEvent, onSaved });
   const root = doc.documentElement;
   const location = /** @type {Location} */ (doc.defaultView?.location);
   /** attempts per song, keyed by path */
@@ -197,6 +210,7 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
     stopped = true;
     clearTimeout(retry);
     clearTimeout(settleTimer);
+    clearTimeout(sizeNotice);
     observer.disconnect();
     doc.removeEventListener('click', onClick, true);
     stopPrefs();

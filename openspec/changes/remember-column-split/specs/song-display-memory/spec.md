@@ -87,6 +87,29 @@ When the user presses the site's "Restaurar padrões", the extension SHALL forge
 - **WHEN** the user presses "Restaurar padrões"
 - **THEN** the next song opens without a split
 
+### Requirement: Notice when a choice is saved
+When the user changes the column split, or the column height or width, the extension SHALL confirm it on the page with a short notice that looks and behaves like the site's own "Ajustes salvos em todas as cifras." notice (same place, look, close button and 5-second countdown). It SHALL show nothing for its own changes, while paused, or for "Restaurar padrões".
+
+#### Scenario: User picks a split
+- **WHEN** the user picks "Dividir na tela normal"
+- **THEN** a notice says "Colunas salvas em todas as cifras." and disappears after 5 seconds
+
+#### Scenario: User turns the split off
+- **WHEN** the user picks "Não dividir"
+- **THEN** a notice says "Sem colunas em todas as cifras."
+
+#### Scenario: User adjusts the columns several times
+- **WHEN** the user presses the height and width buttons several times in a row
+- **THEN** one notice says "Tamanho das colunas salvo."
+
+#### Scenario: Closing the notice
+- **WHEN** the user presses the notice's close button
+- **THEN** it goes away at once
+
+#### Scenario: The extension applies the split
+- **WHEN** the extension applies the remembered split on a new song
+- **THEN** no notice appears
+
 ### Requirement: Popup
 The toolbar popup SHALL show what is remembered in the site's own words, explain where to change it, and let the user pause the extension or forget what it remembered.
 

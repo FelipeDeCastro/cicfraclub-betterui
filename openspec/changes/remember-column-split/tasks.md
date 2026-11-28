@@ -27,6 +27,10 @@
 - [x] 4.8 Sidebar still, no blink. Failing tests: the fake page lays the sidebar out by mode, it is drawn at its split position throughout a song change, the variables are cleared on reveal, and `content.css` fades only the song card and translates the sidebar. Then the fix. Verified live with a real list-bar click: the sidebar is at x 24 px, fully visible, in every frame
 - [x] 4.3 Manifest V3 (i18n name/description, `storage` permission, hosts `https://www.cifraclub.com.br/*` and `https://www.cifraclub.com/*`, content script loader, `web_accessible_resources`, applying stylesheet); remove v1 files; verify `npm run typecheck` and `npm run lint`
 
+## 4b. Notice
+
+- [x] 4b.1 Failing tests: `notice.js` (shadow root on body, message, role status, close button, auto-close after 5 s, replaces a previous notice, colors by `data-theme`, no motion under reduced motion); learning reports split, "Não dividir" and size (coalesced) and nothing for own changes, pause or "Restaurar padrões"; controller shows the right pt_BR text. Then the implementation and messages. Verify green and check live with real clicks next to the site's own notice
+
 ## 5. Popup
 
 - [x] 5.1 Failing tests: popup shows remembered split/height/width in the site's words, empty state, pause switch, "Esquecer"; then `extension/popup.html`/`popup.js`/`popup.css` with pt_BR and en messages; verify green and check it visually in Chrome

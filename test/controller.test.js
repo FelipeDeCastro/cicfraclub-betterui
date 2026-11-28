@@ -5,7 +5,7 @@ import { createPrefs, STORAGE_KEY } from '../extension/src/prefs.js';
 import { startController } from '../extension/src/controller.js';
 import * as site from '../extension/src/site.js';
 
-const FAST = { pollMs: 2, menuTimeoutMs: 60, stepTimeoutMs: 60, retryDelayMs: 20, maxAttempts: 5, settleMs: 40, leaveTimeoutMs: 80 };
+const FAST = { pollMs: 2, menuTimeoutMs: 60, stepTimeoutMs: 60, retryDelayMs: 20, maxAttempts: 5, settleMs: 40, leaveTimeoutMs: 80, noticeBurstMs: 40 };
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
 /** @param {() => boolean} pred */
 async function eventually(pred, ms = 1000) {
@@ -46,8 +46,9 @@ describe('applying the remembered split', () => {
     document.removeEventListener('click', recordOwnClicks, true);
   });
 
+  /** @type {import('vitest').Mock} */ let notify;
   /** @param {import('../extension/src/prefs.js').PrefsStore} prefs @param {() => boolean} [isAlive] */
-  const start = (prefs, isAlive) => { controller = startController({ doc: document, prefs, isUserEvent, timing: FAST, isAlive }); return controller; };
+  const start = (prefs, isAlive) => { notify = vi.fn(); controller = startController({ doc: document, prefs, isUserEvent, timing: FAST, isAlive, notify }); return controller; };
 
   it('applies split, height and width when a song page loads', async () => {
     fake = createFakeSite(document);
@@ -290,6 +291,27 @@ describe('applying the remembered split', () => {
     await sleep(FAST.settleMs + 20);
     await c.idle();
     expect(fake.state.mode).toBe('none');
+  });
+
+  it('confirms the user\'s choices with the right notice, never its own', async () => {
+    fake = createFakeSite(document);
+    const c = start(await prefsWith({ split: 'normal' }));
+    await c.idle();
+    expect(notify).not.toHaveBeenCalled(); // its own apply
+    fake.pickSplit('fullscreen');
+    expect(notify).toHaveBeenLastCalledWith('noticeSplitSaved');
+    await sleep(60);
+    fake.pickSplit('none');
+    expect(notify).toHaveBeenLastCalledWith('noticeNoSplitSaved');
+    await sleep(60);
+    fake.pickSplit('normal');
+    await sleep(60);
+    notify.mockClear();
+    fake.step('height', 'down'); await sleep(5);
+    fake.step('width', 'down'); await sleep(5);
+    fake.step('width', 'down');
+    await sleep(FAST.noticeBurstMs + 30);
+    expect(notify.mock.calls).toEqual([['noticeSizeSaved']]); // one notice for the burst
   });
 
   it('applies a remembered full-screen split in the normal window and keeps remembering full screen', async () => {

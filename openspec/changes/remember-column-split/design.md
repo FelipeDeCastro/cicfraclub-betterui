@@ -94,6 +94,27 @@ Extension name, description and popup text go through `chrome.i18n`, `default_lo
 - `main.js` passes `isAlive` (`chrome.runtime?.id`) to the controller. Once it is false, the controller stops on its next event (observer, click or check): it disconnects, removes every attribute it set, and leaves the page as the site renders it.
 - `prefs` reports failed writes to `onError` (a `console.debug` line) instead of rejecting. A reloaded tab gets the new copy.
 
+### D18. Notice like the site's
+- **The site's notice.** Observed on 2026-11-28, after changing the text size: `#snackbar-root > div[data-style="neutralReverse"][data-type="short"]`, with:
+  - a fixed position 24 px from the bottom, centered, 330 px wide, 16 px radius;
+  - `#f1f1f1` background and `#1b1b1b` text in the dark theme; Roboto 14/20 with the message padded 6×10;
+  - a 32 px "Fechar" icon button (`rgba(0,0,0,.04)`, radius 10);
+  - a 4 px track (`#c6c6c6`) whose `::after` fill (`#ff6600`) grows over 5 s;
+  - a slide-up and fade-in over 0.3 s.
+  The site shows nothing when the column split changes.
+- **Its own copy, not the site's classes.** `notice.js` renders its own copy of that look in a shadow root on `<body>`, rather than reusing the site's hashed classes. A redesign may then make it look dated, but never broken.
+- **Theme.** Colors follow `html[data-theme]`: a light card on the dark theme, a dark card on the light theme, like the site's "reverse" style.
+- **Behavior.**
+  - One notice at a time; a new one replaces the old.
+  - `role="status"` (polite).
+  - It closes after 5 s or on its close button.
+  - No slide and no growing bar under reduced motion.
+- **Messages.** In the site's wording, short enough to fit on one line of the 330 px card like the site's (measured on the live page), in pt_BR and en:
+  - split: "Colunas salvas em todas as cifras.";
+  - "Não dividir": "Sem colunas em todas as cifras.";
+  - height/width: "Tamanho das colunas salvo.", once per burst of presses (600 ms).
+- **Triggers.** Learning (D2) reports what it saved; the controller shows the notice. Untrusted clicks, pause and "Restaurar padrões" report nothing.
+
 ### D12. Both sites, one memory
 Content script `matches` list `https://www.cifraclub.com.br/*` and `https://www.cifraclub.com/*`; no `host_permissions` are needed, since nothing is fetched. Settings live in `chrome.storage.sync`, which belongs to the extension, not to either site, so one pick serves both (spec "Both Cifra Club sites"). The site code in `site.js` is host-agnostic.
 
