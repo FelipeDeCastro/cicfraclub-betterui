@@ -3,17 +3,27 @@ html[data-cbu-applying] #chord-tools-root {
   visibility: hidden !important;
 }
 
-/* A new song waits hidden for its split, then fades in: it is never drawn in one column first (design D15).
-   Hiding is instant; only the reveal is animated. */
+/* Moving between songs is one fade out and one fade in (design D15, D16):
+   - leaving: after a click to another song, the current chords fade out while the site loads the next one;
+   - pending: a new song is hidden from its first frame (instantly) until its split is in place;
+   - then the chords fade in. */
 pre[data-chord-content] {
-  transition: opacity 0.14s ease-out;
+  transition: opacity 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+html[data-cbu-leaving] pre[data-chord-content] {
+  opacity: 0 !important;
+  transition: opacity 0.16s cubic-bezier(0.4, 0, 1, 1) !important;
 }
 html[data-cbu-pending] pre[data-chord-content] {
   opacity: 0 !important;
   transition: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  pre[data-chord-content] {
-    transition: none;
+  pre[data-chord-content],
+  html[data-cbu-leaving] pre[data-chord-content] {
+    transition: none !important;
+  }
+  html[data-cbu-leaving] pre[data-chord-content] {
+    opacity: 1 !important;
   }
 }

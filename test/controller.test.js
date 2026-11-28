@@ -5,7 +5,7 @@ import { createPrefs, STORAGE_KEY } from '../extension/src/prefs.js';
 import { startController } from '../extension/src/controller.js';
 import * as site from '../extension/src/site.js';
 
-const FAST = { pollMs: 2, menuTimeoutMs: 60, stepTimeoutMs: 60, retryDelayMs: 20, maxAttempts: 5 };
+const FAST = { pollMs: 2, menuTimeoutMs: 60, stepTimeoutMs: 60, retryDelayMs: 20, maxAttempts: 5, settleMs: 40, leaveTimeoutMs: 80 };
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
 /** @param {() => boolean} pred */
 async function eventually(pred, ms = 1000) {
@@ -128,6 +128,82 @@ describe('applying the remembered split', () => {
     await c.idle();
     watch.stop();
     expect(watch.changes).toEqual([]);
+  });
+
+  it('keeps a new song hidden while the site still draws it with the old split, until the split is re-applied', async () => {
+    fake = createFakeSite(document);
+    const c = start(await prefsWith({ split: 'normal' }));
+    await c.idle();
+    const watch = watchRoot('data-cbu-pending', () => ({ applied: site.isSplitApplied(document) }));
+    fake.goToSong('/djavan/samurai/', { staleMs: 15 });
+    await Promise.resolve();
+    expect(document.documentElement.hasAttribute('data-cbu-pending')).toBe(true); // hidden from its first frame
+    await sleep(30);
+    await c.idle();
+    watch.stop();
+    expect(watch.changes).toEqual([{ set: true, applied: true }, { set: false, applied: true }]); // one hide, one reveal
+    expect(fake.state.mode).toBe('normal');
+  });
+
+  it('reveals a new song after a short wait when the site keeps the split by itself', async () => {
+    fake = createFakeSite(document);
+    const c = start(await prefsWith({ split: 'normal' }));
+    await c.idle();
+    fake.goToSong('/djavan/samurai/', { keepSplit: true });
+    await Promise.resolve();
+    expect(document.documentElement.hasAttribute('data-cbu-pending')).toBe(true);
+    await sleep(FAST.settleMs + 20);
+    await c.idle();
+    expect(document.documentElement.hasAttribute('data-cbu-pending')).toBe(false);
+  });
+
+  it.each([
+    ['a link to another song', (/** @type {ReturnType<typeof createFakeSite>} */ f) => f.clickLink()],
+    ["the list bar's next button", (/** @type {ReturnType<typeof createFakeSite>} */ f) => f.clickListButton('next')],
+    ["the list bar's previous button", (/** @type {ReturnType<typeof createFakeSite>} */ f) => f.clickListButton('prev')],
+  ])('fades the current song out when the user follows %s, until the next song takes over', async (_, follow) => {
+    fake = createFakeSite(document);
+    const c = start(await prefsWith({ split: 'normal' }));
+    await c.idle();
+    follow(fake);
+    expect(document.documentElement.hasAttribute('data-cbu-leaving')).toBe(true);
+    fake.goToSong('/djavan/samurai/', { staleMs: 5 });
+    await Promise.resolve();
+    expect(document.documentElement.hasAttribute('data-cbu-pending')).toBe(true);
+    expect(document.documentElement.hasAttribute('data-cbu-leaving')).toBe(false);
+    await sleep(20);
+    await c.idle();
+    expect(document.documentElement.hasAttribute('data-cbu-pending')).toBe(false);
+  });
+
+  it('shows the current song again if no navigation follows the click', async () => {
+    fake = createFakeSite(document);
+    const c = start(await prefsWith({ split: 'normal' }));
+    await c.idle();
+    fake.clickListButton('next');
+    expect(document.documentElement.hasAttribute('data-cbu-leaving')).toBe(true);
+    await sleep(FAST.leaveTimeoutMs + 20);
+    expect(document.documentElement.hasAttribute('data-cbu-leaving')).toBe(false);
+  });
+
+  it.each([
+    ['a click with a modifier key (new tab)', (/** @type {ReturnType<typeof createFakeSite>} */ f) => f.clickLink({ modifier: true })],
+    ['a link that opens a new tab', (/** @type {ReturnType<typeof createFakeSite>} */ f) => f.clickLink({ newTab: true })],
+    ["the list bar's Lista button", (/** @type {ReturnType<typeof createFakeSite>} */ f) => f.clickListMenu()],
+  ])('keeps the current song for %s', async (_, click) => {
+    fake = createFakeSite(document);
+    const c = start(await prefsWith({ split: 'normal' }));
+    await c.idle();
+    click(fake);
+    expect(document.documentElement.hasAttribute('data-cbu-leaving')).toBe(false);
+  });
+
+  it('keeps the current song when nothing is remembered', async () => {
+    fake = createFakeSite(document);
+    const c = start(await prefsWith({}));
+    await c.idle();
+    fake.clickListButton('next');
+    expect(document.documentElement.hasAttribute('data-cbu-leaving')).toBe(false);
   });
 
   it('applies a remembered full-screen split in the normal window and keeps remembering full screen', async () => {

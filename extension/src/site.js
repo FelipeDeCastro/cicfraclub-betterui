@@ -99,6 +99,24 @@ export function stepperOf(el) {
   return null;
 }
 
+/** The list bar's previous/next song buttons (song opened from a list); they are buttons, not links. */
+const LIST_STEP = 'nav[data-list-mode] button[aria-labelledby="prevSong"], nav[data-list-mode] button[aria-labelledby="nextSong"]';
+
+/**
+ * Whether a click takes this tab to another page: a same-site link to another path, or the list bar's
+ * previous/next song buttons. Clicks that open a new tab or window don't count.
+ * @param {MouseEvent} event @param {Location} location
+ */
+export function leadsToAnotherPage(event, location) {
+  if (!(event.target instanceof Element)) return false;
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return false;
+  if (event.target.closest(LIST_STEP)) return true;
+  const link = /** @type {HTMLAnchorElement | null} */ (event.target.closest('a[href]'));
+  if (!link || (link.target && link.target !== '_self') || link.hasAttribute('download')) return false;
+  const url = new URL(link.href, location.href);
+  return url.origin === location.origin && url.pathname !== location.pathname;
+}
+
 /** @param {Element} el */
 export function isRestoreDefaults(el) {
   const button = el.closest('button');

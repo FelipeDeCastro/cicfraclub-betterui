@@ -6,7 +6,10 @@
 //   the menu ~160 ms later (closeDelayMs).
 // - Steppers "Altura da coluna" (80%) and "Largura da coluna" (90%) step by uneven amounts on the live site
 //   (height went 100 -> 80 -> 50); here height steps by 20 and width by 10. Both clamp at their limits and are disabled while the split is "none".
-// - A song change (client-side, same document) replaces the chords and resets the split, height and width.
+// - A song change (client-side, same document) replaces the chords and resets the split, height and width. On the
+//   live site the new song is first drawn with the old split for ~30 ms before the reset (staleMs).
+// - Links and the list bar's previous/next buttons start a client-side navigation (links are prevented, like
+//   Next.js does); the new song arrives later through goToSong.
 // - "Restaurar padrões" resets everything.
 // Clicks before hydrate() are ignored, like React before hydration.
 import { readFileSync } from 'node:fs';
@@ -81,6 +84,8 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
       else { state[key] = next; render(); }
       return;
     }
+    const link = target.closest('a[href]');
+    if (link && !link.getAttribute('target')) { event.preventDefault(); return; }
     if (target.closest('button.restore')) { Object.assign(state, { mode: 'none', height: LIMITS.height.initial, width: LIMITS.width.initial, open: false, closing: false }); render(); }
   });
   doc.addEventListener('change', (event) => {
@@ -120,14 +125,33 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
     },
     restoreDefaults() { userEvent(doc.querySelector('button.restore span'), 'click'); },
     /** Client-side move to another song: same document, new URL, new chords, split reset. */
-    goToSong(/** @type {string} */ songPath) {
+    /**
+     * The new song arrives. With staleMs, it is first drawn with the old split, then reset (live site: ~30 ms).
+     * With keepSplit, the site keeps the split (in case Cifra Club ever remembers it itself).
+     */
+    goToSong(/** @type {string} */ songPath, { staleMs = 0, keepSplit = false } = {}) {
       doc.defaultView?.history.pushState(null, '', songPath);
       clearTimeout(exitTimer);
-      Object.assign(state, { mode: 'none', height: LIMITS.height.initial, width: LIMITS.width.initial, open: false, closing: false });
+      Object.assign(state, { open: false, closing: false });
       const article = doc.querySelector('[data-chord-container]');
       if (article) article.innerHTML = `<pre data-chord-content="true">${songPath}</pre>`;
-      render();
+      const reset = () => { Object.assign(state, { mode: 'none', height: LIMITS.height.initial, width: LIMITS.width.initial }); render(); };
+      if (keepSplit) render();
+      else if (staleMs) { render(); setTimeout(reset, staleMs); }
+      else reset();
     },
+    /** The user clicks a link to another song (the site navigates later, through goToSong). */
+    clickLink(/** @type {{ modifier?: boolean, newTab?: boolean }} */ { modifier = false, newTab = false } = {}) {
+      const el = doc.querySelector(newTab ? 'a.artist-link' : 'a.song-link');
+      if (!el) throw new Error('no link');
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true, metaKey: modifier, ctrlKey: modifier });
+      Object.defineProperty(event, USER, { value: true });
+      el.dispatchEvent(event);
+    },
+    /** The user presses the list bar's next (or previous) song button. */
+    clickListButton(/** @type {'next' | 'prev'} */ which) { userEvent(doc.querySelector(`nav[data-list-mode] button[aria-labelledby="${which}Song"] span`), 'click'); },
+    /** The user presses the list bar's "Lista" button, which opens the list without leaving the song. */
+    clickListMenu() { userEvent(doc.querySelector('nav[data-list-mode] button[data-variant]'), 'click'); },
     /** The site's markup changed: the split button is gone. */
     removeSplitButton() { doc.getElementById('full-screen')?.remove(); },
   };

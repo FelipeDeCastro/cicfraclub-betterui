@@ -8,6 +8,8 @@ Observed on the live site (2026-11-28, signed in, desktop Chrome):
 - The split is chosen in a menu opened by the sidebar button `#full-screen` ("Dividir em colunas"). The menu renders into `#chord-tools-root` only while open and holds three radios `input[name="fullscreen-columns-mode"]` with values `none`, `normal`, `fullscreen`, plus two steppers labelled "Altura da coluna" (default 80%, steps of 20) and "Largura da coluna" (default 90%, steps of 10). Their buttons carry `aria-label="Diminuir tom"` / `"Aumentar tom"` (the site reuses the key-change labels).
 - Picking a radio applies the split at once; ~160 ms later the menu starts closing, and its exit animation lasts ~185 ms, during which the radios stay in the DOM and the popover carries `data-visible="false"`. Clicking `#full-screen` while open closes it the same way.
 - On an in-site song change the site resets the split, so the new song is drawn in one column until the extension re-applies it (~80 ms measured, five frames): a visible jump.
+- In more detail, a song change goes: `history.pushState` (new URL), then the new chords drawn with the previous song's split for ~30 ms, then the reset. Loading takes ~130 ms from a link and ~360 ms from the list bar.
+- Songs opened from a list ("repertório", `?songbookId=…`) show a list bar `nav[data-list-mode]` at the bottom whose previous/next controls are buttons (`aria-labelledby="prevSong"` / `"nextSong"`), not links.
 - An applied split shows as `data-fullscreen="true"` on `.mainContainer` (`#js-ads-main-container`) and inline `column-width`/`height` on `pre[data-chord-content]`.
 - `localStorage["CifraClub@ChordSettings"]` holds `columns`, but the site neither updates it when the split changes nor reads it on load (setting `columns: 2` and reloading still shows one column). Height and width are not stored anywhere.
 - Class names are hashed (`XjgwI`, `GxDW2`); ids, `name`, `value`, `data-*`, `aria-label` and visible text are the stable hooks.
@@ -72,6 +74,14 @@ Extension name, description and popup text go through `chrome.i18n`, `default_lo
 - "Open" means in the DOM and not `data-visible="false"`. The extension never clicks `#full-screen` while the menu fades out, because that would toggle it open again.
 - The song stays hidden across retries for the same song, and is revealed when the extension gives up on it or stops (spec "The split can't be applied").
 - *Alternative: keep the site from resetting the split.* Rejected: it would mean patching the site's state rather than using its controls (D1).
+
+### D16. One fade out, one fade in
+- On the user's click that leads to another page (a same-site link to another path, or the list bar's previous/next buttons; not new-tab or modified clicks, not "Lista"), the controller sets `data-cbu-leaving`. The current chords fade out (160 ms, ease-in) while the site loads the next song.
+- When the URL changes, the controller treats it as a new song before the new chords are drawn (the URL changes first). It hides the song (`data-cbu-pending`) and clears `data-cbu-leaving` in the same callback, so nothing is drawn in between.
+- It then waits up to `settleMs` (250 ms) for the site's reset, so the ~30 ms of stale split is never shown. If the site keeps the split by itself, the song is shown after that wait.
+- The new song fades in over 200 ms (ease-out) once the split is applied.
+- If no navigation follows the click, `data-cbu-leaving` is cleared after 1.5 s.
+- Under reduced motion there are no fades and nothing fades out; a new song is still hidden until it is split.
 
 ### D12. Both sites, one memory
 Content script `matches` list `https://www.cifraclub.com.br/*` and `https://www.cifraclub.com/*`; no `host_permissions` are needed, since nothing is fetched. Settings live in `chrome.storage.sync`, which belongs to the extension, not to either site, so one pick serves both (spec "Both Cifra Club sites"). The site code in `site.js` is host-agnostic.

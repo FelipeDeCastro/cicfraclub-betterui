@@ -3,6 +3,8 @@
   Observed on www.cifraclub.com.br and www.cifraclub.com on 2026-11-28 (desktop Chrome, signed in).
   Hashed class names (XjgwI, GxDW2, ...) are kept only where they help reading; the extension never uses them.
   The "Dividir em colunas" menu is rendered into #chord-tools-root only while open: see test/fake-site.js.
+  The list bar (nav[data-list-mode]) shows only when the song is opened from a list ("repertório"); its
+  previous/next controls are buttons, not links.
 -->
 <div class="js-ads-curtain-anchor AsSMQ mainContainer" id="js-ads-main-container">
   <aside class="GWSuq u-scrollBar-chord">
@@ -17,8 +19,15 @@
     </div>
     <button class="restore" type="button"><span>Restaurar padrões</span></button>
   </aside>
+  <a class="song-link" href="/djavan/samurai/">Samurai</a>
+  <a class="artist-link" href="/djavan/samurai/" target="_blank">Samurai (nova aba)</a>
   <article class="XjgwI" data-chord-container="true">
     <pre class="_crVx" data-chord-content="true" data-song-part="true" style="font-size: 1.4rem;">[Intro] Dm</pre>
   </article>
 </div>
 <div id="chord-tools-root"></div>
+<nav class="HX4V0" data-chord-tools="true" data-floating="true" data-list-mode="true">
+  <button class="_43xk" aria-labelledby="prevSong" data-prev="true" title="Three Little Birds - Bob Marley"><span id="prevSong">Three Little Birds - Bob Marley</span></button>
+  <button class="hC0CP" data-variant="neutral-clear">Lista</button>
+  <button class="_43xk" aria-labelledby="nextSong" title="Times Like These - Jack Johnson"><span id="nextSong">Times Like These - Jack Johnson</span></button>
+</nav>
