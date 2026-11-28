@@ -196,5 +196,69 @@
   "newsTryNow": {
     "message": "Experimentar agora",
     "description": "Page card: opens the site's Dividir em colunas menu"
+  },
+  "whatsNewColumnsTitle": {
+    "message": "Colunas em todas as músicas",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsText": {
+    "message": "Escolha a divisão em colunas uma vez e toda música abre do mesmo jeito: em páginas novas, pelos links do site e pelos botões da sua lista.",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsStep1": {
+    "message": "Em qualquer música, toque em \"Dividir em colunas\".",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsStep2": {
+    "message": "Escolha \"Dividir na tela normal\" ou \"Dividir em tela cheia\" e ajuste a altura e a largura da coluna, se quiser.",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsStep3": {
+    "message": "Pronto: as próximas músicas já abrem divididas. \"Não dividir\" volta ao normal.",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsAlt": {
+    "message": "Uma cifra do Cifra Club dividida em duas colunas.",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesTitle": {
+    "message": "Seus formatos de acordes, por música",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesText": {
+    "message": "O formato que você escolhe em \"Variar\" fica guardado para aquela música e volta sempre que você a abre, também na versão Simplificada.",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesStep1": {
+    "message": "Passe o mouse ou toque num acorde e escolha \"Variar\".",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesStep2": {
+    "message": "Escolha o formato e toque em \"Aplicar\".",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesStep3": {
+    "message": "Para voltar ao padrão, aplique o primeiro formato de novo.",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesAlt": {
+    "message": "O seletor \"Variar\" do Cifra Club aberto em um acorde de Bm, com o botão \"Aplicar\".",
+    "description": "Novidades page"
+  },
+  "whatsNewTip": {
+    "message": "Tudo o que a extensão lembra aparece no botão dela, na barra do Chrome.",
+    "description": "Novidades page"
+  },
+  "whatsNewRate": {
+    "message": "Gostou? Avalie na Chrome Web Store",
+    "description": "Novidades page"
+  },
+  "whatsNewUnofficial": {
+    "message": "Extensão não oficial, sem ligação com o Cifra Club",
+    "description": "Novidades page"
+  },
+  "whatsNewSource": {
+    "message": "Código aberto",
+    "description": "Novidades page"
   }
 }

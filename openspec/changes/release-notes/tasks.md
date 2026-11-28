@@ -15,8 +15,9 @@
 
 ## 4. "Novidades" page
 
-- [ ] 4.1 Failing tests: one section per feature in `NEWS.features`, in order; up to three steps each; the rating link; stills only under reduced motion; media under 1.5 MB; then the page, its CSS and messages; verify green and check it visually
-- [ ] 4.2 Media: stills from the store captures (WebP) and short clips recorded on the live site with the Dev build (columns applied on a song change, a chord shape picked and coming back); verify sizes and that clips loop muted
+- [x] 4.1 Failing tests: one section per feature in `NEWS.features`, in order; up to three steps each; the rating link; stills only under reduced motion; media under 1.5 MB; then the page, its CSS and messages; verify green and check it visually
+- [x] 4.2 Media: stills from the store captures (WebP, 58 KB in all, cropped and converted with headless Chrome)
+- [ ] 4.3 (Optional, deferred) Short clips recorded on the live site with the Dev build (columns applied on a song change, a chord shape picked and coming back), WebM under 600 KB each, looping muted, stills only under reduced motion
 
 ## 5. Words and checks
 
