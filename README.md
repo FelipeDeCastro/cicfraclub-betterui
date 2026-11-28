@@ -68,7 +68,7 @@ This runs lint, typecheck (`tsc` on JSDoc-typed JavaScript), the Vitest suite (j
 
 ### Workflow
 
-This repo follows the same workflow as Family Finance; [`AGENTS.md`](AGENTS.md) has the full rules.
+[`AGENTS.md`](AGENTS.md) has the full rules.
 
 - **Branches:** work on `feature/<name>` off `dev`, then open a PR to `dev`. Promote `dev` → `test` → `main` with PRs (`PR Guard` rejects any other direction). The hooks block commits on `main`/`test` and pushes to them.
 - **Environments:**

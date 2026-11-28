@@ -12,7 +12,7 @@ Cifra Club's redesign (2026) made v1 of this extension obsolete: the new song pa
 - Work the same on both Cifra Club sites, www.cifraclub.com.br and www.cifraclub.com, with one set of remembered settings.
 - "Restaurar padrões" on the site also forgets the remembered split.
 - A small toolbar popup that says what is remembered, lets the user pause the extension, and forget the remembered settings.
-- Adopt the Family Finance workflow: OpenSpec, Superpowers skills, `dev` → `test` → `main` with hooks, `PR Guard` and CI (no GitHub branch protection); per-environment builds (Dev, Test, Production).
+- Adopt a spec-driven workflow: OpenSpec, Superpowers skills, `dev` → `test` → `main` with hooks, `PR Guard` and CI (no GitHub branch protection); per-environment builds (Dev, Test, Production).
 - Release automatically: a new version reaching `main` creates the GitHub Release with the zip, uploads that zip to the Chrome Web Store and submits it for review, which publishes it once approved. Listing text and images stay manual (the store's API can't change them).
 - Rewrite the README and the Chrome Web Store listing (description, screenshots, promo tile) for the new purpose. Version 2.0.0.
 

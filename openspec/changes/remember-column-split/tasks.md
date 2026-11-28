@@ -2,7 +2,7 @@
 
 ## 1. Workflow and tooling
 
-- [x] 1.1 Copy the Family Finance workflow (AGENTS.md, CLAUDE.md, `.agent/` skills and rules, `.claude/skills` symlink, `.githooks/`, `scripts/check-ai-config.mjs`, `PR Guard`, `openspec/`) adapted to this repo; verify `npm run check:ai` passes
+- [x] 1.1 Set up the workflow (AGENTS.md, CLAUDE.md, `.agent/` skills and rules, `.claude/skills` symlink, `.githooks/`, `scripts/check-ai-config.mjs`, `PR Guard`, `openspec/`) adapted to this repo; verify `npm run check:ai` passes
 - [x] 1.2 Dev tooling (Vitest + jsdom, ESLint, `tsc` checkJs, `@types/chrome`) and `npm run check`; verify each script runs
 - [x] 1.3 CI workflow (checks on dev/test/main and PRs, Test artifact on `test`, release on `main`); verify the YAML parses and the build step it calls works locally
 - [x] 1.4 AGENTS.md: release section says CI uploads to the Chrome Web Store and submits for review, listing stays manual, no GitHub branch protection; verify `npm run check:ai`
