@@ -68,6 +68,14 @@ Observed on the live site (2026-11-28, signed in, desktop Chrome, "She's Only Ha
 - **Line.** "Formatos de acordes lembrados em N músicas" with an "Esquecer formatos" button (pt_BR and en). A hint says up to 400 songs are kept and the least recently used are forgotten first. The count comes from the `shapes:` keys.
 - **Pause.** The existing pause switch stops learning and applying shapes too.
 
+### D7. Never in the user's way
+- **What happened.** Seen live on 2026-11-28, with real clicks and an event log:
+  1. On the user's "Aplicar", learning (D2) updates the cached shapes in the capture phase, before the site has acted.
+  2. Still within that click, the next mutation callback found the diagram on the old shape, decided to re-apply it, and clicked "Variar" on the still-open picker.
+  3. That re-selected the current shape, so the site's own "Aplicar" changed nothing. Only a reload showed the new shape.
+- **Rule.** Shapes are never applied while the site's picker is open, unless the extension itself opened it (`applyingShapes`). The site closes the picker after applying, and that mutation brings the next check, which then finds nothing to do.
+- **Test.** The fake page applies "Aplicar" a moment after the click, as the live site does relative to the extension. Its "Variar" re-selects the current shape when the picker is open.
+
 ## Risks / Trade-offs
 
 - [Picker markup changes] → Only in `site.js` and the fixture. A missing control skips the chord and leaves the page as rendered.

@@ -68,10 +68,12 @@ describe('fake Cifra Club song page', () => {
 });
 
 describe('fake chord diagrams and "Variar" picker', () => {
-  it('applies a picked shape to the diagram, saves nothing, and forgets it on a song change', () => {
+  it('applies a picked shape to the diagram a moment later, saves nothing, and forgets it on a song change', async () => {
     const fake = createFakeSite(document);
     expect(document.querySelector('[data-chord-name="Bm"] [data-mount]')?.getAttribute('data-mount')).toBe('X 2 4 4 3 2');
     fake.chords.userPick('Bm', 'X 2 4 2 3 2');
+    expect(document.querySelector('[data-chord-name="Bm"] [data-mount]')?.getAttribute('data-mount')).toBe('X 2 4 4 3 2');
+    await new Promise((r) => setTimeout(r, 0));
     expect(document.querySelector('[data-chord-name="Bm"] [data-mount]')?.getAttribute('data-mount')).toBe('X 2 4 2 3 2');
     expect(document.getElementById('chord-modal-root')?.children).toHaveLength(0);
     fake.goToSong('/djavan/samurai/');

@@ -14,6 +14,8 @@
 
 - [x] 3.1 Failing tests: remembered shapes applied on load and on in-site song change before reveal, another version of the song, another instrument untouched, missing chord or shape skipped and kept, picker hidden and closed afterwards, split then shapes, shapes-only songs hidden until applied; then the applier and controller wiring; verify green
 
+- [x] 3.2 Never in the user's way (design D7). Failing test: with the fake applying "Aplicar" a moment late, the user's own pick is not undone and the extension makes no clicks. Then no shape work while the picker is open unless it's the extension's own. Verify green, then live with real clicks
+
 ## 4. Popup, words, version
 
 - [x] 4.1 Failing tests for the popup line and "Esquecer formatos" (pt_BR and en, count, empty state); then the popup and messages; verify green and check visually

@@ -5,7 +5,9 @@
 // - "Variar" opens the picker: options are li (data-selected on the chosen one) with [data-mount], a label and a
 //   "Tocar acorde" play button over their middle (clicking it plays, it does not select). Clicking the label or
 //   shape selects. "Restaurar" selects the first option (the song's default). "Aplicar" sets the diagram to the
-//   selection and closes the picker. Nothing is saved: a song change brings the default shapes back.
+//   selection and closes the picker a moment after the click (live: code reacting to the click in between ran
+//   first). "Variar" while the picker is open re-selects the current shape. Nothing is saved: a song change
+//   brings the default shapes back.
 
 /** Shapes offered per instrument and chord; the first one is the default. */
 export const SHAPES = {
@@ -77,10 +79,14 @@ export function installFakeChords(doc, { isHydrated, userEvent, chords = ['A', '
     if (button?.hasAttribute('data-chord-play-button')) { state.plays += 1; return; }
     if (button?.getAttribute('aria-labelledby') === 'reset') { state.selected = 0; render(); return; }
     if (button?.textContent?.trim() === 'Aplicar') {
-      state.current[state.preview] = options(state.preview)[state.selected];
-      state.applies += 1;
-      state.preview = null; state.variantOpen = false;
-      render();
+      const chord = state.preview;
+      setTimeout(() => { // reads the selection when it runs, like the site's state update
+        if (state.preview !== chord) return;
+        state.current[chord] = options(chord)[state.selected];
+        state.applies += 1;
+        state.preview = null; state.variantOpen = false;
+        render();
+      }, 0);
       return;
     }
     const option = t.closest('li[data-option]');

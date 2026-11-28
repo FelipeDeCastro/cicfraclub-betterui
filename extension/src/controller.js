@@ -5,7 +5,7 @@ import { applySplit, APPLY_TIMING } from './apply.js';
 import { startLearning } from './learn.js';
 import { applyShapes, pendingShapes, startShapeLearning } from './shapes.js';
 import { songKeyOf } from './shapes-store.js';
-import { instrument, isSongPage, isSplitApplied, leadsToAnotherPage, sidebar } from './site.js';
+import { instrument, isPickerOpen, isSongPage, isSplitApplied, leadsToAnotherPage, sidebar } from './site.js';
 
 /** On <html> while a song waits for its split: the song's chords are hidden, then fade in (content.css). */
 export const PENDING_ATTR = 'data-cbu-pending';
@@ -99,7 +99,15 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
       },
     })
     : () => {};
-  const pending = () => (shapesOn() && song.loaded ? pendingShapes(doc, song.shapes, song.skipped) : []);
+  // While the site's chord picker is open and it isn't the extension's own apply, the user is choosing: never
+  // touch shapes then. The site applies a user's "Aplicar" a moment after the click, and acting in between
+  // reset their selection (seen live on 2026-11-28).
+  let applyingShapes = false;
+  const pending = () => {
+    if (!shapesOn() || !song.loaded) return [];
+    if (!applyingShapes && isPickerOpen(doc)) return [];
+    return pendingShapes(doc, song.shapes, song.skipped);
+  };
   /** The new song's shapes are still loading: keep it hidden a moment longer. */
   const shapesUnknown = () => shapesOn() && !song.loaded;
   /** attempts per song, keyed by path */
@@ -196,7 +204,10 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
         // The split first, then the shapes; the song is shown once both are in place.
         if (splitWanted()) result = await applySplit(doc, prefs.current, timing, { onReady: () => { if (!pending().length) reveal(); } });
         const shapesToApply = result === 'applied' ? pending() : [];
-        if (shapesToApply.length) result = await applyShapes(doc, shapesToApply, timing, song.skipped);
+        if (shapesToApply.length) {
+          applyingShapes = true;
+          try { result = await applyShapes(doc, shapesToApply, timing, song.skipped); } finally { applyingShapes = false; }
+        }
         if (result === 'applied') {
           reveal();
           if (shapesToApply.length && song.key) shapes?.touch(song.key);

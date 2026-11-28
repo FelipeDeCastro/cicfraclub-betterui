@@ -130,6 +130,19 @@ describe('applying remembered chord shapes', () => {
     expect(notify).toHaveBeenLastCalledWith('noticeShapeReset', 'Bm');
   });
 
+  it('never gets in the way of the user applying a shape themselves', async () => {
+    fake = createFakeSite(document, { path: SONG });
+    const { controller: c, store } = await start({});
+    await c.idle();
+    ownClicks.length = 0;
+    fake.chords.userPick('Bm', 'X 2 4 2 3 2');
+    await sleep(40);
+    await c.idle();
+    expect(mountOf('Bm')).toBe('X 2 4 2 3 2'); // the site applied it, nothing was undone
+    expect(ownClicks).toHaveLength(0);
+    expect(await store.get(SONG)).toEqual({ guitar: { Bm: 'X 2 4 2 3 2' } });
+  });
+
   it('applies nothing while paused', async () => {
     fake = createFakeSite(document, { path: SONG });
     const { controller: c } = await start({ [SHAPES_PREFIX + SONG]: item({ guitar: { Bm: 'X 2 4 2 3 2' } }) }, { enabled: false });
