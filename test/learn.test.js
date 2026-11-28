@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { createFakeSite, isUserEvent } from './fake-site.js';
 import { createFakeStorageArea } from './fake-storage.js';
 import { createPrefs } from '../extension/src/prefs.js';
@@ -11,11 +11,13 @@ describe('learning from the site menu', () => {
   /** @type {ReturnType<typeof createFakeSite>} */ let fake;
   /** @type {import('../extension/src/prefs.js').PrefsStore} */ let prefs;
   /** @type {() => void} */ let stop;
+  /** @type {import('vitest').Mock} */ let onSaved;
 
   beforeEach(async () => {
     fake = createFakeSite(document);
     prefs = await createPrefs(createFakeStorageArea());
-    stop = startLearning({ doc: document, prefs, isUserEvent, afterRender: () => Promise.resolve() });
+    onSaved = vi.fn();
+    stop = startLearning({ doc: document, prefs, isUserEvent, afterRender: () => Promise.resolve(), onSaved });
   });
   afterEach(() => stop());
 
@@ -60,6 +62,27 @@ describe('learning from the site menu', () => {
     await prefs.setEnabled(false);
     fake.pickSplit('normal');
     expect(prefs.current.split).toBeNull();
+  });
+
+  it('reports each saved choice: split, "Não dividir" and column size', async () => {
+    fake.pickSplit('normal');
+    expect(onSaved).toHaveBeenLastCalledWith({ kind: 'split', split: 'normal' });
+    await settle();
+    fake.step('height', 'up');
+    await settle();
+    expect(onSaved).toHaveBeenLastCalledWith({ kind: 'size' });
+    fake.pickSplit('none');
+    expect(onSaved).toHaveBeenLastCalledWith({ kind: 'split', split: 'none' });
+  });
+
+  it('reports nothing for its own changes, while paused, or for "Restaurar padrões"', async () => {
+    site.splitButton(document)?.click();
+    site.splitRadio(document, 'normal')?.click();
+    fake.restoreDefaults();
+    await settle();
+    await prefs.setEnabled(false);
+    fake.pickSplit('normal');
+    expect(onSaved).not.toHaveBeenCalled();
   });
 
   it('stops listening when stopped', () => {

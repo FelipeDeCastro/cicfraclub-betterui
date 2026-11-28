@@ -14,10 +14,11 @@ export const nextFrame = () => new Promise((resolve) => requestAnimationFrame(()
  *   prefs: import('./prefs.js').PrefsStore,
  *   isUserEvent?: (event: Event) => boolean,
  *   afterRender?: () => Promise<unknown>,
+ *   onSaved?: (saved: { kind: 'split', split: import('./site.js').SplitMode } | { kind: 'size' }) => void,
  * }} options
  * @returns {() => void} stops learning
  */
-export function startLearning({ doc, prefs, isUserEvent = isTrusted, afterRender = nextFrame }) {
+export function startLearning({ doc, prefs, isUserEvent = isTrusted, afterRender = nextFrame, onSaved = () => {} }) {
   const learning = (/** @type {Event} */ event) => prefs.current.enabled && isUserEvent(event);
 
   /**
@@ -28,12 +29,19 @@ export function startLearning({ doc, prefs, isUserEvent = isTrusted, afterRender
   const onPick = (event) => {
     const radio = asSplitRadio(event.target);
     if (!radio || !learning(event)) return false;
-    prefs.update({ split: /** @type {import('./site.js').SplitMode} */ (radio.value) });
+    const split = /** @type {import('./site.js').SplitMode} */ (radio.value);
+    prefs.update({ split });
+    onSaved({ kind: 'split', split });
     return true;
   };
 
   /** @param {Event} event */
-  const onChange = (event) => { onPick(event); };
+  const onChange = (event) => {
+    // A pick already learned from its click fires no second notice.
+    const radio = asSplitRadio(event.target);
+    if (radio && prefs.current.split === radio.value) return;
+    onPick(event);
+  };
 
   /** @param {Event} event */
   const onClick = async (event) => {
@@ -44,7 +52,10 @@ export function startLearning({ doc, prefs, isUserEvent = isTrusted, afterRender
     if (!key) return;
     await afterRender();
     const value = stepper(doc, key)?.value;
-    if (value != null) prefs.update({ [key]: value });
+    if (value != null) {
+      prefs.update({ [key]: value });
+      onSaved({ kind: 'size' });
+    }
   };
 
   // Capture phase: we see the event even if the site stops it.

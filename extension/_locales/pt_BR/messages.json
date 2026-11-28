@@ -92,5 +92,21 @@
   "popupForgotten": {
     "message": "Esquecido. A próxima música abre como o Cifra Club mostra.",
     "description": "Status after forgetting"
+  },
+  "noticeSplitSaved": {
+    "message": "Colunas salvas em todas as cifras.",
+    "description": "Notice after the user picks a split, in the site's wording"
+  },
+  "noticeNoSplitSaved": {
+    "message": "Sem colunas em todas as cifras.",
+    "description": "Notice after the user picks Não dividir"
+  },
+  "noticeSizeSaved": {
+    "message": "Tamanho das colunas salvo.",
+    "description": "Notice after the user changes column height or width"
+  },
+  "noticeClose": {
+    "message": "Fechar",
+    "description": "Accessible name of the notice close button"
   }
 }
