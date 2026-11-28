@@ -102,6 +102,16 @@ describe('background', () => {
     void fire;
   });
 
+  it('keeps the badge gone once the popup was opened, also after a restart', async () => {
+    const { chrome, fire } = fakeChrome('2.1.0', { news: { version: '2.1.0', seen: false, cardShown: false } });
+    startBackground(/** @type {any} */ (chrome));
+    await chrome.storage.local.set({ news: { version: '2.1.0', seen: false, cardShown: false, badgeCleared: true } });
+    expect(chrome.action.setBadgeText).toHaveBeenLastCalledWith({ text: '' });
+    chrome.action.setBadgeText.mockClear();
+    await fire('startup');
+    expect(chrome.action.setBadgeText).not.toHaveBeenCalled();
+  });
+
   it('opens the Novidades page when asked, and counts the news as seen', async () => {
     const { chrome, fire, local } = fakeChrome('2.1.0', { news: { version: '2.1.0', seen: false, cardShown: true } });
     startBackground(/** @type {any} */ (chrome));

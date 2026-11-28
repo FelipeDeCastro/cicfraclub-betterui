@@ -9,7 +9,7 @@ const BADGE_COLOR = '#ff6600';
 /** @param {Chrome} chrome */
 export function startBackground(chrome) {
   const local = chrome.storage.local;
-  /** @returns {Promise<import('./release-notes.js').NewsState | undefined>} */
+  /** @returns {Promise<import('./news-store.js').StoredNews | undefined>} */
   const readNews = async () => /** @type {any} */ (await local.get(NEWS_KEY))[NEWS_KEY];
   const showBadge = async () => {
     await chrome.action.setBadgeBackgroundColor({ color: BADGE_COLOR });
@@ -26,11 +26,13 @@ export function startBackground(chrome) {
   // The badge isn't kept across browser restarts.
   chrome.runtime.onStartup.addListener(async () => {
     const news = await readNews();
-    if (news && !news.seen) await showBadge();
+    if (news && !news.seen && !news.badgeCleared) await showBadge();
   });
 
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && /** @type {any} */ (changes[NEWS_KEY]?.newValue)?.seen) chrome.action.setBadgeText({ text: '' });
+    if (area !== 'local') return;
+    const news = /** @type {any} */ (changes[NEWS_KEY]?.newValue);
+    if (news?.seen || news?.badgeCleared) chrome.action.setBadgeText({ text: '' });
   });
 
   chrome.runtime.onMessage.addListener((message) => {

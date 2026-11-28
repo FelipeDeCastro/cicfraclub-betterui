@@ -166,5 +166,35 @@
   "newsBadge": {
     "message": "Novo",
     "description": "Toolbar badge while there is unseen news (keep it to 4 characters)"
+  },
+  "newsTitle": {
+    "message": "Novidades da $VERSION$",
+    "description": "Title of the news card and page",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "2.1"
+      }
+    }
+  },
+  "newsFeatureColumns": {
+    "message": "Suas colunas lembradas em todas as músicas.",
+    "description": "News line: the column split memory"
+  },
+  "newsFeatureShapes": {
+    "message": "Seus formatos de acordes, lembrados por música.",
+    "description": "News line: chord shapes per song"
+  },
+  "newsSeeAll": {
+    "message": "Ver tudo",
+    "description": "Opens the Novidades page"
+  },
+  "newsGotIt": {
+    "message": "Entendi",
+    "description": "Dismisses the news card for good"
+  },
+  "newsTryNow": {
+    "message": "Experimentar agora",
+    "description": "Page card: opens the site's Dividir em colunas menu"
   }
 }

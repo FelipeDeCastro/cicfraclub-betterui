@@ -58,3 +58,12 @@ main { padding: 16px; display: grid; gap: 12px; }
 .hint { margin: 0; color: var(--muted); font-size: 12px; }
 
 @media (prefers-reduced-motion: reduce) { .switch__track, .switch__thumb { transition: none; } }
+
+/* News card (release-notes): orange edge like the site's notice bar. */
+.card--news { border-left: 3px solid var(--accent); gap: 6px; }
+.card__news-title { margin: 0; font-size: 15px; font-weight: 650; }
+.news-list { margin: 0; padding: 0 0 0 18px; display: grid; gap: 2px; }
+.news-list li::marker { color: var(--accent); }
+.card__actions--row { display: flex; gap: 8px; margin-top: 6px; }
+.button--primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.button--primary:hover { border-color: var(--accent); filter: brightness(1.05); }

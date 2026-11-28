@@ -30,3 +30,9 @@ export function hasNews(previousVersion, currentVersion) {
 /** @typedef {{ version: string, seen: boolean, cardShown: boolean }} NewsState stored in chrome.storage.local `news` */
 export const NEWS_KEY = 'news';
 export const OPEN_WHATS_NEW = 'open-whats-new';
+
+/** The version as people say it: '2.1.0' → '2.1', '2.1.3' stays. @param {string} version */
+export const displayVersion = (version) => version.replace(/\.0$/, '');
+
+/** The message key of each feature's one-line description. @type {Record<Feature, string>} */
+export const FEATURE_LINE = { columns: 'newsFeatureColumns', shapes: 'newsFeatureShapes' };

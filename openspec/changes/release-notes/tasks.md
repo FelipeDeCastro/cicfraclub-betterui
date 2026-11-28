@@ -7,7 +7,7 @@
 
 ## 2. Popup card
 
-- [ ] 2.1 Failing tests: the card at the top while unseen, with one line per new feature; "Entendi" dismisses it for good; "Ver tudo" opens the page and marks seen; opening the popup clears the badge; no card when nothing is unseen; then the popup changes and messages (pt_BR and en); verify green and check it visually
+- [x] 2.1 Failing tests: the card at the top while unseen, with one line per new feature; "Entendi" dismisses it for good; "Ver tudo" opens the page and marks seen; opening the popup clears the badge; no card when nothing is unseen; then the popup changes and messages (pt_BR and en); verify green and check it visually
 
 ## 3. Page card
 
