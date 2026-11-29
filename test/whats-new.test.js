@@ -60,6 +60,14 @@ describe('Novidades page', () => {
     }
   });
 
+  it('says Cifra Club lets columns through for subscribers, or 24 hours after an ad (respect-split-ad-gate)', async () => {
+    const { sections } = await page();
+    const columns = sections().find((s) => s.getAttribute('data-feature') === 'columns')?.querySelector('.feature__text > p')?.textContent ?? '';
+    expect(columns).toContain('O Cifra Club libera as colunas para assinantes, ou por 24 horas depois de um anúncio.');
+    const others = sections().filter((s) => s.getAttribute('data-feature') !== 'columns').map((s) => s.textContent ?? '').join(' ');
+    expect(others).not.toContain('anúncio');
+  });
+
   it("uses the site's own words in the steps", async () => {
     const { sections } = await page();
     const [columns, shapes, key] = sections().map((s) => s.querySelector('ol')?.textContent ?? '');

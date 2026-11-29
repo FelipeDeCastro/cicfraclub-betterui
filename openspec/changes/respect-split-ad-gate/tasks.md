@@ -21,7 +21,7 @@
 
 ## 5. Words
 
-- [x] 5.1 AGENTS.md "Nothing leaves the browser", README privacy text and `store/` listing say the extension reads the site's subscriber flag and ad-pass cookie on the page only to decide whether to apply the split, and stores or sends neither; README "how to use" explains the ad gate and the 24-hour pass; verify `npm run check:ai` and that README and listing agree (verified: check:ai passed, store tests 16 passed; README, both listings and AGENTS.md say the same)
+- [x] 5.1 AGENTS.md "Nothing leaves the browser", README privacy text and `store/` listing say the extension reads the site's subscriber flag and ad-pass cookie on the page only to decide whether to apply the split, and stores or sends neither; README "how to use" explains the ad gate and the 24-hour pass; verify `npm run check:ai` and that README and listing agree (verified: check:ai passed, store tests 16 passed; README, both listings and AGENTS.md say the same). The Novidades page's columns section also says Cifra Club lets columns through for subscribers, or for 24 hours after an ad (Felipe's call). The page card stays one line per feature (`test/whats-new.test.js`)
 
 ## 6. Integration
 
