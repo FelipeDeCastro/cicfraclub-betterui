@@ -1,0 +1,315 @@
+{
+  "extName": {
+    "message": "Cifra Club Better UI"
+  },
+  "extDescription": {
+    "message": "Remembers the column split, key, capo, tuning and chord shapes you pick on Cifra Club and applies them every time. Unofficial."
+  },
+  "popupOn": {
+    "message": "On"
+  },
+  "popupOff": {
+    "message": "Paused"
+  },
+  "popupSwitchLabel": {
+    "message": "Remember and apply the column split"
+  },
+  "popupRemembered": {
+    "message": "Remembered"
+  },
+  "popupSplitLabel": {
+    "message": "Dividir em colunas"
+  },
+  "popupSplitNone": {
+    "message": "Não dividir"
+  },
+  "popupSplitNormal": {
+    "message": "Dividir na tela normal"
+  },
+  "popupSplitFullscreen": {
+    "message": "Dividir em tela cheia"
+  },
+  "popupHeight": {
+    "message": "Height $VALUE$",
+    "placeholders": {
+      "VALUE": {
+        "content": "$1",
+        "example": "100%"
+      }
+    }
+  },
+  "popupWidth": {
+    "message": "Width $VALUE$",
+    "placeholders": {
+      "VALUE": {
+        "content": "$1",
+        "example": "80%"
+      }
+    }
+  },
+  "popupSiteDefault": {
+    "message": "site default"
+  },
+  "popupFullscreenNote": {
+    "message": "Applied in the normal window: the browser only goes full screen on your own click."
+  },
+  "popupNoneNote": {
+    "message": "Songs open without columns."
+  },
+  "popupSplitHeldBack": {
+    "message": "Cifra Club asks for an ad or a subscription to split into columns. Tap Dividir em colunas and \"Ativar de graça — ver 1 anúncio\": it unlocks for 24 hours, and the extension applies it on every song."
+  },
+  "popupEmpty": {
+    "message": "Nothing remembered yet."
+  },
+  "popupHowTo": {
+    "message": "Open a song, tap Dividir em colunas and pick how you like it. The extension remembers it and applies it to every song, on cifraclub.com.br and cifraclub.com."
+  },
+  "popupChangeHint": {
+    "message": "To change it, use the Dividir em colunas menu on any song."
+  },
+  "popupPausedNote": {
+    "message": "Paused: songs open as Cifra Club shows them and nothing new is remembered."
+  },
+  "popupForget": {
+    "message": "Forget"
+  },
+  "popupForgotten": {
+    "message": "Forgotten. The next song opens as Cifra Club shows it."
+  },
+  "noticeSplitSaved": {
+    "message": "Columns saved for all songs."
+  },
+  "noticeNoSplitSaved": {
+    "message": "No columns for all songs."
+  },
+  "noticeSizeSaved": {
+    "message": "Column size saved."
+  },
+  "noticeClose": {
+    "message": "Close"
+  },
+  "noticeShapeSaved": {
+    "message": "$CHORD$ shape saved for this song.",
+    "placeholders": {
+      "chord": {
+        "content": "$1",
+        "example": "Bm"
+      }
+    }
+  },
+  "noticeShapeReset": {
+    "message": "$CHORD$ back to its default shape.",
+    "placeholders": {
+      "chord": {
+        "content": "$1",
+        "example": "Bm"
+      }
+    }
+  },
+  "noticeKeySaved": {
+    "message": "Key $VALUE$ saved for this song.",
+    "description": "Notice after the user changes the key; VALUE is the key the chords are played in, e.g. Bb",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Bb"
+      }
+    }
+  },
+  "noticeKeyReset": {
+    "message": "Original key back for this song.",
+    "description": "Notice after the user brings the key back to the original"
+  },
+  "noticeCapoSaved": {
+    "message": "Capo ($VALUE$) saved for this song.",
+    "description": "Notice after the user picks a capo; VALUE is the site's label, e.g. 2ª casa",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "2ª casa"
+      }
+    }
+  },
+  "noticeCapoReset": {
+    "message": "Original capo back for this song.",
+    "description": "Notice after the user brings the capo back to what the page opens with"
+  },
+  "noticeTuningSaved": {
+    "message": "Tuning ($VALUE$) saved for this song.",
+    "description": "Notice after the user picks a tuning; VALUE is the site's label, e.g. 1/2 tom abaixo",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "1/2 tom abaixo"
+      }
+    }
+  },
+  "noticeTuningReset": {
+    "message": "Original tuning back for this song.",
+    "description": "Notice after the user brings the tuning back to what the page opens with"
+  },
+  "popupShapesTitle": {
+    "message": "Song settings"
+  },
+  "popupShapesOne": {
+    "message": "Remembered on 1 song"
+  },
+  "popupShapesMany": {
+    "message": "Remembered on $COUNT$ songs",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "popupShapesWhat": {
+    "message": "Key, capo, tuning and chord shapes of each song."
+  },
+  "popupShapesCap": {
+    "message": "Keeps up to 400 songs in your Chrome profile; the ones used longest ago are forgotten first."
+  },
+  "popupShapesNone": {
+    "message": "None remembered. On any song, change the key, capo or tuning, or tap a chord, Variar, pick a shape and Aplicar."
+  },
+  "popupShapesForget": {
+    "message": "Forget song settings"
+  },
+  "popupShapesForgotten": {
+    "message": "Song settings forgotten."
+  },
+  "newsBadge": {
+    "message": "New",
+    "description": "Toolbar badge while there is unseen news (keep it to 4 characters)"
+  },
+  "newsTitle": {
+    "message": "What's new in $VERSION$",
+    "description": "Title of the news card and page",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "2.1"
+      }
+    }
+  },
+  "newsFeatureColumns": {
+    "message": "Your column split, remembered on every song.",
+    "description": "News line: the column split memory"
+  },
+  "newsFeatureShapes": {
+    "message": "Your chord shapes, remembered per song.",
+    "description": "News line: chord shapes per song"
+  },
+  "newsFeatureKey": {
+    "message": "Key, capo and tuning remembered for each song."
+  },
+  "newsSeeAll": {
+    "message": "See all",
+    "description": "Opens the Novidades page"
+  },
+  "newsGotIt": {
+    "message": "Got it",
+    "description": "Dismisses the news card for good"
+  },
+  "newsTryNow": {
+    "message": "Try it now",
+    "description": "Page card: opens the site's Dividir em colunas menu"
+  },
+  "whatsNewColumnsTitle": {
+    "message": "Columns on every song",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsText": {
+    "message": "Pick the column split once and every song opens the same way: fresh pages, links inside the site, and your list's buttons. Cifra Club lets columns through for subscribers, or for 24 hours after an ad.",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsStep1": {
+    "message": "On any song, press \"Dividir em colunas\".",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsStep2": {
+    "message": "Pick \"Dividir na tela normal\" or \"Dividir em tela cheia\", and adjust the column height and width if you like.",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsStep3": {
+    "message": "That's it: the next songs open split. \"Não dividir\" turns it off.",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsAlt": {
+    "message": "A Cifra Club song split into two columns.",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesTitle": {
+    "message": "Your chord shapes, per song",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesText": {
+    "message": "The shape you pick in \"Variar\" is kept for that song and comes back whenever you open it, also in its Simplificada version.",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesStep1": {
+    "message": "Hover or tap a chord and press \"Variar\".",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesStep2": {
+    "message": "Pick the shape and press \"Aplicar\".",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesStep3": {
+    "message": "To go back to the default, apply the first shape again.",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesAlt": {
+    "message": "Cifra Club's \"Variar\" picker open on a Bm chord, with the \"Aplicar\" button.",
+    "description": "Novidades page"
+  },
+  "whatsNewKeyTitle": {
+    "message": "Key, capo and tuning, per song"
+  },
+  "whatsNewKeyText": {
+    "message": "Changed the key, put on a capo or picked another tuning? The extension keeps it for that song and applies it every time you come back. Each version (Principal, Simplificada) keeps its own."
+  },
+  "whatsNewKeyStep1": {
+    "message": "On any song, set \"Tom\", \"Capotraste\" or \"Afinação\" in the sidebar."
+  },
+  "whatsNewKeyStep2": {
+    "message": "That's it: next time the song opens that way. In a list, the list's key still wins."
+  },
+  "whatsNewKeyStep3": {
+    "message": "To forget it, go back to the original. \"Esquecer ajustes\" in the extension's button clears everything."
+  },
+  "whatsNewKeyAlt": {
+    "message": "Cifra Club's sidebar with Tom set to C and Capotraste on the 2nd fret, and the line \"Tom: C (com forma de Bb)\"."
+  },
+  "whatsNewTip": {
+    "message": "Everything the extension remembers shows in its button on Chrome's toolbar.",
+    "description": "Novidades page"
+  },
+  "whatsNewRate": {
+    "message": "Like it? Rate it in the Chrome Web Store",
+    "description": "Novidades page"
+  },
+  "whatsNewUnofficial": {
+    "message": "Unofficial extension, not affiliated with Cifra Club",
+    "description": "Novidades page"
+  },
+  "whatsNewSource": {
+    "message": "Open source",
+    "description": "Novidades page"
+  },
+  "newsByExtension": {
+    "message": "$NAME$ extension",
+    "description": "Page card: says the news comes from this extension, not from Cifra Club",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Cifra Club Better UI"
+      }
+    }
+  },
+  "madeBy": {
+    "message": "Made by",
+    "description": "Before the author's name (a link to LinkedIn) on the news card and the Novidades page"
+  }
+}

@@ -1,42 +1,176 @@
-# CifraClub Better UI
+# Cifra Club Better UI
 
-Enhance your CifraClub experience with **CifraClub Better UI**, a Chrome extension designed to improve the layout and usability of CifraClub song pages.
+A Chrome extension that remembers how you like to read songs on [Cifra Club](https://www.cifraclub.com.br) and puts it back on every song: the column split, and the key, capo, tuning and chord shapes you pick per song.
 
-## Features
+![Every song opens in columns, with the extension's popup showing what it remembers](store/screenshot-2-todas.png)
 
-- **Horizontal Layout:** Displays song sheets side by side for better visualization while playing guitar, reducing the need to scroll the page.
-- **Default Settings:** 
-  - **Two Columns for Chords ("Cifras em duas colunas")** enabled by default for a clearer view.
-  - **Tablatures** disabled by default to reduce clutter.
-- **Custom Styling:** Applies sleek and modern styles to make your browsing experience more enjoyable.
-- **Additional UI Enhancements:**
-  - **Hide Composer:** Option to hide the compositor section for a cleaner interface.
-  - **Hide Cypher settings:** Option to hide the cipher settings.
-  - **Hide Logo:** Option to hide the logo to minimize distractions.
+Cifra Club forgets these choices from one song to the next. **Dividir em colunas** goes back to one long column, and the **Tom**, **Capotraste** and **Afinação** you set, and a chord shape picked in **Variar**, go back to the default. This extension remembers them and applies them for you, also when you move between songs inside the site or from a list.
 
-## How to Use
+Unofficial; not affiliated with Cifra Club.
 
-1. **Clone or Download the Repository:**  
-   Clone the repository to your local machine or download it as a ZIP file and extract it.
+## Install
 
-2. **Open Chrome Extensions Page:**  
-   Navigate to `chrome://extensions` in Google Chrome.
+Install it from the [Chrome Web Store](https://chromewebstore.google.com/search/Cifra%20Club%20Better%20UI). Then pin it from Chrome's puzzle-piece menu so its button stays in the toolbar.
 
-3. **Enable Developer Mode:**  
-   Toggle the **Developer mode** switch in the top right corner of the page.
+## Columns on every song
 
-4. **Load Unpacked Extension:**  
-   Click on the **Load unpacked** button and select the `cifraclub-betterui` folder you cloned or extracted.
+1. On any song on cifraclub.com.br or cifraclub.com, open **Dividir em colunas** and pick **Dividir na tela normal** or **Dividir em tela cheia**. Adjust **Altura da coluna** and **Largura da coluna** if you like.
+2. That's it: every song now opens split the same way. That includes fresh pages, links, and the list's **next/previous** buttons.
 
-5. **Navigate to CifraClub and Click "Imprimir":**  
-   Visit any song page on [CifraClub](https://www.cifraclub.com.br/), click on the "imprimir" (print) button to see the enhanced layout and additional UI features in action.
+To change it, pick another option in the same menu. **Não dividir** or **Restaurar padrões** turn it off.
 
-## Contributing
+**Full screen:** browsers only enter full screen on your own click, so a remembered **Dividir em tela cheia** is applied in the normal window.
 
-Contributions are welcome! Please open an issue or submit a pull request for any improvements or bug fixes.
+**Cifra Club's ad for columns:** without a subscription, Cifra Club asks you to watch a short ad before it splits a song ("Assista um anúncio rápido…"). After one ad, columns are unlocked for 24 hours on that site. The extension never brings that prompt up itself. It applies your split only when Cifra Club will let it through: for subscribers, and during those 24 hours. Otherwise songs open in one column, and the toolbar button explains why. It never skips or hides the ad.
 
-Don't forget to run `npm run build-zip` after every change to generate a new package and upload it to chrome web store developer dashboard.
+## Your key, capo and tuning, per song
+
+![Tom in C with Capotraste on the 2nd fret: "Tom: C (com forma de Bb)"](store/src/captures/key-capo.png)
+
+1. On any song, set **Tom**, **Capotraste** or **Afinação** in the site's sidebar.
+2. Whenever you come back to that song, it opens in your key, with your capo and tuning.
+
+- **Each version keeps its own.** A song's **Simplificada** is often arranged in another key or with its own capo, so what you set on one version doesn't touch the others.
+- **Kept per instrument.** The site offers a capo on guitar only and a tuning on guitar and viola caipira.
+- **Lists keep their key.** A song opened from a list shows the list's key; your capo and tuning still apply.
+- **To forget a setting,** set it back to what the page opens with.
+
+## Your chord shapes, per song
+
+![Picking a chord shape in Variar; the extension keeps it for that song](store/screenshot-3-formatos.png)
+
+1. On any song, hover or tap a chord diagram, press **Variar**, pick a shape and press **Aplicar**.
+2. Whenever you come back to that song, the chord is already in your shape. This also holds for its **Simplificada** version and when you open it from a list.
+
+- **Shapes are kept per song and instrument.** A chord that isn't in the song (after a key change, say) is left alone, and its shape is kept for when it comes back.
+- **To forget a shape,** apply the default one again: it's the first shape **Variar** offers. **Restaurar** in the picker followed by **Aplicar** does the same.
+- **Up to 400 songs are kept** in your Chrome profile, counting songs with a remembered key, capo, tuning or shape together. When more room is needed, the songs used longest ago are forgotten first.
+
+## The toolbar button
+
+It shows what is remembered, in the site's own words. It also has:
+
+- a switch to pause the extension;
+- **Esquecer**, to forget the split;
+- **Ajustes por música**, how many songs have a remembered key, capo, tuning or shape, and **Esquecer ajustes** to forget them all.
+
+After an update that brings something new, the button shows a **Novo** badge until you open it, and the popup starts with a short "Novidades" card. The first song you open also shows that card once, with **Experimentar agora**. **Ver tudo** opens a page that explains each new feature. Nothing opens by itself.
+
+## Privacy
+
+The extension stores only your column choice, your key, capo, tuning and chord shapes per song and its on/off switch, in your Chrome profile (synced to your other computers when Chrome sync is on), plus whether you've seen what's new, on this computer only. It collects nothing, sends nothing, and runs only on Cifra Club pages. To know whether Cifra Club will let columns through, it checks two things on the page, the site's subscriber flag and its 24-hour ad-pass cookie, and keeps neither. Permissions: `storage` and the two Cifra Club sites.
+
+## How it works
+
+- It learns from your own clicks in the site's "Dividir em colunas" menu, the sidebar's "Tom", "Capotraste" and "Afinação", and the "Variar" picker. It never learns from its own changes.
+- On every song page (a fresh load or an in-site song change), it uses those controls out of sight: it picks your split, sets height and width, then tuning, key and capo, applies your chord shapes, and closes the menus again.
+- During a song change it keeps the song hidden from its first frame until all of that is done, then fades it in. It holds the sidebar where it was through the site's brief one-column layout.
+- It never acts while you are using the site's menu or picker yourself.
+- Everything that depends on Cifra Club's markup is in [`extension/src/site.js`](extension/src/site.js). When the site changes, that file and [`test/fixtures/song-page.html`](test/fixtures/song-page.html) are what to update. If the controls can't be found, the page is left as the site rendered it.
+
+The behavior is specified in [`openspec/`](openspec/) (specs `song-display-memory`, `song-key-memory` and `chord-shape-memory`).
+
+## Develop
+
+Requires Node 22+ and Chrome.
+
+```bash
+npm ci
+```
+
+```bash
+npm run setup
+```
+
+`npm run setup` enables the tracked git hooks (no commits on `main`/`test`, AI config check).
+
+```bash
+npm run dev
+```
+
+This builds `dist/dev/` and rebuilds on save. In `chrome://extensions`, turn on Developer mode, click **Load unpacked** and pick `dist/dev`. It shows up as "Cifra Club Better UI (Dev)" next to any store copy; press its reload button after each rebuild.
+
+To try what users see after an update, build an older version first, load it, then rebuild and press the extension's reload button:
+
+```bash
+npm run build:dev -- --version 1.0.10
+```
+
+```bash
+npm run build:dev
+```
+
+```bash
+npm run check
+```
+
+This runs lint, typecheck (`tsc` on JSDoc-typed JavaScript), the Vitest suite (jsdom, against a fake Cifra Club page that mirrors the live one) and the production build. CI runs the same.
+
+| Script | What it does |
+|---|---|
+| `npm run build:dev`, `build:test`, `build` | Build `dist/dev`, `dist/test`, or `dist/prod` plus `dist/cifraclub-betterui-v<version>.zip` |
+| `npm test`, `npm run test:watch` | Tests once, or on save |
+| `npm run check:ai` | Checks that the AI configuration has one source of truth (see below) |
+
+### Workflow
+
+[`AGENTS.md`](AGENTS.md) has the full rules.
+
+- **Branches:** work on `feature/<name>` off `dev`, then open a PR to `dev`. Promote `dev` → `test` → `main` with PRs (`PR Guard` rejects any other direction). The hooks block commits on `main`/`test` and pushes to them.
+- **Environments:**
+
+  | Branch | Environment | Build |
+  |---|---|---|
+  | `dev` | Dev | `npm run dev`, loaded unpacked |
+  | `test` | Test | CI artifact "cifraclub-betterui-test-…", installed unpacked to check before release |
+  | `main` | Production | GitHub Release and Chrome Web Store |
+
+- **Specs first:** changes start as an [OpenSpec](https://github.com/Fission-AI/OpenSpec) proposal in `openspec/changes/`, using the `/openspec-propose` → `/openspec-apply-change` → `/openspec-archive-change` skills. Implementation follows the Superpowers skills in `.agent/skills/`: test first, verify before calling anything done.
+- **AI tools:** instructions live in `AGENTS.md`; `CLAUDE.md` imports it, and `.claude/skills` links to `.agent/skills`.
+
+## Release
+
+1. Bump `version` in `package.json` (the build writes it into the manifest) in the change being released.
+2. Promote to `main`. CI then builds the zip, creates the GitHub Release `v<version>`, uploads the zip to the Chrome Web Store and submits it for review. Google publishes it once approved. A `main` push with an already-released version does nothing.
+3. Listing text and images can't be changed through the API. When they change, paste them from [`store/listing.pt_BR.md`](store/listing.pt_BR.md) and [`store/listing.en.md`](store/listing.en.md) and upload the images from `store/` in the developer dashboard.
+
+Images are rendered from `store/src/` with headless Chrome. To update a screenshot, replace its capture in `store/src/captures/`, then render:
+
+```bash
+bash store/src/render.sh
+```
+
+### One-time Chrome Web Store setup
+
+Until this is done, releases are still created and the store upload is skipped with a warning.
+
+1. In [Google Cloud](https://console.cloud.google.com/), create a project (or reuse one) and enable the **Chrome Web Store API**.
+2. Create a service account in that project, with no roles, and add a JSON key for it.
+3. In the [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole), open **Account** and add the service account's email. Note your **publisher ID** there, and the extension's **item ID** from its page.
+4. Add them to the GitHub repository. The key is a secret; the IDs are variables:
+
+```bash
+gh secret set CWS_SERVICE_ACCOUNT_JSON < path/to/key.json
+```
+
+```bash
+gh variable set CWS_PUBLISHER_ID --body "<publisher id>"
+```
+
+```bash
+gh variable set CWS_EXTENSION_ID --body "<item id>"
+```
+
+Delete the local key file afterwards. If you change the item's visibility in the dashboard, publish once by hand before the next automated release.
+
+### Metrics
+
+The extension collects nothing. Installs, uninstalls, weekly users (with retention by country, language, OS and version), listing page views and ratings are in the developer dashboard under **Analytics**, exportable as CSV. For listing traffic in Google Analytics, opt in under **Store listing → Additional metrics**; the store manages that property and shares only aggregate data.
+
+## Author
+
+Made by [Felipe Castro](https://www.linkedin.com/in/felipepvc/).
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
+[MIT](LICENSE)
