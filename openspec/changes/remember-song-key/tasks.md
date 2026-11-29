@@ -68,3 +68,28 @@
 ## Workflow follow-up
 
 - Open the PR `feature/remember-song-key` → `dev` once the tasks are done; promotion to `test` and `main` only when Felipe asks.
+
+## Live check log (2026-11-29, Dev build 2.2.0, Claude in Chrome with real clicks, signed in, store copy off)
+
+- Update from 1.0.10 to 2.2.0: the page card on the first song reads "What's new in 2.2" (Chrome in English). It lists the column split, chord shapes, and key, capo and tuning, with "Try it now" and "See all".
+- Learned, each with its notice, and nothing undone by the extension:
+  - the sidebar's "Aumentar tom" ("Key B saved for this song.");
+  - the header key menu's "+1/2 tom", its key grid and its "Restaurar";
+  - "Capotraste" ("Capo (2ª casa) saved for this song.");
+  - "Afinação" ("Tuning (1/2 tom abaixo) saved for this song.").
+- Re-applied with the menus closed:
+  - on a fresh load;
+  - coming back to the song from the artist page inside the site, where the song was only ever visible in the remembered key;
+  - after switching the instrument back to guitar on the page.
+- Lists: a real list ("Gil") opens songs with `songbookId` and `key`. The list's key (C) won over a key remembered on the song's own page (D). A bare `?key=D` without a list is rewritten by the site to `keyShape` before the extension runs, so only real lists count as lists.
+- Versions: "Azul da Cor do Mar" Simplificada opens with capo on the 2nd fret. "Sem capotraste" there is remembered and applied only on that version, and the main page is untouched.
+- Ukulele: no capo row, and the remembered guitar settings were left alone.
+- Back to the defaults: "Sem capotraste", "Padrão" and the key menu's "Restaurar" forget each setting ("Original capo back…", "Original tuning back…"). After a reload the page opens as the site does.
+- Found and fixed during the check:
+  - the header key menu (a "+1/2 tom" there was undone; `159deab`);
+  - row values nested like the live markup (`159deab`);
+  - the collapsed sidebar, which has no "Tom" buttons: the key is now set through the site's router via `page-bridge.js` (`6161cbd`);
+  - `capo=0` meaning "Sem capotraste" (`3dfad29`);
+  - the "Restaurar" chip left after the extension's own pick (`3b5acb7`).
+- Not seen live, covered by tests: a remembered chord shape for a chord that only exists in the remembered key. Also the expanded sidebar's "Tom" buttons when applying, since the sidebar was collapsed for most of the check; they were used for learning.
+- Unrelated, for issue #4: the column split keeps bringing up Cifra Club's ad prompt ("Assista um anúncio rápido…").
