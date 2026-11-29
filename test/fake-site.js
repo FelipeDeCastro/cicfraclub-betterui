@@ -15,6 +15,7 @@
 //   634 px). jsdom has no layout, so the aside reports those positions, plus any `translate` set on it.
 // - Right after a song change the site is still mounting the new page: a click on #full-screen within
 //   lostClicksMs is lost (seen live: the extension's first click 13 ms after the new song came to nothing).
+//   loseClicks loses that many clicks instead, whenever they come (for tests that must not depend on timing).
 // Clicks before hydrate() are ignored, like React before hydration.
 //
 // The gate on "Dividir em colunas" (observed 2026-11-29, respect-split-ad-gate design Context): picking a split other
@@ -64,7 +65,7 @@ export function createFakeSite(doc, {
   doc.defaultView?.history.replaceState(null, '', path);
   const state = {
     mode: 'none', height: LIMITS.height.initial, width: LIMITS.width.initial, open: false, closing: false, hydrated,
-    fullscreenRequests: 0, clicksWhileClosing: 0, mountingUntil: 0, lostClicks: 0,
+    fullscreenRequests: 0, clicksWhileClosing: 0, mountingUntil: 0, lostClicks: 0, toLose: 0, resets: 0,
     subscriberKnown: subscriber && !subscriberCheckMs, promptsShown: 0,
   };
   doc.cookie = pass ? `${PASS_COOKIE}=true;path=/` : `${PASS_COOKIE}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
@@ -132,7 +133,7 @@ export function createFakeSite(doc, {
     if (!state.hydrated) return;
     const target = /** @type {HTMLElement} */ (event.target);
     if (target.closest('#full-screen')) {
-      if (Date.now() < state.mountingUntil) { state.lostClicks += 1; return; }
+      if (state.toLose > 0 || Date.now() < state.mountingUntil) { state.toLose -= 1; state.lostClicks += 1; return; }
       if (state.closing) state.clicksWhileClosing += 1;
       if (state.open) close(); else open();
       return;
@@ -236,16 +237,17 @@ export function createFakeSite(doc, {
      * The new song arrives. With staleMs, it is first drawn with the old split, then reset (live site: ~30 ms).
      * With keepSplit, the site keeps the split (in case Cifra Club ever remembers it itself).
      */
-    goToSong(/** @type {string} */ songPath, /** @type {{ staleMs?: number, keepSplit?: boolean, lostClicksMs?: number, chords?: string[], instrument?: 'guitar' | 'ukulele', songKey?: string, defaultCapo?: string }} */ { staleMs = 0, keepSplit = false, lostClicksMs = 0, chords: nextChords = undefined, instrument = undefined, songKey: nextKey = undefined, defaultCapo: nextCapo = undefined } = {}) {
+    goToSong(/** @type {string} */ songPath, /** @type {{ staleMs?: number, keepSplit?: boolean, lostClicksMs?: number, loseClicks?: number, chords?: string[], instrument?: 'guitar' | 'ukulele', songKey?: string, defaultCapo?: string }} */ { staleMs = 0, keepSplit = false, lostClicksMs = 0, loseClicks = 0, chords: nextChords = undefined, instrument = undefined, songKey: nextKey = undefined, defaultCapo: nextCapo = undefined } = {}) {
       doc.defaultView?.history.pushState(null, '', songPath);
       state.mountingUntil = Date.now() + lostClicksMs;
+      state.toLose = loseClicks;
       chords.reset({ chords: nextChords, instrument });
       key.reset({ songKey: nextKey, defaultCapo: nextCapo, baseChords: nextChords });
       clearTimeout(exitTimer);
       Object.assign(state, { open: false, closing: false });
       const article = doc.querySelector('[data-chord-container]');
       if (article) article.innerHTML = `<pre data-chord-content="true">${songPath}</pre>`;
-      const reset = () => { Object.assign(state, { mode: 'none', height: LIMITS.height.initial, width: LIMITS.width.initial }); render(); };
+      const reset = () => { state.resets += 1; Object.assign(state, { mode: 'none', height: LIMITS.height.initial, width: LIMITS.width.initial }); render(); };
       if (keepSplit) render();
       else if (staleMs) { render(); setTimeout(reset, staleMs); }
       else reset();
