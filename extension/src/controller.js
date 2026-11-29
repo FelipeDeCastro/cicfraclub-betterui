@@ -6,7 +6,9 @@ import { startLearning } from './learn.js';
 import { applyKeySteps, KEY_NOTICES, pendingKeySteps, startKeyLearning } from './keys.js';
 import { applyShapes, pendingShapes, startShapeLearning } from './shapes.js';
 import { songKeyOf } from './shapes-store.js';
-import { instrument, isKeyMenuOpen, isPickerOpen, isSongPage, isSplitApplied, leadsToAnotherPage, sidebar, versionOf } from './site.js';
+import {
+  instrument, isKeyMenuOpen, isPickerOpen, isSongPage, isSplitApplied, leadsToAnotherPage, sidebar, splitAccess, versionOf,
+} from './site.js';
 
 /** On <html> while a song waits for its split: the song's chords are hidden, then fade in (content.css). */
 export const PENDING_ATTR = 'data-cbu-pending';
@@ -207,10 +209,15 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
     const p = prefs.current;
     return p.enabled && p.split != null && p.split !== 'none';
   };
-  const splitWanted = () => active() && !isSplitApplied(doc);
+  /**
+   * A split is remembered and the site will let it through: never pick it when the site would answer with its ad or
+   * sign-in prompt (respect-split-ad-gate, design D1). The pass is read on every check, so its expiry is noticed.
+   */
+  const splitOn = () => active() && splitAccess(doc) !== 'locked';
+  const splitWanted = () => splitOn() && !isSplitApplied(doc);
   const wanted = () => isSongPage(doc) && (splitWanted() || pendingKeys().length > 0 || pending().length > 0);
   /** Song changes fade out and in when something is to be applied (a split, or shapes for some songs). */
-  const transitions = () => active() || (shapesOn() && anyShapes);
+  const transitions = () => splitOn() || (shapesOn() && anyShapes);
 
   async function check() {
     scheduled = false;
@@ -221,7 +228,7 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
       // A new song may still show the old split for a moment before the site resets it: wait for that. Timers
       // can fire a little ahead of Date.now, so check again when the wait is really over.
       const left = settleUntil - Date.now();
-      if (left > 0 && !exhausted() && active()) {
+      if (left > 0 && !exhausted() && splitOn()) {
         clearTimeout(settleTimer);
         settleTimer = setTimeout(schedule, left + 1);
         return;
@@ -284,7 +291,7 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
       root.setAttribute(ARRIVING_ATTR, '');
       holdSidebar();
       hide();
-      if (active()) {
+      if (splitOn()) {
         settleUntil = Date.now() + timing.settleMs;
         clearTimeout(settleTimer);
         settleTimer = setTimeout(schedule, timing.settleMs);
