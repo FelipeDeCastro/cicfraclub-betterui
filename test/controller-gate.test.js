@@ -178,4 +178,27 @@ describe('the column split and the site\'s gate', () => {
       expect(fake.state.promptsShown).toBe(1);
     });
   });
+
+  describe('the saved notice (design D5)', () => {
+    it('remembers a pick the site holds back, without "Colunas salvas"', async () => {
+      fake = createFakeSite(document, { path: SONG, subscriber: false });
+      await start({ [STORAGE_KEY]: { schema: 1, enabled: true, split: null, height: null, width: null } });
+      fake.pickSplit('normal');
+      await sleep(150);
+      expect(site.splitPrompt(document)).not.toBeNull();
+      expect(notify).not.toHaveBeenCalledWith('noticeSplitSaved');
+      expect(notify).not.toHaveBeenCalled();
+    });
+
+    it('says "Colunas salvas" once the split shows, and keeps the other notices', async () => {
+      fake = createFakeSite(document, { path: SONG, pass: true });
+      await start({ [STORAGE_KEY]: { schema: 1, enabled: true, split: null, height: null, width: null } });
+      fake.pickSplit('normal');
+      await sleep(150);
+      expect(notify).toHaveBeenCalledWith('noticeSplitSaved');
+      fake.pickSplit('none');
+      await sleep(50);
+      expect(notify).toHaveBeenCalledWith('noticeNoSplitSaved');
+    });
+  });
 });

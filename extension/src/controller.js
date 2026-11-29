@@ -20,17 +20,18 @@ export const ARRIVING_ATTR = 'data-cbu-arriving';
 /**
  * @typedef {import('./apply.js').ApplyTiming & {
  *   retryDelayMs: number, maxAttempts: number,
- *   settleMs: number, leaveTimeoutMs: number, noticeBurstMs: number, subscriberCheckMs?: number,
+ *   settleMs: number, leaveTimeoutMs: number, noticeBurstMs: number, subscriberCheckMs?: number, noticeConfirmMs?: number,
  * }} Timing
  * settleMs: how long a new song waits for the site to reset the split before it is shown as is.
  * leaveTimeoutMs: how long the current song stays faded out if no navigation follows the click.
  * noticeBurstMs: column-size presses closer together than this get one notice.
  * subscriberCheckMs: from navigation start, how long a subscriber's split waits for the site's own subscription check
  *   (respect-split-ad-gate, design D2); after that it is taken as settled.
+ * noticeConfirmMs: how long a picked split may take to show before its "saved" notice is dropped (design D5).
  */
 
 /** @type {Timing} */
-export const TIMING = { ...APPLY_TIMING, retryDelayMs: 300, maxAttempts: 5, settleMs: 250, leaveTimeoutMs: 1500, noticeBurstMs: 600, subscriberCheckMs: 6000 };
+export const TIMING = { ...APPLY_TIMING, retryDelayMs: 300, maxAttempts: 5, settleMs: 250, leaveTimeoutMs: 1500, noticeBurstMs: 600, subscriberCheckMs: 6000, noticeConfirmMs: 1000 };
 
 /** @param {Event} event */
 const isTrusted = (event) => event.isTrusted;
@@ -59,7 +60,16 @@ export function startController({
   // Confirm what was saved, like the site's own notice (design D18); a burst of size presses gets one.
   /** @param {{ kind: 'split', split: import('./site.js').SplitMode } | { kind: 'size' }} saved */
   const onSaved = (saved) => {
-    if (saved.kind === 'split') notify(saved.split === 'none' ? 'noticeNoSplitSaved' : 'noticeSplitSaved');
+    if (saved.kind === 'split' && saved.split === 'none') notify('noticeNoSplitSaved');
+    else if (saved.kind === 'split') {
+      // Only once the split shows: the site may answer the pick with its ad prompt instead (design D5).
+      const end = Date.now() + (timing.noticeConfirmMs ?? 1000);
+      const wait = () => {
+        if (isSplitApplied(doc)) notify('noticeSplitSaved');
+        else if (Date.now() < end && !stopped) setTimeout(wait, timing.pollMs);
+      };
+      wait();
+    }
     else {
       clearTimeout(sizeNotice);
       sizeNotice = setTimeout(() => notify('noticeSizeSaved'), timing.noticeBurstMs);
