@@ -260,5 +260,15 @@
   "whatsNewSource": {
     "message": "Código aberto",
     "description": "Novidades page"
+  },
+  "newsByExtension": {
+    "message": "Extensão $NAME$",
+    "description": "Page card: says the news comes from this extension, not from Cifra Club",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Cifra Club Better UI"
+      }
+    }
   }
 }

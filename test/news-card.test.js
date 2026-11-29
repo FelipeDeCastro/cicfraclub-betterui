@@ -48,8 +48,12 @@ describe('news card on the first song page', () => {
     expect(await eventually(() => !!card())).toBe(true);
     expect(card()?.getAttribute('role')).toBe('dialog');
     const title = card()?.querySelector('h2');
-    expect(card()?.getAttribute('aria-labelledby')).toBe(title?.id);
+    const brand = card()?.querySelector('[data-brand]');
+    expect(card()?.getAttribute('aria-labelledby')).toBe(`${brand?.id} ${title?.id}`);
     expect(title?.textContent).toBe('Novidades da 2.1');
+    // It says whose news this is, so nobody takes it for Cifra Club's own.
+    expect(brand?.textContent).toBe('Extensão Cifra Club Better UI');
+    expect(brand?.querySelector('svg')).not.toBeNull();
     expect([...(card()?.querySelectorAll('li') ?? [])].map((li) => li.textContent)).toEqual([
       'Suas colunas lembradas em todas as músicas.',
       'Seus formatos de acordes, lembrados por música.',
@@ -59,6 +63,13 @@ describe('news card on the first song page', () => {
     expect(button('Fechar')).toBeDefined();
     expect(local.data[NEWS_KEY].cardShown).toBe(true);
     expect(document.activeElement).toBe(document.body); // focus stays with the song
+  });
+
+  it('names the extension in English too', async () => {
+    local = createFakeStorageArea({ [NEWS_KEY]: unseen });
+    stops.push(startNewsCard({ doc: document, store: createNewsStore(local), t: makeT('en'), openPage: vi.fn(), delayMs: 10 }).stop);
+    await eventually(() => !!card());
+    expect(card()?.querySelector('[data-brand]')?.textContent).toBe('Cifra Club Better UI extension');
   });
 
   it.each([PENDING_ATTR, ARRIVING_ATTR])('waits while the song is hidden (%s)', async (attr) => {

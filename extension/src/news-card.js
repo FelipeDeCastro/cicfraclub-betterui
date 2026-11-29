@@ -22,9 +22,11 @@ const CSS = `
 [data-card][data-tone="light"] { background: #f1f1f1; color: #1b1b1b; --muted: #555; --button: rgba(0, 0, 0, 0.06); }
 [data-card][data-tone="dark"] { background: #1b1b1b; color: #f1f1f1; --muted: #bbb; --button: rgba(255, 255, 255, 0.1); }
 [data-card][data-visible="true"] { transform: none; opacity: 1; }
+.brand { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--muted); }
+.brand svg { width: 20px; height: 20px; flex: none; border-radius: 5px; }
 .head { display: flex; align-items: flex-start; gap: 8px; }
-h2 { margin: 0; flex: 1; font-size: 16px; line-height: 24px; font-weight: 700; padding-top: 4px; }
-h2::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #ff6600; margin: 0 8px 2px 0; }
+h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 700; }
+.titles { flex: 1; }
 ul { margin: 8px 0 16px; padding: 0 0 0 18px; display: grid; gap: 4px; }
 li::marker { color: #ff6600; }
 .actions { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -39,6 +41,8 @@ svg { width: 20px; height: 20px; }
 @media (prefers-reduced-motion: reduce) { [data-card] { transition: none; transform: none; } }
 `;
 
+// The extension's toolbar icon (two columns and a bookmark), inline so no file is exposed to the page.
+const BRAND_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#ea5a0f"/><rect x="5" y="7" width="10" height="19" rx="2" fill="#fff"/><rect x="17" y="7" width="10" height="19" rx="2" fill="#fff"/><path d="M21 4h6v10l-3-2.4-3 2.4z" fill="#1c1917"/></svg>';
 const CLOSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.3 5.7a1 1 0 0 0-1.4 0L12 10.6 7.1 5.7a1 1 0 1 0-1.4 1.4l4.9 4.9-4.9 4.9a1 1 0 1 0 1.4 1.4l4.9-4.9 4.9 4.9a1 1 0 0 0 1.4-1.4L13.4 12l4.9-4.9a1 1 0 0 0 0-1.4z"/></svg>';
 
 /**
@@ -116,11 +120,18 @@ export function startNewsCard({ doc, store, t, openPage, delayMs = 600 }) {
     const card = doc.createElement('div');
     card.setAttribute('data-card', '');
     card.setAttribute('role', 'dialog');
-    card.setAttribute('aria-labelledby', 'cbu-news-title');
+    card.setAttribute('aria-labelledby', 'cbu-news-brand cbu-news-title');
     // The site's "reverse" style, like the notice: light card on the dark theme, dark on the light theme.
     card.setAttribute('data-tone', root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
     card.setAttribute('data-visible', 'false');
 
+    // Whose news this is: the card sits on Cifra Club's page and must not pass for the site's own.
+    const brand = doc.createElement('p');
+    brand.id = 'cbu-news-brand';
+    brand.className = 'brand';
+    brand.setAttribute('data-brand', '');
+    brand.innerHTML = BRAND_ICON;
+    brand.append(t('newsByExtension', t('extName')));
     const title = doc.createElement('h2');
     title.id = 'cbu-news-title';
     title.textContent = t('newsTitle', displayVersion(NEWS.version));
@@ -132,7 +143,10 @@ export function startNewsCard({ doc, store, t, openPage, delayMs = 600 }) {
     close.addEventListener('click', dismiss);
     const head = doc.createElement('div');
     head.className = 'head';
-    head.append(title, close);
+    const titles = doc.createElement('div');
+    titles.className = 'titles';
+    titles.append(brand, title);
+    head.append(titles, close);
 
     const list = doc.createElement('ul');
     for (const feature of NEWS.features) {
