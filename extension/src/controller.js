@@ -399,6 +399,17 @@ export function startController({
 
   return {
     stop,
+    /**
+     * For the popup (design D6): "held-back" when a split is remembered but the site keeps it from this page (no access,
+     * or it answered with its prompt), "applied" when the song shows it, "idle" otherwise.
+     * @returns {import('./split-status.js').SplitStatus}
+     */
+    splitStatus() {
+      if (!active()) return 'idle';
+      if (isSplitApplied(doc)) return 'applied';
+      if (splitAccess(doc) === 'locked' || (gated && splitAccess(doc) !== 'pass')) return 'held-back';
+      return 'idle';
+    },
     /** Resolves when no apply is running or queued (for tests). */
     async idle() {
       await Promise.resolve();

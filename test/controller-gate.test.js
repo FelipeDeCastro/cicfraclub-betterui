@@ -14,7 +14,7 @@ const clearPass = () => { document.cookie = `${PASS_COOKIE}=;expires=Thu, 01 Jan
 
 describe('the column split and the site\'s gate', () => {
   /** @type {ReturnType<typeof createFakeSite>} */ let fake;
-  /** @type {{ stop(): void, idle(): Promise<void> } | undefined} */ let controller;
+  /** @type {{ stop(): void, idle(): Promise<void>, splitStatus(): string } | undefined} */ let controller;
   /** @type {string[]} */ let ownClicks;
   /** @type {boolean} */ let everHidden;
   /** @type {MutationObserver} */ let watch;
@@ -199,6 +199,30 @@ describe('the column split and the site\'s gate', () => {
       fake.pickSplit('none');
       await sleep(50);
       expect(notify).toHaveBeenCalledWith('noticeNoSplitSaved');
+    });
+  });
+
+  describe('split status for the popup (design D6)', () => {
+    it('is "held-back" while the site keeps the split from a free account', async () => {
+      fake = createFakeSite(document, { path: SONG, subscriber: false });
+      const c = await start();
+      expect(c.splitStatus()).toBe('held-back');
+    });
+
+    it('is "held-back" after the site\'s prompt, "applied" with the pass, "idle" with nothing remembered', async () => {
+      fake = createFakeSite(document, { path: SONG, subscriberCheckMs: 60_000 });
+      const c = await start({}, { settle: false });
+      await sleep(450);
+      await c.idle();
+      expect(c.splitStatus()).toBe('held-back');
+      c.stop();
+      fake = createFakeSite(document, { path: SONG, pass: true });
+      const applied = await start();
+      expect(applied.splitStatus()).toBe('applied');
+      applied.stop();
+      fake = createFakeSite(document, { path: SONG, subscriber: false });
+      const idle = await start({ [STORAGE_KEY]: { schema: 1, enabled: true, split: null, height: null, width: null } });
+      expect(idle.splitStatus()).toBe('idle');
     });
   });
 });

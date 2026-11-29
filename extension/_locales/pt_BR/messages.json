@@ -70,6 +70,10 @@
   "popupNoneNote": {
     "message": "As músicas abrem sem colunas."
   },
+  "popupSplitHeldBack": {
+    "message": "O Cifra Club pede um anúncio ou a assinatura para dividir em colunas. Toque em Dividir em colunas e em \"Ativar de graça — ver 1 anúncio\": fica liberado por 24 horas, e a extensão aplica em todas as músicas.",
+    "description": "Popup note when the site holds the split back behind its ad or subscription"
+  },
   "popupEmpty": {
     "message": "Nada lembrado ainda.",
     "description": "Empty state title"

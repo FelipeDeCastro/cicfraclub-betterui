@@ -56,6 +56,9 @@
   "popupNoneNote": {
     "message": "Songs open without columns."
   },
+  "popupSplitHeldBack": {
+    "message": "Cifra Club asks for an ad or a subscription to split into columns. Tap Dividir em colunas and \"Ativar de graça — ver 1 anúncio\": it unlocks for 24 hours, and the extension applies it on every song."
+  },
   "popupEmpty": {
     "message": "Nothing remembered yet."
   },

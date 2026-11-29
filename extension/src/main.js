@@ -7,6 +7,7 @@ import { createShapesStore } from './shapes-store.js';
 import { createNewsStore } from './news-store.js';
 import { startNewsCard } from './news-card.js';
 import { OPEN_WHATS_NEW } from './release-notes.js';
+import { SPLIT_STATUS } from './split-status.js';
 
 /** False once the extension was reloaded, updated or removed while this tab stayed open. */
 const isAlive = () => {
@@ -25,9 +26,15 @@ export async function start() {
   const shapes = createShapesStore(chrome.storage.sync, {
     onError: (error) => console.debug('[Cifra Club Better UI] could not save a chord shape:', error),
   });
-  startController({
+  const controller = startController({
     doc: document, prefs, shapes, isAlive,
     notify: (key, sub) => notice.show(chrome.i18n.getMessage(key, sub === undefined ? undefined : [sub])),
+  });
+  // The popup asks whether the site holds the split back on this tab (respect-split-ad-gate, design D6).
+  chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+    if (message?.type !== SPLIT_STATUS) return undefined;
+    sendResponse(controller.splitStatus());
+    return undefined;
   });
   // What's new after an update: once, on the first song page (release-notes).
   startNewsCard({
