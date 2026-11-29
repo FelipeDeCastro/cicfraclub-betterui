@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32">
+  <!-- 16/32 px: the two columns only, on whole pixels -->
+  <rect x="0" y="0" width="32" height="32" rx="7" fill="#ea5a0f"/>
+  <rect x="5" y="7" width="10" height="19" rx="2" fill="#fff"/>
+  <rect x="17" y="7" width="10" height="19" rx="2" fill="#fff"/>
+  <path d="M21 4h6v10l-3-2.4-3 2.4z" fill="#1c1917"/>
+</svg>

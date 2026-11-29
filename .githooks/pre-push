@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Tracked hook (core.hooksPath=.githooks). main/test only change via PR promotion on GitHub,
+# never by local push. Only dev and feature/* may be pushed.
+zero="0000000000000000000000000000000000000000"
+while read -r local_ref local_sha remote_ref remote_sha; do
+  branch="${remote_ref#refs/heads/}"
+  [ "$branch" = "$remote_ref" ] && continue  # tags etc.
+  case "$branch" in
+    main|test)
+      echo "❌ Pushing to '$branch' is forbidden. Open a PR (dev -> test -> main) instead."; exit 1 ;;
+    dev|feature/*) ;;
+    *)
+      echo "❌ '$branch' is not an allowed remote branch. Use dev or feature/<name>."; exit 1 ;;
+  esac
+  if [ "$local_sha" = "$zero" ] && [ "$branch" = "dev" ]; then
+    echo "❌ Deleting 'dev' is forbidden."; exit 1
+  fi
+done
+exit 0

@@ -1,0 +1,20 @@
+html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; }
+body { font-family: -apple-system, "SF Pro Display", system-ui, sans-serif; color: #fff; background: #0f0f10; position: relative; }
+.band { position: absolute; inset: 0 0 auto 0; height: 132px; display: flex; align-items: center; gap: 22px; padding: 0 56px;
+  background: linear-gradient(100deg, #f06414 0%, #ff8a2a 100%); }
+.band img { width: 64px; height: 64px; filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.25)); }
+.band h1 { margin: 0; font-size: 40px; line-height: 1.1; font-weight: 750; letter-spacing: -0.02em; }
+.band p { margin: 6px 0 0; font-size: 20px; font-weight: 500; opacity: 0.92; }
+.shot { position: absolute; left: 0; top: 132px; width: 1280px; height: 668px; object-fit: cover; object-position: left top; }
+.popup { position: absolute; right: 48px; top: 168px; width: 320px; border-radius: 14px; overflow: hidden;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.12); }
+.popup img { display: block; width: 320px; }
+.ring { position: absolute; border: 3px solid #ff8a2a; border-radius: 16px; box-shadow: 0 0 0 6px rgb(255 138 42 / 0.25); }
+/* The extension's notice, as it renders on the page (extension/src/notice.js). */
+.notice { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); width: 330px; border-radius: 16px; overflow: hidden;
+  background: #f1f1f1; color: #1b1b1b; font: 14px/20px Roboto, "Helvetica Neue", Arial, sans-serif; box-shadow: 0 18px 50px rgb(0 0 0 / 0.55); }
+.notice .row { display: flex; align-items: center; gap: 8px; padding: 8px; }
+.notice p { margin: 0; flex: 1; padding: 6px 10px; }
+.notice .close { width: 32px; height: 32px; border-radius: 10px; background: rgba(0, 0, 0, 0.04); display: flex; align-items: center; justify-content: center; }
+.notice .bar { display: block; height: 4px; background: #c6c6c6; position: relative; }
+.notice .bar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 38%; background: #ff6600; border-radius: 999px; }

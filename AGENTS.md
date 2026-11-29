@@ -1,0 +1,89 @@
+# Agent Guidelines: Cifra Club Better UI
+
+A Chrome extension (Manifest V3) for [cifraclub.com.br](https://www.cifraclub.com.br) and [cifraclub.com](https://www.cifraclub.com). It remembers the song-page display settings the site forgets between songs ("Dividir em colunas"; per song, the key, capo and tuning set in the sidebar and the chord shapes chosen in "Variar") and applies them every time.
+
+## Core Principles
+- **Zero running cost.** No servers, no paid services, no analytics. Everything runs in the browser; GitHub Actions stays on the free tier.
+- **Nothing leaves the browser.** Preferences and per-song settings (key, capo, tuning, chord shapes) live in `chrome.storage.sync` (capped at 400 songs, least recently used forgotten first); whether the release news was seen lives in `chrome.storage.local`. The extension never sends anything and never reads account data. The one exception: to decide whether Cifra Club will let "Dividir em colunas" through, it checks the page's subscriber flag (`html[data-sponsor]`) and the ad-pass cookie, and stores neither. It asks for no permission beyond `storage` and the two Cifra Club hosts.
+- **Follow the site, never fight it.** Apply the user's choice through the site's own controls and state, so the site's UI stays the single place where settings are shown. Never restyle or hide parts of the site the user did not ask about.
+- **Fail quietly.** When Cifra Club changes its markup and a setting can't be applied, leave the page as the site rendered it. Never break the page.
+
+---
+
+## Mandatory Git Branching & Environment Strategy
+
+All AI agents (Claude Code, Antigravity, and any automated tooling) MUST follow this 3-tier model:
+
+```
+[ feature/* ] ──(PR)──> [ dev ] ──(Promote)──> [ test ] ──(Promote)──> [ main ]
+                        (Dev build)            (Test build)            (Production / Chrome Web Store)
+```
+
+### 1. The Three Tiers
+- **`dev` (Development)**: integration branch. New work happens on `feature/<name>` branched off `dev` (or directly on `dev` for trivial fixes). Run `npm run build:dev` (or `npm run dev` to rebuild on save) and load `dist/dev/` unpacked in Chrome. The Dev build is named "Cifra Club Better UI (Dev)" so it can sit next to the store version.
+- **`test` (Staging)**: receives only merges from `dev`. CI builds `dist/test/` ("… (Test)") and uploads it as a workflow artifact; install it unpacked to check the release candidate on the live site before promoting.
+- **`main` (Production)**: receives only merges from `test`. When the version is new, CI builds the production zip, attaches it to the GitHub Release `v<version>`, uploads it to the Chrome Web Store and submits it for review (published once Google approves). Listing text and images are edited by hand in the developer dashboard from `store/`. **NEVER** commit directly to `main` or `test`.
+
+### 2. Mandatory Rules for AI Agents Before Writing Code or Making Commits
+1. **Check the active branch first**: `git branch --show-current`. On `main` or `test`, switch to `dev` or a new `feature/*` branch from `dev` before editing or committing.
+2. **No ad-hoc long-lived branches**: never push `claude/*` or session branches to origin.
+3. **Conventional Commits**: `feat:`, `fix:`, `chore:`, `docs:`, `refactor:`, `test:`.
+4. **Versioning**: `package.json` `version` is the only version; the build writes it into the manifest. Bump it (semver) in the change that is released, never automatically on build.
+
+### 3. Pull Requests & Promotion (AI Agents)
+GitHub branch protection is not used, so these rules are enforced by tracked local hooks (`.githooks/`, enable once per clone with `npm run setup`) and the `PR Guard` workflow. Never bypass them (`--no-verify`, force pushes, changing the default branch).
+- **Allowed PRs only**: `feature/*` → `dev`, `dev` → `test`, `test` → `main`. Always pass the base explicitly (`gh pr create --base dev --head feature/<name>`); the GitHub default branch is `main`, so an omitted base is wrong.
+- **Never** push to `main` or `test`, open a PR from any other head, or delete `dev`/`test`/`main`. Only `dev` and `feature/*` may be pushed.
+- **Merge** only when `CI` and `PR Guard` pass and the user has approved. Never enable auto-merge unless asked. Promotions (`dev` → `test` → `main`) happen only when the user asks.
+- Use a merge commit for promotions so branches stay comparable; delete `feature/*` branches after merge.
+- PR titles use Conventional Commits.
+- Publishing to the Chrome Web Store happens only through the `release` job on `main` (a version bump promoted by the user). Agents never upload or publish by hand and never touch the store credentials (`CWS_SERVICE_ACCOUNT_JSON` secret, `CWS_PUBLISHER_ID`/`CWS_EXTENSION_ID` variables).
+
+### 4. AI Configuration: Single Source of Truth
+Every AI tool reads the same files. Never create a parallel copy.
+
+| Concern | Canonical location | Tool-specific entry (never edit directly) |
+|---|---|---|
+| Instructions & rules of work | `AGENTS.md` | `CLAUDE.md` only imports it (`@AGENTS.md`) and lists Claude-only shortcuts |
+| Always-on rules | `.agent/rules/*.md` | none; no `.claude/rules` |
+| Skills | `.agent/skills/` | `.claude/skills` is a symlink to it |
+| Slash commands / workflows | `.agent/skills/` (skills are the slash commands; `.agent/workflows/` and `.claude/commands/` are forbidden) | `.claude/skills` symlink |
+| MCP servers | `.mcp.json` (none yet) | `.agent/plugins/*/mcp_config.json` would be symlinks to it |
+| Secrets | GitHub Actions secrets only (`CWS_SERVICE_ACCOUNT_JSON`); the extension itself has none | never in the repo or config files |
+
+Rules for any change to AI instructions, skills, commands, rules or MCP config:
+1. Edit the canonical file only; never edit through a tool-specific entry or replace a symlink with a copy.
+2. Run `npm run check:ai` before committing. The pre-commit hook and `PR Guard` run it too; a failure blocks the commit/PR.
+3. New AI-tool config goes in via symlink, never a duplicated copy. Update the table above when adding a new concern.
+4. If `openspec update` regenerates `.agent/workflows/` or `.claude/commands/`, delete them (`openspec config set delivery skills` prevents it); `npm run check:ai` fails while they exist.
+5. Like all code, these changes land on `dev` (or `feature/*`) first.
+
+---
+
+## Technology Stack & Architecture
+- **Extension**: Chrome Manifest V3, plain JavaScript (ES modules where Chrome allows them) type-checked with `// @ts-check` and `tsc --noEmit`. No bundler and no runtime dependencies.
+- **Layout**: `extension/` is exactly what ships (manifest, background service worker, content script, popup, "Novidades" page, icons). What's new in a release is `extension/src/release-notes.js` (`NEWS`), its messages and `extension/whats-new/` media; the next release with news replaces them. `scripts/build.mjs` copies it to `dist/<env>/`, writes the version and the environment's name into the manifest, and zips production builds.
+- **Storage**: `chrome.storage.sync` (follows the user's Chrome profile across devices).
+- **Tests**: Vitest + jsdom for all logic and DOM code, against fixtures captured from the live site (`test/fixtures/`). Every change ships with tests.
+- **Store listing**: copy, screenshots and promo images live in `store/`; the README and the listing are rewritten together.
+- **Specifications & Governance**: OpenSpec (`openspec/`).
+
+---
+
+## Superpowers Execution Framework
+This repository pairs **Superpowers** engineering discipline with the OpenSpec workflow:
+1. **Planning vs Execution Separation**:
+   - **OpenSpec** owns specifications, architecture, and task roadmaps (`tasks.md`). Never create redundant `PLAN.md` files.
+   - **Superpowers** governs implementation discipline, TDD, debugging, and verification.
+2. **Iron Law of TDD (`test-driven-development`)**: write a failing test before any production code. Red → Green → Refactor.
+3. **Verification Before Completion (`verification-before-completion`)**: never mark a task `- [x]` in `tasks.md` or declare completion without running fresh verification (`npm run check`, and for behaviour on the site, a check in Chrome with the Dev build) and showing the output.
+4. **Systematic Debugging (`systematic-debugging`)**: isolate root causes before fixing. Speculative fixes are forbidden. When the site changes, capture a new fixture first and reproduce in a test.
+
+---
+
+## Product Design Reasoning (Layers)
+Vendored from [jamiemill/layers-skills](https://github.com/jamiemill/layers-skills) (MIT) at commit `a201dc8`, kept unmodified in `.agent/skills/layers-*`. Installed: `layers-intro`, `layers-orient`, `layers-conceptual-model`, `layers-interaction-flow`, `layers-surface`.
+1. **When**: UX-affecting changes (popup, settings vocabulary, store listing, error states), during `/openspec-explore` and before `/openspec-propose`. Load `/layers-intro` first. Skip for pure build or CI work.
+2. **Precedence over `brainstorming`**: for UX design reasoning, layers skills replace Superpowers `brainstorming`; do not run both on the same question.
+3. **Capture goes into OpenSpec, never a parallel doc**: decisions go into the active change's `design.md` (and settled vocabulary into its `specs/` delta).
+4. **Problem-space layers are not installed**. If `/layers-orient` recommends one, handle it briefly in conversation (the user is Felipe, a guitarist who reads songs on Cifra Club).
