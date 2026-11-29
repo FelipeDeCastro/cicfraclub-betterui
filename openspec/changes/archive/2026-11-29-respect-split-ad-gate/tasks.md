@@ -48,6 +48,16 @@
   - watching the ad to get the 24-hour pass;
   - the popup's held-back note (Felipe skipped it). The tests cover it.
 
+## Signed-out check (2026-11-29, Dev build, before the store release)
+
+- A real signed-out visit (no session cookie, no `isSponsor` cookie, no `data-sponsor`): the song opened in one column, with no prompt and no menu opened.
+- Right after signing out, Cifra Club left its `isSponsor` cookie behind and still let columns through. That is the site's own behaviour.
+- Signed out, key (sidebar and key menu), capo, tuning and "Variar" all work and are learned and re-applied, so only the column split depends on the gate, as the Novidades page and listings say.
+- Found and fixed on `feature/fix-key-menu-at-original`:
+  - the first key change from the original key was not learned (the menu was recognised by `data-original`, which the site sets only once the key has moved);
+  - shapes picked with a capo on were saved as "C#*" and never re-applied.
+- Column steppers on the new steps: a remembered height of 100 % and width of 100 % came back after a reload.
+
 ## Workflow follow-up
 
 - Follow-ups outside this change: the column steppers' new values (height 50/80/100, width 80/90/100) in `test/fake-site.js`; whether to use the site's own list-bar memory (`sessionStorage["cifraclub:fullscreen-navigation"]`).
