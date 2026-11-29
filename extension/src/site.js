@@ -193,3 +193,109 @@ export function isApplyButton(el) {
   const button = el.closest(`${PICKER_ROOT} button`);
   return !!button && button.textContent?.trim() === 'Aplicar';
 }
+
+// ── Key, capo and tuning in the sidebar (remember-song-key, design Context) ────────────────────────────────────
+
+/** @typedef {'key' | 'capo' | 'tuning'} KeyControl */
+/** @typedef {{ key: number, capo: string | null, tuning: string | null, listKey: boolean }} KeySettings */
+
+const KEY_ROW = '#key';
+const KEY_MENU = (/** @type {'capo' | 'tuning'} */ row) => `#chord-tools-root input[type="radio"][name="${row}"]`;
+
+/** The sidebar's "Tom" buttons (the column menu's steppers carry the same labels, but never sit in #key). @param {Document} doc */
+export function keyButtons(doc) {
+  const row = doc.querySelector(KEY_ROW);
+  const increase = /** @type {HTMLButtonElement | null} */ (row?.querySelector(INCREASE) ?? null);
+  const decrease = /** @type {HTMLButtonElement | null} */ (row?.querySelector(DECREASE) ?? null);
+  return increase && decrease ? { increase, decrease } : null;
+}
+
+/** The "Capotraste" or "Afinação" row, which opens its menu. @param {Document} doc @param {'capo' | 'tuning'} row */
+export const keyRow = (doc, row) => /** @type {HTMLElement | null} */ (doc.querySelector(`button#${row}`));
+
+/** The header key's menu (every key, "+1/2 tom", "Restaurar"): its original key carries data-original. */
+const KEY_PICKER = '#chord-tools-root button[data-original]';
+
+/** Whether the "Capotraste", "Afinação" or header key menu is open. @param {Document} doc @param {'capo' | 'tuning' | 'key'} row */
+export const isKeyMenuOpen = (doc, row) => !!doc.querySelector(row === 'key' ? KEY_PICKER : KEY_MENU(row));
+
+/** @param {Document} doc @param {'capo' | 'tuning'} row @param {string} value @returns {HTMLInputElement | null} */
+export const keyOption = (doc, row, value) =>
+  /** @type {HTMLInputElement[]} */ ([...doc.querySelectorAll(KEY_MENU(row))]).find((input) => input.value === value) ?? null;
+
+/**
+ * The controls this page offers: the key (with the sidebar's buttons, or the header's key when the sidebar is
+ * collapsed), capo on guitar only, tuning on guitar and viola.
+ * @param {Document} doc @returns {KeyControl[]}
+ */
+export const offeredKeyControls = (doc) =>
+  /** @type {KeyControl[]} */ ([(keyButtons(doc) || toneText(doc) !== null) && 'key', keyRow(doc, 'capo') && 'capo', keyRow(doc, 'tuning') && 'tuning'].filter(Boolean));
+
+/**
+ * The "Restaurar" chip a capo or tuning menu leaves when no pointer followed the pick (the extension's own click);
+ * a user's pointer leaves and it closes (seen live on 2026-11-29). @param {Document} doc
+ */
+export const restoreChip = (doc) => doc.querySelector('#chord-tools-root [data-restore-only]');
+
+/** A click elsewhere on the page, which closes the site's open menus and chips. @param {Document} doc */
+export function clickElsewhere(doc) {
+  const init = { bubbles: true, cancelable: true, composed: true, button: 0 };
+  const PointerEventCtor = doc.defaultView?.PointerEvent;
+  if (PointerEventCtor) doc.body.dispatchEvent(new PointerEventCtor('pointerdown', { ...init, pointerType: 'mouse', isPrimary: true }));
+  for (const type of ['mousedown', 'mouseup', 'click']) doc.body.dispatchEvent(new MouseEvent(type, init));
+}
+
+/** Asks page-bridge.js (in the page's world) to set the key through the site's router, as its key menu does. */
+export const KEY_SHAPE_EVENT = 'cbu:set-key-shape';
+/** @param {Document} doc @param {number} steps half steps from the version's original key */
+export const requestKeyShape = (doc, steps) => doc.dispatchEvent(new CustomEvent(KEY_SHAPE_EVENT, { detail: steps }));
+
+/** Half steps normalised to -5..6. @param {number} n */
+const halfSteps = (n) => { const m = ((Math.trunc(n) % 12) + 12) % 12; return m > 6 ? m - 12 : m; };
+
+/**
+ * The page's key, capo and tuning, as the site records them in its URL: a parameter is absent at the version's
+ * default. `listKey`: a list ("repertório") sets the key itself (?key=E).
+ * @param {Location | URL} location @returns {KeySettings}
+ */
+export function keySettingsAt(location) {
+  const p = new URLSearchParams(location.search);
+  const shift = Number(p.get('keyShape') ?? 0);
+  // The URL says "Sem capotraste" as capo=0 while its radio's value is "none" (seen live): use the radio's value.
+  const capo = p.get('capo') === '0' ? 'none' : p.get('capo');
+  return { key: Number.isFinite(shift) ? halfSteps(shift) : 0, capo, tuning: p.get('tuning'), listKey: p.has('key') };
+}
+
+/** The version of a song a path shows: "" for the main page, "simplificada.html", ... (null: not a song). @param {string} pathname */
+export function versionOf(pathname) {
+  const [artist, song, ...rest] = pathname.split('/').filter(Boolean);
+  if (!artist || !song || artist.startsWith('@') || song.includes('.')) return null;
+  return rest.join('/');
+}
+
+/**
+ * The setting a click changes: a "Tom" button or a button of the header key's menu, or a capo/tuning option (the
+ * radio or its label). Opening a menu changes nothing.
+ * @param {Element} el @returns {KeyControl | null}
+ */
+export function keyControlOf(el) {
+  if (el.closest(`${KEY_ROW} ${INCREASE}, ${KEY_ROW} ${DECREASE}`)) return 'key';
+  if (!el.closest('#chord-tools-root')) return null;
+  // Any button of the header key's menu: a key, "+1/2 tom", "-1/2 tom", "Restaurar" (seen live on 2026-11-29).
+  if (el.closest('button') && el.closest('#chord-tools-root > *')?.querySelector('button[data-original]')) return 'key';
+  const input = el instanceof HTMLInputElement ? el : el.closest('li')?.querySelector('input[type="radio"]');
+  const name = input?.getAttribute('name');
+  return name === 'capo' || name === 'tuning' ? name : null;
+}
+
+/** The song header's key line: "A", or "C (com forma de Bb)". @param {Document} doc */
+export const toneText = (doc) => doc.querySelector('[data-anchor="--chord-tone"]')?.textContent?.trim() ?? null;
+
+/** What a "Capotraste" or "Afinação" row shows now ("2ª casa", "Padrão"). @param {Document} doc @param {'capo' | 'tuning'} row */
+export const keyRowValue = (doc, row) => [...(keyRow(doc, row)?.querySelectorAll('p') ?? [])].at(-1)?.textContent?.trim() ?? null;
+
+/** The key the chords are played in: "Bb" in "C (com forma de Bb)", else the whole key line. @param {Document} doc */
+export function shapeKeyText(doc) {
+  const tone = toneText(doc);
+  return tone?.match(/com forma de ([^)\s]+)/)?.[1] ?? tone;
+}

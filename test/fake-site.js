@@ -18,6 +18,7 @@
 // Clicks before hydrate() are ignored, like React before hydration.
 import { readFileSync } from 'node:fs';
 import { installFakeChords } from './fake-chords.js';
+import { installFakeKey } from './fake-key.js';
 import { join } from 'node:path';
 
 const fixture = readFileSync(join(import.meta.dirname, 'fixtures', 'song-page.html'), 'utf8');
@@ -32,9 +33,9 @@ export const isUserEvent = (event) => /** @type {any} */ (event)[USER] === true;
 
 /**
  * @param {Document} doc
- * @param {{ hydrated?: boolean, path?: string, closeDelayMs?: number, exitMs?: number, stepDelayMs?: number, chords?: string[], instrument?: 'guitar' | 'ukulele' }} [options]
+ * @param {{ hydrated?: boolean, path?: string, closeDelayMs?: number, exitMs?: number, stepDelayMs?: number, chords?: string[], instrument?: 'guitar' | 'ukulele', songKey?: string, defaultCapo?: string, collapsed?: boolean }} [options]
  */
-export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-caroco/', closeDelayMs = 30, exitMs = 20, stepDelayMs = 0, ...chordOptions } = {}) {
+export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-caroco/', closeDelayMs = 30, exitMs = 20, stepDelayMs = 0, songKey = 'A', defaultCapo = 'none', collapsed = false, ...chordOptions } = {}) {
   doc.body.innerHTML = fixture;
   doc.defaultView?.history.replaceState(null, '', path);
   const state = { mode: 'none', height: LIMITS.height.initial, width: LIMITS.width.initial, open: false, closing: false, hydrated, fullscreenRequests: 0, clicksWhileClosing: 0, mountingUntil: 0, lostClicks: 0 };
@@ -59,13 +60,14 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
   function render() {
     if (state.mode === 'none') main.removeAttribute('data-fullscreen');
     else main.setAttribute('data-fullscreen', 'true');
-    if (!state.open && !state.closing) { root.innerHTML = ''; return; }
+    root.querySelector('[data-menu="split"]')?.remove(); // #chord-tools-root also holds the capo and tuning menus
+    if (!state.open && !state.closing) return;
     const off = state.mode === 'none' ? ' disabled' : '';
-    root.innerHTML = `<div class="TpvSU" data-visible="${state.closing ? 'false' : 'true'}"><div class="zieZ0"><div class="GxDW2"><ul>${MODES.map(([value, label]) =>
+    root.insertAdjacentHTML('afterbegin', `<div class="TpvSU" data-menu="split" data-visible="${state.closing ? 'false' : 'true'}"><div class="zieZ0"><div class="GxDW2"><ul>${MODES.map(([value, label]) =>
       `<li><label class="ZOQ"><span>${label}</span><input type="radio" name="fullscreen-columns-mode" value="${value}"${state.mode === value ? ' checked' : ''}></label></li>`).join('')}</ul>
       ${['height', 'width'].map((k) => `<div class="_UZn" data-row="${k}"><span class="_5QAC">${LABELS[/** @type {'height'|'width'} */ (k)]}</span><div class="N0qCA">
         <button aria-label="Diminuir tom"${off}></button><p class="_5QAC">${state[/** @type {'height'|'width'} */ (k)]}%</p><button aria-label="Aumentar tom"${off}></button></div></div>`).join('')}
-      </div></div></div>`;
+      </div></div></div>`);
   }
 
   function close() {
@@ -127,6 +129,7 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
     el.dispatchEvent(event);
   };
   const chords = installFakeChords(doc, { isHydrated: () => state.hydrated, userEvent, ...chordOptions });
+  const key = installFakeKey(doc, { isHydrated: () => state.hydrated, chords, baseChords: [...chords.state.chords], songKey, defaultCapo, collapsed, isUserEvent });
   const radio = (/** @type {string} */ mode) => /** @type {HTMLInputElement | null} */ (root.querySelector(`input[value="${mode}"]`));
   const stepButton = (/** @type {'height'|'width'} */ key, /** @type {'up'|'down'} */ dir) =>
     root.querySelector(`[data-row="${key}"] button[aria-label="${dir === 'up' ? 'Aumentar tom' : 'Diminuir tom'}"]`);
@@ -134,6 +137,22 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
   return {
     state,
     chords,
+    key,
+    /** The user presses the sidebar's "Tom" button. */
+    keyStep(/** @type {'up'|'down'} */ dir) { userEvent(doc.querySelector(`#key button[aria-label="${dir === 'up' ? 'Aumentar tom' : 'Diminuir tom'}"]`), 'click'); },
+    /** The user opens the header's key menu (if closed) and presses one of its buttons ("C", "+1/2 tom", "Restaurar"). */
+    keyMenuPick(/** @type {string} */ text) {
+      if (!doc.querySelector('#chord-tools-root button[data-original]')) userEvent(doc.querySelector('[data-anchor="--chord-tone"]'), 'click');
+      const button = [...doc.querySelectorAll('#chord-tools-root [data-menu="key-tools"] button')].find((b) => b.textContent?.trim() === text);
+      userEvent(button?.querySelector('span, p') ?? null, 'click');
+    },
+    /** The user opens "Capotraste" or "Afinação" and picks an option, by its label (as a real click lands). */
+    pickKeyOption(/** @type {'capo'|'tuning'} */ row, /** @type {string} */ value) {
+      if (!doc.querySelector(`#chord-tools-root input[name="${row}"]`)) userEvent(doc.getElementById(row), 'click');
+      const input = doc.querySelector(`#chord-tools-root input[name="${row}"][value="${value}"]`);
+      userEvent(input?.closest('li')?.querySelector('p') ?? null, 'click');
+      userEvent(input, 'click');
+    },
     /** Where the sidebar is drawn now (left, top), shift included. */
     sidebarAt() { const r = aside.getBoundingClientRect(); return [r.left, r.top]; },
     hydrate() { state.hydrated = true; },
@@ -154,10 +173,11 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
      * The new song arrives. With staleMs, it is first drawn with the old split, then reset (live site: ~30 ms).
      * With keepSplit, the site keeps the split (in case Cifra Club ever remembers it itself).
      */
-    goToSong(/** @type {string} */ songPath, { staleMs = 0, keepSplit = false, lostClicksMs = 0, chords: nextChords = undefined, instrument = undefined } = {}) {
+    goToSong(/** @type {string} */ songPath, /** @type {{ staleMs?: number, keepSplit?: boolean, lostClicksMs?: number, chords?: string[], instrument?: 'guitar' | 'ukulele', songKey?: string, defaultCapo?: string }} */ { staleMs = 0, keepSplit = false, lostClicksMs = 0, chords: nextChords = undefined, instrument = undefined, songKey: nextKey = undefined, defaultCapo: nextCapo = undefined } = {}) {
       doc.defaultView?.history.pushState(null, '', songPath);
       state.mountingUntil = Date.now() + lostClicksMs;
       chords.reset({ chords: nextChords, instrument });
+      key.reset({ songKey: nextKey, defaultCapo: nextCapo, baseChords: nextChords });
       clearTimeout(exitTimer);
       Object.assign(state, { open: false, closing: false });
       const article = doc.querySelector('[data-chord-container]');

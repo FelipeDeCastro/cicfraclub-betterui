@@ -15,6 +15,9 @@ export const SHAPES = {
     A: ['X 0 2 2 2 0', '5 7 7 6 5 5', 'X 0 7 6 5 5'],
     Bm: ['X 2 4 4 3 2', 'X 2 4 2 3 2', '5 X 4 4 3 X', 'X 2 0 2 3 X'],
     D: ['X X 0 2 3 2', 'X 5 7 7 7 5', '10 X 7 7 7 X'],
+    // The song a fourth up (key A + 5 half steps), for key changes: D, Em, G.
+    Em: ['0 2 2 0 0 0', 'X 7 9 9 8 7', '0 2 2 0 3 0'],
+    G: ['3 2 0 0 0 3', '3 5 5 4 3 3'],
   },
   ukulele: {
     A: ['2 1 0 0', '2 4 5 4'],

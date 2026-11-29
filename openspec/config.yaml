@@ -3,7 +3,7 @@ schema: spec-driven
 context: |
   Project: Cifra Club Better UI (Chrome extension, Manifest V3)
   Purpose: remember the song-page display settings cifraclub.com.br forgets between songs
-    (starting with "Dividir em colunas") and apply them on every song page.
+    ("Dividir em colunas"; per song, key, capo, tuning and chord shapes) and apply them on every song page.
   Stack:
     - Plain JavaScript type-checked with // @ts-check and tsc --noEmit; no bundler, no runtime dependencies
     - extension/ is exactly what ships; scripts/build.mjs builds dist/<dev|test|prod>/

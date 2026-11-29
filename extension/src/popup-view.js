@@ -29,7 +29,7 @@ function h(tag, attrs = {}, children = []) {
  */
 export function mountPopup({ root, prefs, t, iconUrl, shapes, news }) {
   let justForgot = false;
-  /** @type {number | null} songs with remembered chord shapes (null while counting) */
+  /** @type {number | null} songs with remembered settings (null while counting) */
   let shapeSongs = null;
   let shapesForgotten = false;
   const countShapes = async () => {
@@ -70,7 +70,7 @@ export function mountPopup({ root, prefs, t, iconUrl, shapes, news }) {
     ]);
   }
 
-  /** The chord-shapes section (remember-chord-shapes, design D6). */
+  /** What is remembered per song: key, capo, tuning and chord shapes (remember-song-key, design D7). */
   function shapesSection() {
     if (!shapes || shapeSongs === null) return null;
     /** @type {(Node | null)[]} */
@@ -79,6 +79,7 @@ export function mountPopup({ root, prefs, t, iconUrl, shapes, news }) {
       children.push(h('p', { class: 'card__value card__value--small' }, [
         shapeSongs === 1 ? t('popupShapesOne') : t('popupShapesMany', String(shapeSongs)),
       ]));
+      children.push(h('p', { class: 'card__text' }, [t('popupShapesWhat')]));
       children.push(h('p', { class: 'card__note' }, [t('popupShapesCap')]));
       const forget = h('button', { class: 'button', type: 'button' }, [t('popupShapesForget')]);
       forget.addEventListener('click', async () => {

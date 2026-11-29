@@ -3,7 +3,7 @@
     "message": "Cifra Club Better UI"
   },
   "extDescription": {
-    "message": "Remembers the column split and chord shapes you pick on Cifra Club and applies them every time. Unofficial extension."
+    "message": "Remembers the column split, key, capo, tuning and chord shapes you pick on Cifra Club and applies them every time. Unofficial."
   },
   "popupOn": {
     "message": "On"
@@ -104,8 +104,50 @@
       }
     }
   },
+  "noticeKeySaved": {
+    "message": "Key $VALUE$ saved for this song.",
+    "description": "Notice after the user changes the key; VALUE is the key the chords are played in, e.g. Bb",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Bb"
+      }
+    }
+  },
+  "noticeKeyReset": {
+    "message": "Original key back for this song.",
+    "description": "Notice after the user brings the key back to the original"
+  },
+  "noticeCapoSaved": {
+    "message": "Capo ($VALUE$) saved for this song.",
+    "description": "Notice after the user picks a capo; VALUE is the site's label, e.g. 2ª casa",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "2ª casa"
+      }
+    }
+  },
+  "noticeCapoReset": {
+    "message": "Original capo back for this song.",
+    "description": "Notice after the user brings the capo back to what the page opens with"
+  },
+  "noticeTuningSaved": {
+    "message": "Tuning ($VALUE$) saved for this song.",
+    "description": "Notice after the user picks a tuning; VALUE is the site's label, e.g. 1/2 tom abaixo",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "1/2 tom abaixo"
+      }
+    }
+  },
+  "noticeTuningReset": {
+    "message": "Original tuning back for this song.",
+    "description": "Notice after the user brings the tuning back to what the page opens with"
+  },
   "popupShapesTitle": {
-    "message": "Chord shapes"
+    "message": "Song settings"
   },
   "popupShapesOne": {
     "message": "Remembered on 1 song"
@@ -119,17 +161,20 @@
       }
     }
   },
+  "popupShapesWhat": {
+    "message": "Key, capo, tuning and chord shapes of each song."
+  },
   "popupShapesCap": {
     "message": "Keeps up to 400 songs in your Chrome profile; the ones used longest ago are forgotten first."
   },
   "popupShapesNone": {
-    "message": "None remembered. On any song, tap a chord, Variar, pick a shape and Aplicar."
+    "message": "None remembered. On any song, change the key, capo or tuning, or tap a chord, Variar, pick a shape and Aplicar."
   },
   "popupShapesForget": {
-    "message": "Forget shapes"
+    "message": "Forget song settings"
   },
   "popupShapesForgotten": {
-    "message": "Shapes forgotten."
+    "message": "Song settings forgotten."
   },
   "newsBadge": {
     "message": "New",
@@ -152,6 +197,9 @@
   "newsFeatureShapes": {
     "message": "Your chord shapes, remembered per song.",
     "description": "News line: chord shapes per song"
+  },
+  "newsFeatureKey": {
+    "message": "Key, capo and tuning remembered for each song."
   },
   "newsSeeAll": {
     "message": "See all",
@@ -212,6 +260,24 @@
   "whatsNewShapesAlt": {
     "message": "Cifra Club's \"Variar\" picker open on a Bm chord, with the \"Aplicar\" button.",
     "description": "Novidades page"
+  },
+  "whatsNewKeyTitle": {
+    "message": "Key, capo and tuning, per song"
+  },
+  "whatsNewKeyText": {
+    "message": "Changed the key, put on a capo or picked another tuning? The extension keeps it for that song and applies it every time you come back. Each version (Principal, Simplificada) keeps its own."
+  },
+  "whatsNewKeyStep1": {
+    "message": "On any song, set \"Tom\", \"Capotraste\" or \"Afinação\" in the sidebar."
+  },
+  "whatsNewKeyStep2": {
+    "message": "That's it: next time the song opens that way. In a list, the list's key still wins."
+  },
+  "whatsNewKeyStep3": {
+    "message": "To forget it, go back to the original. \"Esquecer ajustes\" in the extension's button clears everything."
+  },
+  "whatsNewKeyAlt": {
+    "message": "Cifra Club's sidebar with Tom set to C and Capotraste on the 2nd fret, and the line \"Tom: C (com forma de Bb)\"."
   },
   "whatsNewTip": {
     "message": "Everything the extension remembers shows in its button on Chrome's toolbar.",

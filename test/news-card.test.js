@@ -15,7 +15,7 @@ async function eventually(pred, ms = 500) {
   while (Date.now() < end) { if (pred()) return true; await sleep(5); }
   return pred();
 }
-const unseen = { version: '2.1.0', seen: false, cardShown: false };
+const unseen = { version: '2.2.0', seen: false, cardShown: false };
 const card = () => document.getElementById('cbu-news')?.shadowRoot?.querySelector('[data-card]') ?? null;
 const button = (/** @type {string} */ label) => /** @type {HTMLButtonElement | undefined} */ (
   [...(card()?.querySelectorAll('button') ?? [])].find((b) => b.textContent === label || b.getAttribute('aria-label') === label));
@@ -50,7 +50,7 @@ describe('news card on the first song page', () => {
     const title = card()?.querySelector('h2');
     const brand = card()?.querySelector('[data-brand]');
     expect(card()?.getAttribute('aria-labelledby')).toBe(`${brand?.id} ${title?.id}`);
-    expect(title?.textContent).toBe('Novidades da 2.1');
+    expect(title?.textContent).toBe('Novidades da 2.2');
     // It says whose news this is, so nobody takes it for Cifra Club's own.
     expect(brand?.textContent).toBe('Extensão Cifra Club Better UI');
     expect(brand?.querySelector('svg')).not.toBeNull();
@@ -66,6 +66,7 @@ describe('news card on the first song page', () => {
     expect([...(card()?.querySelectorAll('li') ?? [])].map((li) => li.textContent)).toEqual([
       'Suas colunas lembradas em todas as músicas.',
       'Seus formatos de acordes, lembrados por música.',
+      'Tom, capotraste e afinação lembrados em cada cifra.',
     ]);
     expect(button('Experimentar agora')).toBeDefined();
     expect(button('Ver tudo')).toBeDefined();

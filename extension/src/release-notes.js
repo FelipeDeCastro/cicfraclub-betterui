@@ -2,10 +2,13 @@
 // What's new, for users updating into this release (release-notes, design D1).
 // Read by the badge, the popup card, the page card and the "Novidades" page.
 
-/** @typedef {'columns' | 'shapes'} Feature */
+/** @typedef {'columns' | 'shapes' | 'key'} Feature */
 
-/** The release with news and the features it announces, in order. */
-export const NEWS = Object.freeze({ version: '2.1.0', features: /** @type {Feature[]} */ (['columns', 'shapes']) });
+/**
+ * The release with news and the features it announces, in order. 2.2 is the first 2.x release on the Chrome Web
+ * Store (users update from 1.0.10), so it announces everything 2.x brings.
+ */
+export const NEWS = Object.freeze({ version: '2.2.0', features: /** @type {Feature[]} */ (['columns', 'shapes', 'key']) });
 
 /** Compares dotted versions numerically ('2.10' > '2.9'; '2.1' equals '2.1.0'). @param {string} a @param {string} b */
 export function compareVersions(a, b) {
@@ -35,4 +38,4 @@ export const OPEN_WHATS_NEW = 'open-whats-new';
 export const displayVersion = (version) => version.replace(/\.0$/, '');
 
 /** The message key of each feature's one-line description. @type {Record<Feature, string>} */
-export const FEATURE_LINE = { columns: 'newsFeatureColumns', shapes: 'newsFeatureShapes' };
+export const FEATURE_LINE = { columns: 'newsFeatureColumns', shapes: 'newsFeatureShapes', key: 'newsFeatureKey' };

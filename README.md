@@ -1,10 +1,10 @@
 # Cifra Club Better UI
 
-A Chrome extension that remembers how you like to read songs on [Cifra Club](https://www.cifraclub.com.br) and puts it back on every song: the column split, and the chord shapes you pick.
+A Chrome extension that remembers how you like to read songs on [Cifra Club](https://www.cifraclub.com.br) and puts it back on every song: the column split, and the key, capo, tuning and chord shapes you pick per song.
 
 ![Every song opens in columns, with the extension's popup showing what it remembers](store/screenshot-2-todas.png)
 
-Cifra Club forgets two choices from one song to the next. **Dividir em colunas** goes back to one long column, and a chord shape picked in **Variar** goes back to the default. This extension remembers both and applies them for you, also when you move between songs inside the site or from a list.
+Cifra Club forgets these choices from one song to the next. **Dividir em colunas** goes back to one long column, and the **Tom**, **Capotraste** and **Afinação** you set, and a chord shape picked in **Variar**, go back to the default. This extension remembers them and applies them for you, also when you move between songs inside the site or from a list.
 
 Unofficial; not affiliated with Cifra Club.
 
@@ -21,6 +21,18 @@ To change it, pick another option in the same menu. **Não dividir** or **Restau
 
 **Full screen:** browsers only enter full screen on your own click, so a remembered **Dividir em tela cheia** is applied in the normal window.
 
+## Your key, capo and tuning, per song
+
+![Tom in C with Capotraste on the 2nd fret: "Tom: C (com forma de Bb)"](store/src/captures/key-capo.png)
+
+1. On any song, set **Tom**, **Capotraste** or **Afinação** in the site's sidebar.
+2. Whenever you come back to that song, it opens in your key, with your capo and tuning.
+
+- **Each version keeps its own.** A song's **Simplificada** is often arranged in another key or with its own capo, so what you set on one version doesn't touch the others.
+- **Kept per instrument.** The site offers a capo on guitar only and a tuning on guitar and viola caipira.
+- **Lists keep their key.** A song opened from a list shows the list's key; your capo and tuning still apply.
+- **To forget a setting,** set it back to what the page opens with.
+
 ## Your chord shapes, per song
 
 ![Picking a chord shape in Variar; the extension keeps it for that song](store/screenshot-3-formatos.png)
@@ -30,7 +42,7 @@ To change it, pick another option in the same menu. **Não dividir** or **Restau
 
 - **Shapes are kept per song and instrument.** A chord that isn't in the song (after a key change, say) is left alone, and its shape is kept for when it comes back.
 - **To forget a shape,** apply the default one again: it's the first shape **Variar** offers. **Restaurar** in the picker followed by **Aplicar** does the same.
-- **Up to 400 songs are kept** in your Chrome profile. When more room is needed, the songs used longest ago are forgotten first.
+- **Up to 400 songs are kept** in your Chrome profile, counting songs with a remembered key, capo, tuning or shape together. When more room is needed, the songs used longest ago are forgotten first.
 
 ## The toolbar button
 
@@ -38,23 +50,23 @@ It shows what is remembered, in the site's own words. It also has:
 
 - a switch to pause the extension;
 - **Esquecer**, to forget the split;
-- **Esquecer formatos**, to forget all chord shapes.
+- **Ajustes por música**, how many songs have a remembered key, capo, tuning or shape, and **Esquecer ajustes** to forget them all.
 
 After an update that brings something new, the button shows a **Novo** badge until you open it, and the popup starts with a short "Novidades" card. The first song you open also shows that card once, with **Experimentar agora**. **Ver tudo** opens a page that explains each new feature. Nothing opens by itself.
 
 ## Privacy
 
-The extension stores only your column choice, your chord shapes per song and its on/off switch, in your Chrome profile (synced to your other computers when Chrome sync is on), plus whether you've seen what's new, on this computer only. It collects nothing, sends nothing, and runs only on Cifra Club pages. Permissions: `storage` and the two Cifra Club sites.
+The extension stores only your column choice, your key, capo, tuning and chord shapes per song and its on/off switch, in your Chrome profile (synced to your other computers when Chrome sync is on), plus whether you've seen what's new, on this computer only. It collects nothing, sends nothing, and runs only on Cifra Club pages. Permissions: `storage` and the two Cifra Club sites.
 
 ## How it works
 
-- It learns from your own clicks in the site's "Dividir em colunas" menu and "Variar" picker. It never learns from its own changes.
-- On every song page (a fresh load or an in-site song change), it opens those controls out of sight: it picks your split, sets height and width, applies your chord shapes, and closes them again.
+- It learns from your own clicks in the site's "Dividir em colunas" menu, the sidebar's "Tom", "Capotraste" and "Afinação", and the "Variar" picker. It never learns from its own changes.
+- On every song page (a fresh load or an in-site song change), it uses those controls out of sight: it picks your split, sets height and width, then tuning, key and capo, applies your chord shapes, and closes the menus again.
 - During a song change it keeps the song hidden from its first frame until all of that is done, then fades it in. It holds the sidebar where it was through the site's brief one-column layout.
 - It never acts while you are using the site's menu or picker yourself.
 - Everything that depends on Cifra Club's markup is in [`extension/src/site.js`](extension/src/site.js). When the site changes, that file and [`test/fixtures/song-page.html`](test/fixtures/song-page.html) are what to update. If the controls can't be found, the page is left as the site rendered it.
 
-The behavior is specified in [`openspec/`](openspec/) (specs `song-display-memory` and `chord-shape-memory`).
+The behavior is specified in [`openspec/`](openspec/) (specs `song-display-memory`, `song-key-memory` and `chord-shape-memory`).
 
 ## Develop
 

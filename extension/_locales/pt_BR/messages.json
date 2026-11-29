@@ -4,7 +4,7 @@
     "description": "Extension name"
   },
   "extDescription": {
-    "message": "Lembra a divisão em colunas e os formatos de acordes que você escolhe no Cifra Club e aplica sempre. Extensão não oficial.",
+    "message": "Lembra colunas, tom, capotraste, afinação e formatos de acordes que você escolhe no Cifra Club e aplica sempre. Não oficial.",
     "description": "Store and chrome://extensions description, max 132 chars"
   },
   "popupOn": {
@@ -129,9 +129,51 @@
       }
     }
   },
+  "noticeKeySaved": {
+    "message": "Tom $VALUE$ salvo nesta cifra.",
+    "description": "Notice after the user changes the key; VALUE is the key the chords are played in, e.g. Bb",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "Bb"
+      }
+    }
+  },
+  "noticeKeyReset": {
+    "message": "Tom original de volta nesta cifra.",
+    "description": "Notice after the user brings the key back to the original"
+  },
+  "noticeCapoSaved": {
+    "message": "Capotraste ($VALUE$) salvo nesta cifra.",
+    "description": "Notice after the user picks a capo; VALUE is the site's label, e.g. 2ª casa",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "2ª casa"
+      }
+    }
+  },
+  "noticeCapoReset": {
+    "message": "Capotraste original de volta nesta cifra.",
+    "description": "Notice after the user brings the capo back to what the page opens with"
+  },
+  "noticeTuningSaved": {
+    "message": "Afinação ($VALUE$) salva nesta cifra.",
+    "description": "Notice after the user picks a tuning; VALUE is the site's label, e.g. 1/2 tom abaixo",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "1/2 tom abaixo"
+      }
+    }
+  },
+  "noticeTuningReset": {
+    "message": "Afinação original de volta nesta cifra.",
+    "description": "Notice after the user brings the tuning back to what the page opens with"
+  },
   "popupShapesTitle": {
-    "message": "Formatos de acordes",
-    "description": "Section heading"
+    "message": "Ajustes por música",
+    "description": "Section heading: what is remembered per song (key, capo, tuning, chord shapes)"
   },
   "popupShapesOne": {
     "message": "Lembrado em 1 música",
@@ -147,21 +189,25 @@
       }
     }
   },
+  "popupShapesWhat": {
+    "message": "Tom, capotraste, afinação e formatos de acordes de cada cifra.",
+    "description": "What the section keeps per song"
+  },
   "popupShapesCap": {
     "message": "Guarda até 400 músicas no seu perfil do Chrome; as usadas há mais tempo são esquecidas primeiro.",
     "description": "Explains the cap"
   },
   "popupShapesNone": {
-    "message": "Nenhum lembrado. Em qualquer cifra, toque num acorde, em Variar, escolha o formato e Aplicar.",
-    "description": "Empty state, how to remember a shape"
+    "message": "Nenhum lembrado. Em qualquer cifra, mude o tom, o capotraste ou a afinação, ou toque num acorde, em Variar, escolha o formato e Aplicar.",
+    "description": "Empty state, how to remember song settings"
   },
   "popupShapesForget": {
-    "message": "Esquecer formatos",
-    "description": "Button that forgets all chord shapes"
+    "message": "Esquecer ajustes",
+    "description": "Button that forgets everything remembered per song"
   },
   "popupShapesForgotten": {
-    "message": "Formatos esquecidos.",
-    "description": "Status after forgetting shapes"
+    "message": "Ajustes esquecidos.",
+    "description": "Status after forgetting song settings"
   },
   "newsBadge": {
     "message": "Novo",
@@ -184,6 +230,10 @@
   "newsFeatureShapes": {
     "message": "Seus formatos de acordes, lembrados por música.",
     "description": "News line: chord shapes per song"
+  },
+  "newsFeatureKey": {
+    "message": "Tom, capotraste e afinação lembrados em cada cifra.",
+    "description": "News line: key, capo and tuning per song"
   },
   "newsSeeAll": {
     "message": "Ver tudo",
@@ -243,6 +293,30 @@
   },
   "whatsNewShapesAlt": {
     "message": "O seletor \"Variar\" do Cifra Club aberto em um acorde de Bm, com o botão \"Aplicar\".",
+    "description": "Novidades page"
+  },
+  "whatsNewKeyTitle": {
+    "message": "Tom, capotraste e afinação, por cifra",
+    "description": "Novidades page"
+  },
+  "whatsNewKeyText": {
+    "message": "Mudou o tom, pôs capotraste ou trocou a afinação? A extensão guarda isso para aquela cifra e aplica sempre que você volta a ela. Cada versão (Principal, Simplificada) guarda os seus.",
+    "description": "Novidades page"
+  },
+  "whatsNewKeyStep1": {
+    "message": "Em qualquer cifra, ajuste \"Tom\", \"Capotraste\" ou \"Afinação\" na barra lateral.",
+    "description": "Novidades page"
+  },
+  "whatsNewKeyStep2": {
+    "message": "Pronto: da próxima vez a cifra já abre assim. Numa lista, o tom da lista continua valendo.",
+    "description": "Novidades page"
+  },
+  "whatsNewKeyStep3": {
+    "message": "Para esquecer, volte ao original. \"Esquecer ajustes\", no botão da extensão, apaga tudo.",
+    "description": "Novidades page"
+  },
+  "whatsNewKeyAlt": {
+    "message": "Barra lateral do Cifra Club com Tom em C e Capotraste na 2ª casa, e a linha \"Tom: C (com forma de Bb)\".",
     "description": "Novidades page"
   },
   "whatsNewTip": {
