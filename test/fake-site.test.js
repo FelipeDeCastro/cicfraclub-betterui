@@ -137,12 +137,12 @@ describe('fake key, capo and tuning (remember-song-key, design Context)', () => 
     expect(q().has('tuning')).toBe(false);
   });
 
-  it('opens a version with its own capo; "Sem capotraste" there writes capo=none', () => {
+  it('opens a version with its own capo; "Sem capotraste" there writes capo=0 (seen live)', () => {
     createFakeSite(document, { path: '/tim-maia/azul-da-cor-do-mar/simplificada.html', songKey: 'G', defaultCapo: '2' });
     expect(tone()).toBe('A (com forma de G)');
     /** @type {HTMLButtonElement} */ (document.querySelector('#capo')).click();
     /** @type {HTMLInputElement} */ (document.querySelector('#chord-tools-root input[name="capo"][value="none"]')).click();
-    expect(q().get('capo')).toBe('none');
+    expect(q().get('capo')).toBe('0');
     expect(tone()).toBe('G');
   });
 

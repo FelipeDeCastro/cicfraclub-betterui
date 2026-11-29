@@ -20,7 +20,7 @@ Observed on the live site (2026-11-29, signed in, desktop Chrome, "Three Little 
   - **Key.** One "Aumentar tom" press rewrites every chord (A → A#) and the URL to `?keyShape=1`. `keyShape` counts half steps from the version's original key; it is absent at the original.
   - **Capo.** Picking a capo writes `capo=<value>` and leaves the chords' shapes alone. The sidebar "Tom" then shows the sounding key ("C" for Bb shapes with capo 2), and the header shows "C (com forma de Bb)".
   - **Tuning.** Picking a tuning writes `tuning=1%2F2`. It doesn't rewrite the chords, and lowers the sounding key the same way. The diagrams' `data-tuning` follows it ("Eb Ab Db Gb Bb Eb").
-  - **Back to the page's default.** Its parameter is removed from the URL. The page's default is not always "none": the Simplificada of "Azul da Cor do Mar" opens with capo 2 ("A (com forma de G)"), and "Sem capotraste" there writes `capo=none`.
+  - **Back to the page's default.** Its parameter is removed from the URL. The page's default is not always "none": the Simplificada of "Azul da Cor do Mar" opens with capo 2 ("A (com forma de G)"), and "Sem capotraste" there writes `capo=0` (the live check showed this; a server render also accepts `capo=none`), though its radio's value is `none`, so `capo=0` is read as `none`. Picking the original key in the key menu writes `keyShape=0` rather than dropping the parameter. `keyShape` values 12 apart give the same key (7 and −5 both gave E).
 - **Events.**
   - A user's pick fires a trusted `click` on the label, then on the input, then `input` and `change`.
   - A script `.click()` on the input is untrusted, but the `input`/`change` events the browser fires after it are trusted. So learning must key on `click`, as the column split already does.

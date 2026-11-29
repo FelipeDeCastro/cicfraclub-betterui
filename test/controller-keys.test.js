@@ -160,6 +160,14 @@ describe('applying remembered key, capo and tuning (remember-song-key)', () => {
     expect(site.isKeyMenuOpen(document, 'key')).toBe(false);
   });
 
+  it('applies "Sem capotraste" remembered for a version that opens with its own capo (seen live)', async () => {
+    fake = createFakeSite(document, { path: '/tim-maia/azul-da-cor-do-mar/simplificada.html', songKey: 'G', defaultCapo: '2' });
+    const { controller: c } = await start({ [SHAPES_PREFIX + '/tim-maia/azul-da-cor-do-mar/']: item({ 'simplificada.html': { guitar: { capo: 'none' } } }) });
+    await c.idle();
+    expect(params()).toEqual({ capo: '0' });
+    expect(site.toneText(document)).toBe('G');
+  });
+
   it('does nothing while paused', async () => {
     fake = createFakeSite(document, { path: SONG });
     const { controller: c } = await start({ [SHAPES_PREFIX + SONG]: item({ '': { guitar: { key: 1 } } }) }, { enabled: false });

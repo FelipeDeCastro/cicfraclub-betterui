@@ -37,6 +37,8 @@ describe('site model: key, capo and tuning (remember-song-key)', () => {
     expect(site.keySettingsAt(at('/a/b/?keyShape=-7')).key).toBe(5);
     expect(site.keySettingsAt(at('/a/b/?songbookId=9&key=E')).listKey).toBe(true);
     expect(site.keySettingsAt(at('/a/b/?capo=none')).capo).toBe('none');
+    expect(site.keySettingsAt(at('/a/b/?capo=0')).capo).toBe('none'); // live: "Sem capotraste" writes capo=0, its radio is "none"
+    expect(site.keySettingsAt(at('/a/b/?keyShape=0')).key).toBe(0);
   });
 
   it('names the version from the path: "" for the main page', () => {

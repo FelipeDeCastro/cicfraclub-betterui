@@ -3,7 +3,8 @@
 //   and writes ?keyShape=<half steps from the version's original key> (absent at the original).
 // - #capo and #tuning open their menus into #chord-tools-root: radios name="capo" (none, 1..12) and name="tuning"
 //   (default, 1/2, 1, 3/2, 2). A pick applies at once, writes capo= / tuning= (absent at the page's default; a
-//   version can open with its own capo, where "Sem capotraste" writes capo=none) and closes the menu.
+//   version can open with its own capo, where "Sem capotraste" writes capo=0, though its radio's value is "none")
+//   and closes the menu.
 // - Capo and tuning keep the chords' shapes and move the sounding key: the sidebar "Tom" shows the sounding key and
 //   the header [data-anchor="--chord-tone"] reads "C (com forma de Bb)".
 // - The capo row exists on guitar only, the tuning row on guitar and viola.
@@ -57,7 +58,7 @@ export function installFakeKey(doc, { isHydrated, chords, baseChords, songKey = 
     const p = params();
     for (const k of ['keyShape', 'capo', 'tuning']) p.delete(k);
     if (state.shape && !p.has('key')) p.set('keyShape', String(state.shape)); // a list's ?key= already says it (assumed; check live)
-    if (state.capo !== state.defaultCapo) p.set('capo', state.capo);
+    if (state.capo !== state.defaultCapo) p.set('capo', state.capo === 'none' ? '0' : state.capo); // live: "Sem capotraste" is capo=0
     if (state.tuning !== 'default') p.set('tuning', state.tuning);
     const search = p.toString();
     win.history.replaceState(null, '', win.location.pathname + (search ? `?${search}` : ''));
@@ -133,7 +134,8 @@ export function installFakeKey(doc, { isHydrated, chords, baseChords, songKey = 
     const p = params();
     const listKey = p.get('key');
     setShape(listKey ? pitch(listKey) - pitch(state.songKey) : Number(p.get('keyShape') ?? 0));
-    state.capo = p.get('capo') ?? state.defaultCapo;
+    const capo = p.get('capo');
+    state.capo = capo === null ? state.defaultCapo : capo === '0' ? 'none' : capo;
     state.tuning = p.get('tuning') ?? 'default';
     state.menu = null;
     render();

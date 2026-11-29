@@ -247,7 +247,9 @@ const halfSteps = (n) => { const m = ((Math.trunc(n) % 12) + 12) % 12; return m 
 export function keySettingsAt(location) {
   const p = new URLSearchParams(location.search);
   const shift = Number(p.get('keyShape') ?? 0);
-  return { key: Number.isFinite(shift) ? halfSteps(shift) : 0, capo: p.get('capo'), tuning: p.get('tuning'), listKey: p.has('key') };
+  // The URL says "Sem capotraste" as capo=0 while its radio's value is "none" (seen live): use the radio's value.
+  const capo = p.get('capo') === '0' ? 'none' : p.get('capo');
+  return { key: Number.isFinite(shift) ? halfSteps(shift) : 0, capo, tuning: p.get('tuning'), listKey: p.has('key') };
 }
 
 /** The version of a song a path shows: "" for the main page, "simplificada.html", ... (null: not a song). @param {string} pathname */
