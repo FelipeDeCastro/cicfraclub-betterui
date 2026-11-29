@@ -13,6 +13,8 @@ Observed on the live site (2026-11-29, signed in, desktop Chrome, "Three Little 
   - Capo: radios `input[name="capo"]` with values `none`, `1` … `12`, each inside a `label` with a `p` ("2ª casa").
   - Tuning: radios `input[name="tuning"]` with values `default`, `1/2`, `1`, `3/2`, `2` and labels "Padrão", "1/2 tom abaixo", …
   - Picking an option applies it and closes the menu.
+- **Key menu** (seen in the Dev build's live check, 2026-11-29). Clicking the header's key opens a menu in `#chord-tools-root` with "Restaurar", "-1/2 tom", "+1/2 tom", "Ocultar" and a button per key: the original carries `data-original`, the current one `data-selected`. A pick applies at once and the menu stays open; a click outside closes it. Every button there is a key change for learning. While it is open the controller applies nothing (before this fix, a "+1/2 tom" there was undone by the extension).
+- **Rows nest their texts.** Label and value sit in separate wrappers, so a row's value is its last `p`.
 - **Header.** `[data-anchor="--chord-tone"]` reads the key: "A", or "C (com forma de Bb)" once a capo or a tuning moves the sounding key away from the shapes. `[data-anchor="--chord-capo"]` and `[data-anchor="--chord-tuning"]` appear when those are set.
 - **What each control does.**
   - **Key.** One "Aumentar tom" press rewrites every chord (A → A#) and the URL to `?keyShape=1`. `keyShape` counts half steps from the version's original key; it is absent at the original.

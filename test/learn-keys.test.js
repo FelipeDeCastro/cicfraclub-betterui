@@ -41,6 +41,19 @@ describe('learning key, capo and tuning from the sidebar (remember-song-key, des
     expect(onBusy).toHaveBeenLastCalledWith(false);
   });
 
+  it('remembers a key picked in the header\'s key menu, its half steps and its "Restaurar"', async () => {
+    await start();
+    /** @type {HTMLButtonElement} */ (document.querySelector('[data-anchor="--chord-tone"]')).click();
+    const pick = (/** @type {string} */ text) => fake.keyMenuPick(text);
+    pick('C'); await settle();
+    expect((await store.getSong(SONG))?.keys).toEqual({ '': { guitar: { key: 3 } } });
+    pick('+1/2 tom'); await settle();
+    expect((await store.getSong(SONG))?.keys).toEqual({ '': { guitar: { key: 4 } } });
+    pick('Restaurar'); await settle();
+    expect(await store.getSong(SONG)).toBeNull();
+    expect(onSaved).toHaveBeenLastCalledWith({ control: 'key', reset: true, value: 'A' });
+  });
+
   it('remembers a capo and a tuning picked by their labels, each on its own', async () => {
     await start();
     fake.pickKeyOption('capo', '2');

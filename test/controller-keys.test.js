@@ -133,6 +133,19 @@ describe('applying remembered key, capo and tuning (remember-song-key)', () => {
     expect(notify).toHaveBeenCalledWith('noticeKeySaved', 'B');
   });
 
+  it('never undoes a key the user picks in the header\'s key menu (seen live on 2026-11-29)', async () => {
+    fake = createFakeSite(document, { path: SONG, songKey: 'A' });
+    const { controller: c } = await start({ [SHAPES_PREFIX + SONG]: item({ '': { guitar: { key: 2 } } }) });
+    await c.idle();
+    ownClicks = [];
+    fake.keyMenuPick('+1/2 tom');
+    await sleep(40);
+    await c.idle();
+    expect(params()).toEqual({ keyShape: '3' });
+    expect(ownClicks).toEqual([]);
+    expect(area.data[SHAPES_PREFIX + SONG].k[''].guitar.key).toBe(3);
+  });
+
   it('does nothing while paused', async () => {
     fake = createFakeSite(document, { path: SONG });
     const { controller: c } = await start({ [SHAPES_PREFIX + SONG]: item({ '': { guitar: { key: 1 } } }) }, { enabled: false });

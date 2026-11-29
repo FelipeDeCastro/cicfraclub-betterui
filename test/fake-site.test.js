@@ -93,7 +93,7 @@ describe('fake chord diagrams and "Variar" picker', () => {
 describe('fake key, capo and tuning (remember-song-key, design Context)', () => {
   const q = () => new URLSearchParams(location.search);
   const tone = () => document.querySelector('[data-anchor="--chord-tone"]')?.textContent;
-  const sidebarKey = () => document.querySelector('#key p:last-of-type')?.textContent;
+  const sidebarKey = () => [...document.querySelectorAll('#key p')].at(-1)?.textContent;
   const chordNames = () => [...document.querySelectorAll('[data-chords-list] li[data-chord-name]')].map((li) => li.getAttribute('data-chord-name'));
 
   it('transposes on the sidebar "Tom" buttons and writes keyShape to the URL', () => {
@@ -117,7 +117,7 @@ describe('fake key, capo and tuning (remember-song-key, design Context)', () => 
     /** @type {HTMLInputElement} */ (document.querySelector('#chord-tools-root input[name="capo"][value="2"]')).click();
     expect(q().get('capo')).toBe('2');
     expect(document.querySelector('#chord-tools-root input[name="capo"]')).toBeNull();
-    expect(document.querySelector('#capo p:last-of-type')?.textContent).toBe('2ª casa');
+    expect([...document.querySelectorAll('#capo p')].at(-1)?.textContent).toBe('2ª casa');
     expect(tone()).toBe('B (com forma de A)');
     expect(sidebarKey()).toBe('B');
     expect(chordNames()).toEqual(['A', 'Bm', 'D']); // shapes kept
@@ -164,5 +164,34 @@ describe('fake key, capo and tuning (remember-song-key, design Context)', () => 
   it('honours ?key= from a list: the key shown is the list\'s', () => {
     createFakeSite(document, { path: '/bob-marley/three-little-birds/?key=C', songKey: 'A' });
     expect(tone()).toBe('C');
+  });
+});
+
+describe('fake key menu (live 2026-11-29: opened from the header key, closed by a click outside)', () => {
+  const q = () => new URLSearchParams(location.search);
+  const menuButton = (/** @type {string} */ text) => /** @type {HTMLButtonElement | undefined} */ (
+    [...document.querySelectorAll('#chord-tools-root button')].find((b) => b.textContent?.trim() === text));
+
+  it('opens from the header key and offers every key, the original marked', () => {
+    createFakeSite(document, { songKey: 'A' });
+    /** @type {HTMLButtonElement} */ (document.querySelector('[data-anchor="--chord-tone"]')).click();
+    expect(document.querySelector('#chord-tools-root button[data-original]')?.textContent).toBe('A');
+    expect(document.querySelector('#chord-tools-root button[data-selected]')?.textContent).toBe('A');
+    expect(menuButton('+1/2 tom')).toBeDefined();
+    expect(menuButton('Restaurar')).toBeDefined();
+  });
+
+  it('picks a key, steps half tones and restores, staying open; a click outside closes it', () => {
+    createFakeSite(document, { songKey: 'A' });
+    /** @type {HTMLButtonElement} */ (document.querySelector('[data-anchor="--chord-tone"]')).click();
+    menuButton('C')?.click();
+    expect(q().get('keyShape')).toBe('3');
+    menuButton('+1/2 tom')?.click();
+    expect(q().get('keyShape')).toBe('4');
+    menuButton('Restaurar')?.click();
+    expect(q().has('keyShape')).toBe(false);
+    expect(document.querySelector('#chord-tools-root button[data-original]')).not.toBeNull();
+    document.querySelector('pre[data-chord-content]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    expect(document.querySelector('#chord-tools-root button[data-original]')).toBeNull();
   });
 });

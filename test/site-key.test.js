@@ -65,4 +65,21 @@ describe('site model: key, capo and tuning (remember-song-key)', () => {
     site.keyButtons(document)?.increase.click();
     expect(site.toneText(document)).toBe('Bb');
   });
+
+  it('reads a row\'s value, not its label, in the live nesting', () => {
+    createFakeSite(document);
+    expect(site.keyRowValue(document, 'capo')).toBe('Sem capotraste');
+    expect(site.keyRowValue(document, 'tuning')).toBe('Padrão');
+  });
+
+  it('treats every button of the header\'s key menu as a key change, and knows when it is open', () => {
+    createFakeSite(document, { songKey: 'A' });
+    expect(site.isKeyMenuOpen(document, 'key')).toBe(false);
+    /** @type {HTMLButtonElement} */ (document.querySelector('[data-anchor="--chord-tone"]')).click();
+    expect(site.isKeyMenuOpen(document, 'key')).toBe(true);
+    const buttons = [...document.querySelectorAll('#chord-tools-root [data-menu="key-tools"] button')];
+    expect(buttons.length).toBe(16);
+    for (const b of buttons) expect(site.keyControlOf(/** @type {Element} */ (b.firstElementChild ?? b))).toBe('key');
+    expect(site.keyControlOf(/** @type {Element} */ (document.querySelector('[data-anchor="--chord-tone"]')))).toBeNull(); // opening it changes nothing
+  });
 });

@@ -140,6 +140,12 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
     key,
     /** The user presses the sidebar's "Tom" button. */
     keyStep(/** @type {'up'|'down'} */ dir) { userEvent(doc.querySelector(`#key button[aria-label="${dir === 'up' ? 'Aumentar tom' : 'Diminuir tom'}"]`), 'click'); },
+    /** The user opens the header's key menu (if closed) and presses one of its buttons ("C", "+1/2 tom", "Restaurar"). */
+    keyMenuPick(/** @type {string} */ text) {
+      if (!doc.querySelector('#chord-tools-root button[data-original]')) userEvent(doc.querySelector('[data-anchor="--chord-tone"]'), 'click');
+      const button = [...doc.querySelectorAll('#chord-tools-root [data-menu="key-tools"] button')].find((b) => b.textContent?.trim() === text);
+      userEvent(button?.querySelector('span, p') ?? null, 'click');
+    },
     /** The user opens "Capotraste" or "Afinação" and picks an option, by its label (as a real click lands). */
     pickKeyOption(/** @type {'capo'|'tuning'} */ row, /** @type {string} */ value) {
       if (!doc.querySelector(`#chord-tools-root input[name="${row}"]`)) userEvent(doc.getElementById(row), 'click');

@@ -128,7 +128,7 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
   /** The key settings to apply to this page: its version and instrument, only while nobody else is at the controls. */
   const pendingKeys = () => {
     if (!shapesOn() || !song.loaded || keyBusy) return [];
-    if (!applyingKeys && (isKeyMenuOpen(doc, 'capo') || isKeyMenuOpen(doc, 'tuning'))) return [];
+    if (!applyingKeys && (isKeyMenuOpen(doc, 'capo') || isKeyMenuOpen(doc, 'tuning') || isKeyMenuOpen(doc, 'key'))) return [];
     const version = versionOf(location.pathname);
     const inst = instrument(doc);
     if (version === null || !inst) return [];

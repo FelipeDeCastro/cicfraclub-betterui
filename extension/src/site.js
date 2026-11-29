@@ -213,8 +213,11 @@ export function keyButtons(doc) {
 /** The "Capotraste" or "Afinação" row, which opens its menu. @param {Document} doc @param {'capo' | 'tuning'} row */
 export const keyRow = (doc, row) => /** @type {HTMLElement | null} */ (doc.querySelector(`button#${row}`));
 
-/** @param {Document} doc @param {'capo' | 'tuning'} row */
-export const isKeyMenuOpen = (doc, row) => !!doc.querySelector(KEY_MENU(row));
+/** The header key's menu (every key, "+1/2 tom", "Restaurar"): its original key carries data-original. */
+const KEY_PICKER = '#chord-tools-root button[data-original]';
+
+/** Whether the "Capotraste", "Afinação" or header key menu is open. @param {Document} doc @param {'capo' | 'tuning' | 'key'} row */
+export const isKeyMenuOpen = (doc, row) => !!doc.querySelector(row === 'key' ? KEY_PICKER : KEY_MENU(row));
 
 /** @param {Document} doc @param {'capo' | 'tuning'} row @param {string} value @returns {HTMLInputElement | null} */
 export const keyOption = (doc, row, value) =>
@@ -246,13 +249,15 @@ export function versionOf(pathname) {
 }
 
 /**
- * The setting a click changes: a "Tom" button, or a capo/tuning option (the radio or its label). Opening a menu
- * changes nothing.
+ * The setting a click changes: a "Tom" button or a button of the header key's menu, or a capo/tuning option (the
+ * radio or its label). Opening a menu changes nothing.
  * @param {Element} el @returns {KeyControl | null}
  */
 export function keyControlOf(el) {
   if (el.closest(`${KEY_ROW} ${INCREASE}, ${KEY_ROW} ${DECREASE}`)) return 'key';
   if (!el.closest('#chord-tools-root')) return null;
+  // Any button of the header key's menu: a key, "+1/2 tom", "-1/2 tom", "Restaurar" (seen live on 2026-11-29).
+  if (el.closest('button') && el.closest('#chord-tools-root > *')?.querySelector('button[data-original]')) return 'key';
   const input = el instanceof HTMLInputElement ? el : el.closest('li')?.querySelector('input[type="radio"]');
   const name = input?.getAttribute('name');
   return name === 'capo' || name === 'tuning' ? name : null;
@@ -262,7 +267,7 @@ export function keyControlOf(el) {
 export const toneText = (doc) => doc.querySelector('[data-anchor="--chord-tone"]')?.textContent?.trim() ?? null;
 
 /** What a "Capotraste" or "Afinação" row shows now ("2ª casa", "Padrão"). @param {Document} doc @param {'capo' | 'tuning'} row */
-export const keyRowValue = (doc, row) => keyRow(doc, row)?.querySelector('p:last-of-type')?.textContent?.trim() ?? null;
+export const keyRowValue = (doc, row) => [...(keyRow(doc, row)?.querySelectorAll('p') ?? [])].at(-1)?.textContent?.trim() ?? null;
 
 /** The key the chords are played in: "Bb" in "C (com forma de Bb)", else the whole key line. @param {Document} doc */
 export function shapeKeyText(doc) {

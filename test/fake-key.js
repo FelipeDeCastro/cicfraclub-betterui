@@ -7,6 +7,9 @@
 // - Capo and tuning keep the chords' shapes and move the sounding key: the sidebar "Tom" shows the sounding key and
 //   the header [data-anchor="--chord-tone"] reads "C (com forma de Bb)".
 // - The capo row exists on guitar only, the tuning row on guitar and viola.
+// - The header's key ([data-anchor="--chord-tone"]) opens a key menu into #chord-tools-root: "Restaurar", "-1/2 tom",
+//   "+1/2 tom", "Ocultar" and a button per key from the original (data-original) on, the current one data-selected.
+//   A pick applies at once and the menu stays open. A click outside any menu closes the open one.
 // - ?key=C (lists) sets the key shown. Nothing is saved: a song change brings the version's defaults back.
 
 const FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
@@ -38,7 +41,7 @@ export function installFakeKey(doc, { isHydrated, chords, baseChords, songKey = 
   const rows = /** @type {HTMLElement} */ (doc.querySelector('[data-fake="key-tools"]'));
   const header = /** @type {HTMLElement} */ (doc.querySelector('[data-fake="song-header"]'));
   const root = /** @type {HTMLElement} */ (doc.getElementById('chord-tools-root'));
-  const state = { songKey, defaultCapo, shape: 0, capo: defaultCapo, tuning: 'default', menu: /** @type {null | 'capo' | 'tuning'} */ (null) };
+  const state = { songKey, defaultCapo, shape: 0, capo: defaultCapo, tuning: 'default', menu: /** @type {null | 'capo' | 'tuning' | 'key'} */ (null) };
 
   const params = () => new URLSearchParams(win.location.search);
   const has = (/** @type {'capo' | 'tuning'} */ row) => row === 'capo' ? chords.state.instrument === 'guitar' : ['guitar', 'viola'].includes(chords.state.instrument);
@@ -61,14 +64,23 @@ export function installFakeKey(doc, { isHydrated, chords, baseChords, songKey = 
 
   function render() {
     const tone = shapeKey() === soundingKey() ? FLATS[shapeKey()] : `${FLATS[soundingKey()]} (com forma de ${FLATS[shapeKey()]})`;
-    rows.innerHTML = `<li><div id="key" data-anchor="--key"><p>Tom</p><button aria-label="Diminuir tom"></button><p>${FLATS[soundingKey()]}</p><button aria-label="Aumentar tom"></button></div></li>`
-      + (has('capo') ? `<li><button id="capo" data-anchor="--capo"><p>Capotraste</p><p>${capoLabel()}</p></button></li>` : '')
-      + (has('tuning') ? `<li><button id="tuning" data-anchor="--tuning"><p>Afinação</p><p>${tuningLabel()}</p></button></li>` : '');
+    // Nested like the live markup: each label and value sits in its own wrapper.
+    rows.innerHTML = `<li><div id="key" data-anchor="--key"><div><p>Tom</p></div><div><button aria-label="Diminuir tom"></button><p>${FLATS[soundingKey()]}</p><button aria-label="Aumentar tom"></button></div></div></li>`
+      + (has('capo') ? `<li><button id="capo" data-anchor="--capo"><div><p>Capotraste</p></div><span><p>${capoLabel()}</p></span></button></li>` : '')
+      + (has('tuning') ? `<li><button id="tuning" data-anchor="--tuning"><div><p>Afinação</p></div><span><p>${tuningLabel()}</p></span></button></li>` : '');
     header.innerHTML = `<span>Tom :</span><button type="button" data-anchor="--chord-tone">${tone}</button>`
       + (state.tuning !== 'default' ? `<span>Afinação :</span><button type="button" data-anchor="--chord-tuning">${tuningLabel()}</button>` : '')
       + (state.capo !== 'none' ? `<span>Capotraste :</span><button type="button" data-anchor="--chord-capo">${capoLabel()}</button>` : '');
     root.querySelector('[data-menu="key-tools"]')?.remove();
     if (!state.menu) return;
+    if (state.menu === 'key') {
+      const keys = Array.from({ length: 12 }, (_, i) => mod(pitch(state.songKey) + i));
+      root.insertAdjacentHTML('beforeend', `<div data-menu="key-tools" data-visible="true"><div>`
+        + ['Restaurar', '-1/2 tom', '+1/2 tom', 'Ocultar'].map((label) => `<button data-variant="neutral-clear"><span>${label}</span></button>`).join('')
+        + keys.map((k, i) => `<button data-radius="small"${i === 0 ? ' data-original="true"' : ''}${k === shapeKey() ? ' data-selected="true"' : ''}><p>${FLATS[k]}</p></button>`).join('')
+        + '</div></div>');
+      return;
+    }
     const options = state.menu === 'capo'
       ? CAPOS.map((v) => [v, v === 'none' ? 'Sem capotraste' : `${v}ª casa`])
       : TUNINGS.map(([v, label]) => [v, label]);
@@ -94,11 +106,23 @@ export function installFakeKey(doc, { isHydrated, chords, baseChords, songKey = 
     }
     const row = /** @type {'capo' | 'tuning' | undefined} */ (t.closest('#capo, #tuning')?.id);
     if (row) { state.menu = state.menu === row ? null : row; render(); return; }
+    if (t.closest('[data-anchor="--chord-tone"]')) { state.menu = 'key'; render(); return; }
+    const inKeyMenu = state.menu === 'key' && t.closest('[data-menu="key-tools"] button');
+    if (inKeyMenu) {
+      const label = inKeyMenu.textContent?.trim() ?? '';
+      if (label === 'Ocultar') state.menu = null;
+      else if (label === 'Restaurar') setShape(0);
+      else if (label === '+1/2 tom' || label === '-1/2 tom') setShape(state.shape + (label.startsWith('+') ? 1 : -1));
+      else setShape(pitch(label) - pitch(state.songKey));
+      writeUrl(); render(); return;
+    }
     if (t instanceof HTMLInputElement && t.closest('[data-menu="key-tools"]') && (t.name === 'capo' || t.name === 'tuning')) {
       state[t.name] = t.value;
       state.menu = null;
       writeUrl(); render();
+      return;
     }
+    if (state.menu && !t.closest('#chord-tools-root')) { state.menu = null; render(); } // a click outside closes it
   });
 
   /** Reads the page's URL on load, like the site (keyShape, capo, tuning, and a list's key). */
