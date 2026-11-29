@@ -15,6 +15,7 @@ describe('content.css', () => {
   it('hides the menu and the chord picker while the extension works them', () => {
     expect(rule('html[data-cbu-applying] #chord-tools-root')).toContain('visibility: hidden');
     expect(rule('html[data-cbu-applying] #chord-modal-root')).toContain('visibility: hidden');
+    expect(css).not.toMatch(/#modal-root/); // the site's ad and sign-in prompts are never hidden (respect-split-ad-gate)
   });
 
   it('on a fresh load, hides the chord diagrams too until their shapes are in place', () => {

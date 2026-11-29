@@ -139,4 +139,43 @@ describe('the column split and the site\'s gate', () => {
       expect(site.isSplitApplied(document)).toBe(true);
     });
   });
+
+  describe('when the site asks for an ad anyway (design D4)', () => {
+    // The hint says subscriber, but the site never confirms it: after subscriberCheckMs the extension picks and the
+    // site answers with its prompt.
+    const gatedSite = () => createFakeSite(document, { path: SONG, subscriberCheckMs: 60_000, songKey: 'A' });
+
+    it('stops after the prompt: one pick per page, the song shown, the menu closed, the prompt left alone', async () => {
+      fake = gatedSite();
+      await start({ [SHAPES_PREFIX + SONG]: { u: Date.now(), i: {}, k: { '': { guitar: { capo: '2' } } } } }, { settle: false });
+      await sleep(450);
+      await controller?.idle();
+      expect(fake.state.promptsShown).toBe(1);
+      expect(site.splitPrompt(document)).not.toBeNull(); // untouched
+      expect(site.isMenuGone(document)).toBe(true);
+      expect(document.documentElement.hasAttribute(PENDING_ATTR)).toBe(false);
+      expect(new URLSearchParams(location.search).get('capo')).toBe('2'); // key settings still applied (D8)
+      fake.closePrompt();
+      fake.goToSong('/djavan/samurai/');
+      await sleep(150);
+      await controller?.idle();
+      expect(fake.state.promptsShown).toBe(1); // no more picks on this document
+      expect(site.isSplitApplied(document)).toBe(false);
+    });
+
+    it('applies again on the next song once the user watched the ad', async () => {
+      fake = gatedSite();
+      await start({}, { settle: false });
+      await sleep(450);
+      await controller?.idle();
+      expect(fake.state.promptsShown).toBe(1);
+      fake.watchAd();
+      await sleep(60);
+      fake.goToSong('/djavan/samurai/');
+      await sleep(150);
+      await controller?.idle();
+      expect(site.isSplitApplied(document)).toBe(true);
+      expect(fake.state.promptsShown).toBe(1);
+    });
+  });
 });

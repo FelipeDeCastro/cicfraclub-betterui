@@ -224,8 +224,11 @@ export function startController({
     if (!active()) return false;
     const access = splitAccess(doc);
     if (access === 'locked') return false;
-    return access === 'pass' || subscriberSettled();
+    if (access === 'pass') return true; // also after a prompt: the user watched the ad
+    return !gated && subscriberSettled();
   };
+  /** The site answered a pick with its prompt on this document: no more picks until the pass (design D4). */
+  let gated = false;
   // A subscriber's split waits for the site's own check (design D2): `data-sponsor` starts as a hint from cookies, and
   // the site sets it again once its subscription request answers. Picking before that brings up the ad prompt.
   let sponsorConfirmed = false;
@@ -270,13 +273,18 @@ export function startController({
     attempts.set(key, (attempts.get(key) ?? 0) + 1);
     hide();
     running = (async () => {
-      /** @type {'applied' | 'not-ready' | 'failed'} */
+      /** @type {import('./apply.js').ApplyResult} */
       let result = 'applied';
       try {
         // The split first, then key, capo and tuning, then the shapes (their chord names follow the key); the song is
         // shown once all are in place.
         if (splitWanted()) {
           result = await applySplit(doc, prefs.current, timing, { onReady: () => { if (!pendingKeys().length && !pending().length) reveal(); } });
+          if (result === 'gated') {
+            // Nothing more to do for the split on this page; key settings and shapes still apply (design D8).
+            gated = true;
+            result = 'applied';
+          }
         }
         const keysToApply = result === 'applied' ? pendingKeys() : [];
         if (keysToApply.length) {

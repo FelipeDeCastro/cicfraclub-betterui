@@ -1,6 +1,6 @@
 // @ts-check
 // Applies the remembered split through the site's own menu, out of sight (design D1, D3, D5, D6).
-import { checkedSplit, isMenuGone, isMenuOpen, isSplitApplied, splitButton, splitRadio, stepper } from './site.js';
+import { checkedSplit, isMenuGone, isMenuOpen, isSplitApplied, splitButton, splitPrompt, splitRadio, stepper } from './site.js';
 
 /** On <html> while the extension works the site's menu: the menu is hidden. */
 export const APPLYING_ATTR = 'data-cbu-applying';
@@ -9,7 +9,7 @@ export const APPLYING_ATTR = 'data-cbu-applying';
  * @typedef {{ pollMs: number, menuTimeoutMs: number, stepTimeoutMs: number, openRetryMs?: number }} ApplyTiming
  * openRetryMs: how long a click on "Dividir em colunas" may go unanswered before it is clicked again.
  */
-/** @typedef {'applied' | 'not-ready' | 'failed'} ApplyResult */
+/** @typedef {'applied' | 'not-ready' | 'failed' | 'gated'} ApplyResult 'gated': the site answered with its ad or sign-in prompt */
 
 /** @type {ApplyTiming} */
 export const APPLY_TIMING = { pollMs: 16, menuTimeoutMs: 1000, stepTimeoutMs: 500, openRetryMs: 250 };
@@ -72,7 +72,9 @@ export async function applySplit(doc, prefs, timing = APPLY_TIMING, { onReady } 
       const radio = splitRadio(doc, 'normal');
       if (!radio) return 'failed';
       radio.click(); // checks it and fires input + change, like the user's click
-      if (!(await until(() => isSplitApplied(doc), menuTimeoutMs, pollMs))) return 'failed';
+      // The site may answer with its ad or sign-in prompt instead (respect-split-ad-gate, design D4): leave it alone.
+      if (!(await until(() => isSplitApplied(doc) || !!splitPrompt(doc), menuTimeoutMs, pollMs))) return 'failed';
+      if (!isSplitApplied(doc)) return 'gated';
     }
     // The site starts closing the menu ~160 ms after the pick; step now, reopening only if it closed.
     let reopens = 0;
