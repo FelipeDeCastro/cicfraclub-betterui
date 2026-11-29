@@ -195,3 +195,117 @@ describe('fake key menu (live 2026-11-29: opened from the header key, closed by 
     expect(document.querySelector('#chord-tools-root button[data-original]')).toBeNull();
   });
 });
+
+// The gate on "Dividir em colunas" observed on 2026-11-29 (respect-split-ad-gate, design Context).
+describe('fake "Dividir em colunas" ad gate', () => {
+  const PASS = 'cifraclub:fullscreen-rewarded-unlock';
+  const prompt = () => document.querySelector('#modal-root [aria-modal="true"]');
+  const wait = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
+
+  it('answers a free account\'s pick with the ad prompt and changes nothing else', async () => {
+    const fake = createFakeSite(document, { subscriber: false });
+    expect(document.documentElement.hasAttribute('data-sponsor')).toBe(false);
+    fake.pickSplit('normal');
+    await wait(40);
+    expect(prompt()?.textContent).toContain('Assista um anúncio rápido e ative agora, de graça.');
+    expect(prompt()?.textContent).toContain('Ativar de graça — ver 1 anúncio');
+    expect(fake.state.promptsShown).toBe(1);
+    expect(site.isSplitApplied(document)).toBe(false);
+    expect(site.checkedSplit(document)).toBe('none');
+    expect(site.isMenuOpen(document)).toBe(true); // the menu stays open behind the prompt
+  });
+
+  it('never gates "Não dividir"', async () => {
+    const fake = createFakeSite(document, { subscriber: false });
+    fake.pickSplit('none');
+    await wait(40);
+    expect(prompt()).toBeNull();
+    expect(fake.state.promptsShown).toBe(0);
+  });
+
+  it('answers a signed-out pick with a sign-in dialog', async () => {
+    const fake = createFakeSite(document, { subscriber: false, signedIn: false });
+    fake.pickSplit('normal');
+    await wait(0);
+    expect(prompt()).not.toBeNull();
+    expect(prompt()?.textContent).not.toContain('anúncio');
+    expect(fake.state.promptsShown).toBe(1);
+    expect(site.isSplitApplied(document)).toBe(false);
+  });
+
+  it('lets the split through with the 24-hour pass, which the page can read', async () => {
+    const fake = createFakeSite(document, { subscriber: false, pass: true });
+    expect(document.cookie).toContain(`${PASS}=true`);
+    fake.pickSplit('normal');
+    await wait(0);
+    expect(prompt()).toBeNull();
+    expect(site.isSplitApplied(document)).toBe(true);
+  });
+
+  it('forgets the pass of a previous page unless asked for one', () => {
+    createFakeSite(document, { subscriber: false, pass: true });
+    createFakeSite(document, { subscriber: false });
+    expect(document.cookie).not.toContain(PASS);
+  });
+
+  it('lets a subscriber through by default, with data-sponsor on <html>', async () => {
+    const fake = createFakeSite(document);
+    expect(document.documentElement.hasAttribute('data-sponsor')).toBe(true);
+    fake.pickSplit('normal');
+    await wait(0);
+    expect(prompt()).toBeNull();
+    expect(site.isSplitApplied(document)).toBe(true);
+  });
+
+  it('prompts a subscriber whose pick comes before the subscription check, and re-sets data-sponsor when it ends', async () => {
+    const fake = createFakeSite(document, { subscriberCheckMs: 30 });
+    expect(document.documentElement.hasAttribute('data-sponsor')).toBe(true); // the head script's early hint
+    /** @type {string[]} */
+    const seen = [];
+    const observer = new MutationObserver((records) => records.forEach((r) => seen.push(/** @type {string} */ (r.attributeName))));
+    observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-sponsor'] });
+    fake.pickSplit('normal');
+    await wait(0);
+    expect(fake.state.promptsShown).toBe(1);
+    expect(site.isSplitApplied(document)).toBe(false);
+    await wait(40);
+    observer.disconnect();
+    expect(seen).toEqual(['data-sponsor']);
+    fake.closePrompt();
+    expect(prompt()).toBeNull();
+    fake.pickSplit('normal');
+    await wait(0);
+    expect(site.isSplitApplied(document)).toBe(true);
+    expect(fake.state.promptsShown).toBe(1);
+  });
+
+  it('can show the prompt a moment after the pick, like the live site loading it', async () => {
+    const fake = createFakeSite(document, { subscriber: false, promptDelayMs: 20 });
+    fake.pickSplit('normal');
+    await wait(0);
+    expect(prompt()).toBeNull();
+    await wait(30);
+    expect(prompt()).not.toBeNull();
+    expect(fake.state.promptsShown).toBe(1);
+  });
+
+  it('sets the pass and splits once the user watches the ad', async () => {
+    const fake = createFakeSite(document, { subscriber: false });
+    fake.pickSplit('normal');
+    await wait(0);
+    fake.watchAd();
+    expect(prompt()).toBeNull();
+    expect(document.cookie).toContain(`${PASS}=true`);
+    expect(site.isSplitApplied(document)).toBe(true);
+  });
+
+  it('keeps the prompt across an in-site song change only until it is closed', async () => {
+    const fake = createFakeSite(document, { subscriber: false });
+    fake.pickSplit('normal');
+    await wait(0);
+    fake.goToSong('/djavan/samurai/');
+    expect(prompt()).not.toBeNull();
+    fake.closePrompt();
+    expect(prompt()).toBeNull();
+  });
+});
