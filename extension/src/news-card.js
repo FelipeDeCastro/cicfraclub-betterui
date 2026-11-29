@@ -9,6 +9,8 @@ const HOST_ID = 'cbu-news';
 const EDGE_PX = 24;
 const BAR_GAP_PX = 16;
 const CARD_WIDTH_PX = 360;
+/** Narrower than this, the sidebar is collapsed to icons (74 px live) and can't hold the card. */
+const MIN_SIDEBAR_PX = 280;
 const EXIT_MS = 300;
 const LIST_BAR = 'nav[data-list-mode]';
 
@@ -76,9 +78,9 @@ export function startNewsCard({ doc, store, t, openPage, delayMs = 600 }) {
     const above = bar && bar.height > 0 && win ? Math.round(win.innerHeight - bar.top) + BAR_GAP_PX : 0;
     cardEl.style.bottom = `${Math.max(EDGE_PX, above)}px`;
     // Over the bottom of the sidebar, so it never covers the song, split or not (design D4).
-    // Without a visible sidebar, the bottom-right corner.
+    // Without a sidebar wide enough for it (hidden, or collapsed to icons), the bottom-right corner.
     const aside = sidebar(doc)?.getBoundingClientRect();
-    if (aside && aside.width > 0) {
+    if (aside && aside.width >= MIN_SIDEBAR_PX) {
       cardEl.style.left = `${Math.round(aside.left)}px`;
       cardEl.style.right = 'auto';
       cardEl.style.width = `${Math.round(Math.min(CARD_WIDTH_PX, aside.width))}px`;

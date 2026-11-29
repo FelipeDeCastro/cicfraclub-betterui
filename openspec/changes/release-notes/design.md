@@ -40,7 +40,7 @@
 
 ### D4. The page card
 Rendered by the content script in a shadow root (like `notice.js`):
-- **Where.** Fixed over the bottom of the sidebar, as wide as the sidebar (at most 360 px), so it never covers the song, split or not (the bottom-right corner covered the last column of a split song; checked live 2026-11-29). Without a visible sidebar it falls back to the bottom-right corner. The list bar (`nav[data-list-mode]`) floats above the window's edge, so the card sits 16 px above the bar's top.
+- **Where.** Fixed over the bottom of the sidebar, as wide as the sidebar (at most 360 px), so it never covers the song, split or not (the bottom-right corner covered the last column of a split song; checked live 2026-11-29). When the sidebar is hidden or collapsed to icons (74 px live; anything under 280 px), it falls back to the bottom-right corner: there is no free space then, and the card is shown once and closes with one click. The list bar (`nav[data-list-mode]`) floats above the window's edge, so the card sits 16 px above the bar's top.
 - **When.** Only on song pages, after the song is shown: never while `data-cbu-pending` or `data-cbu-arriving` is set, so it doesn't compete with the fade-in.
 - **Contents.**
   - A line with the extension's icon and "Extensão Cifra Club Better UI" above the title, so the card isn't taken for Cifra Club's own news (Felipe, 2026-11-29).

@@ -109,9 +109,12 @@ describe('news card on the first song page', () => {
     expect(await eventually(() => /** @type {HTMLElement} */ (card()).style.left === '24px')).toBe(true);
   });
 
-  it('falls back to the bottom-right corner when the sidebar is hidden', async () => {
+  it.each([
+    ['hidden', 0],
+    ['collapsed to icons (live: 74 px)', 74],
+  ])('falls back to the bottom-right corner when the sidebar is %s', async (_, width) => {
     const aside = /** @type {HTMLElement} */ (document.querySelector('aside'));
-    aside.getBoundingClientRect = () => /** @type {DOMRect} */ ({ left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON() {} });
+    aside.getBoundingClientRect = () => /** @type {DOMRect} */ ({ left: 24, top: 64, width, height: 900, right: 24 + width, bottom: 964, x: 24, y: 64, toJSON() {} });
     start();
     await eventually(() => !!card());
     const style = /** @type {HTMLElement} */ (card()).style;
