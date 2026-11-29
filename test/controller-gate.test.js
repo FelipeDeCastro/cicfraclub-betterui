@@ -36,14 +36,14 @@ describe('the column split and the site\'s gate', () => {
     clearPass();
   });
 
-  /** @param {Record<string, unknown>} [stored] */
-  async function start(stored = {}) {
+  /** @param {Record<string, unknown>} [stored] @param {{ settle?: boolean }} [options] */
+  async function start(stored = {}, { settle = true } = {}) {
     const area = createFakeStorageArea({ [STORAGE_KEY]: { schema: 1, enabled: true, split: 'normal', height: null, width: null }, ...stored });
     const prefs = await createPrefs(area);
     notify = vi.fn();
-    controller = startController({ doc: document, prefs, shapes: createShapesStore(area), isUserEvent, timing: /** @type {any} */ (FAST), notify });
-    await sleep(10);
-    await controller.idle();
+    const t0 = Date.now();
+    controller = startController({ doc: document, prefs, shapes: createShapesStore(area), isUserEvent, timing: /** @type {any} */ (FAST), notify, sinceNavigation: () => Date.now() - t0 });
+    if (settle) { await sleep(10); await controller.idle(); }
     return controller;
   }
 
@@ -83,8 +83,10 @@ describe('the column split and the site\'s gate', () => {
   });
 
   it('applies the split for a subscriber', async () => {
-    fake = createFakeSite(document, { path: SONG });
+    fake = createFakeSite(document, { path: SONG, subscriberCheckMs: 20 });
     await start();
+    await sleep(60);
+    await controller?.idle();
     expect(site.isSplitApplied(document)).toBe(true);
     expect(fake.state.promptsShown).toBe(0);
   });
@@ -96,5 +98,45 @@ describe('the column split and the site\'s gate', () => {
     expect(site.diagramMount(document, 'Bm')).toBe('X 2 4 2 3 2');
     expect(site.isSplitApplied(document)).toBe(false);
     expect(fake.state.promptsShown).toBe(0);
+  });
+
+  describe('a subscriber on a full page load (design D2)', () => {
+    it('waits for the site\'s own check before picking, never prompts, never hides the song while waiting', async () => {
+      fake = createFakeSite(document, { path: SONG, subscriberCheckMs: 100 }); // data-sponsor is only the hint until then
+      await start({}, { settle: false });
+      await sleep(60);
+      expect(site.isSplitApplied(document)).toBe(false);
+      expect(ownClicks).not.toContain('full-screen');
+      expect(everHidden).toBe(false);
+      await sleep(120);
+      await controller?.idle();
+      expect(site.isSplitApplied(document)).toBe(true);
+      expect(fake.state.promptsShown).toBe(0);
+    });
+
+    it('applies after subscriberCheckMs when no confirmation comes (the check answered before the extension started)', async () => {
+      fake = createFakeSite(document, { path: SONG }); // known at once: no later data-sponsor change
+      await start({}, { settle: false });
+      await sleep(150);
+      expect(site.isSplitApplied(document)).toBe(false);
+      await sleep(250);
+      await controller?.idle();
+      expect(site.isSplitApplied(document)).toBe(true);
+      expect(fake.state.promptsShown).toBe(0);
+    });
+
+    it('keeps the no-jump path on in-site song changes once confirmed', async () => {
+      fake = createFakeSite(document, { path: SONG, subscriberCheckMs: 30 });
+      await start({}, { settle: false });
+      await sleep(80);
+      await controller?.idle();
+      expect(site.isSplitApplied(document)).toBe(true);
+      fake.goToSong('/djavan/samurai/');
+      await Promise.resolve();
+      expect(document.documentElement.hasAttribute('data-cbu-arriving')).toBe(true);
+      await sleep(80);
+      await controller?.idle();
+      expect(site.isSplitApplied(document)).toBe(true);
+    });
   });
 });

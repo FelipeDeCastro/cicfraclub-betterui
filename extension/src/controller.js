@@ -2,7 +2,7 @@
 // Watches for song pages and re-applies the remembered split, key settings and chord shapes; learns the user's picks
 // (design D4, D5, D15, D16; remember-chord-shapes D4, D5; remember-song-key D3-D6).
 import { applySplit, APPLY_TIMING } from './apply.js';
-import { startLearning } from './learn.js';
+import { nextFrame, startLearning } from './learn.js';
 import { applyKeySteps, KEY_NOTICES, pendingKeySteps, startKeyLearning } from './keys.js';
 import { applyShapes, pendingShapes, startShapeLearning } from './shapes.js';
 import { songKeyOf } from './shapes-store.js';
@@ -20,15 +20,17 @@ export const ARRIVING_ATTR = 'data-cbu-arriving';
 /**
  * @typedef {import('./apply.js').ApplyTiming & {
  *   retryDelayMs: number, maxAttempts: number,
- *   settleMs: number, leaveTimeoutMs: number, noticeBurstMs: number,
+ *   settleMs: number, leaveTimeoutMs: number, noticeBurstMs: number, subscriberCheckMs?: number,
  * }} Timing
  * settleMs: how long a new song waits for the site to reset the split before it is shown as is.
  * leaveTimeoutMs: how long the current song stays faded out if no navigation follows the click.
  * noticeBurstMs: column-size presses closer together than this get one notice.
+ * subscriberCheckMs: from navigation start, how long a subscriber's split waits for the site's own subscription check
+ *   (respect-split-ad-gate, design D2); after that it is taken as settled.
  */
 
 /** @type {Timing} */
-export const TIMING = { ...APPLY_TIMING, retryDelayMs: 300, maxAttempts: 5, settleMs: 250, leaveTimeoutMs: 1500, noticeBurstMs: 600 };
+export const TIMING = { ...APPLY_TIMING, retryDelayMs: 300, maxAttempts: 5, settleMs: 250, leaveTimeoutMs: 1500, noticeBurstMs: 600, subscriberCheckMs: 6000 };
 
 /** @param {Event} event */
 const isTrusted = (event) => event.isTrusted;
@@ -41,12 +43,17 @@ const isTrusted = (event) => event.isTrusted;
  *   timing?: Timing,
  *   isAlive?: () => boolean,
  *   shapes?: import('./shapes-store.js').ShapesStore,
+ *   sinceNavigation?: () => number,
  *   notify?: (messageKey: 'noticeSplitSaved' | 'noticeNoSplitSaved' | 'noticeSizeSaved' | 'noticeShapeSaved' | 'noticeShapeReset'
  *     | typeof KEY_NOTICES[keyof typeof KEY_NOTICES][keyof typeof KEY_NOTICES['key']], sub?: string) => void,
  * }} options
  * isAlive: false once the extension was reloaded, updated or removed under this tab; the controller then stops.
+ * sinceNavigation: milliseconds since the page started loading (performance.now on the page).
  */
-export function startController({ doc, prefs, isUserEvent = isTrusted, timing = TIMING, isAlive = () => true, shapes, notify = () => {} }) {
+export function startController({
+  doc, prefs, isUserEvent = isTrusted, timing = TIMING, isAlive = () => true, shapes, notify = () => {},
+  sinceNavigation = () => performance.now(),
+}) {
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let sizeNotice;
   // Confirm what was saved, like the site's own notice (design D18); a burst of size presses gets one.
@@ -213,7 +220,30 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
    * A split is remembered and the site will let it through: never pick it when the site would answer with its ad or
    * sign-in prompt (respect-split-ad-gate, design D1). The pass is read on every check, so its expiry is noticed.
    */
-  const splitOn = () => active() && splitAccess(doc) !== 'locked';
+  const splitOn = () => {
+    if (!active()) return false;
+    const access = splitAccess(doc);
+    if (access === 'locked') return false;
+    return access === 'pass' || subscriberSettled();
+  };
+  // A subscriber's split waits for the site's own check (design D2): `data-sponsor` starts as a hint from cookies, and
+  // the site sets it again once its subscription request answers. Picking before that brings up the ad prompt.
+  let sponsorConfirmed = false;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let sponsorTimer;
+  const subscriberSettled = () => {
+    if (sponsorConfirmed) return true;
+    const left = (timing.subscriberCheckMs ?? 0) - sinceNavigation();
+    if (left <= 0) return true; // the check answered before the extension started, or never will
+    clearTimeout(sponsorTimer);
+    sponsorTimer = setTimeout(schedule, left + 1);
+    return false;
+  };
+  const sponsorWatch = new MutationObserver(() => {
+    sponsorConfirmed = true;
+    nextFrame().then(schedule); // React applies the subscription in the same task: act one frame later
+  });
+  sponsorWatch.observe(root, { attributes: true, attributeFilter: ['data-sponsor'] });
   const splitWanted = () => splitOn() && !isSplitApplied(doc);
   const wanted = () => isSongPage(doc) && (splitWanted() || pendingKeys().length > 0 || pending().length > 0);
   /** Song changes fade out and in when something is to be applied (a split, or shapes for some songs). */
@@ -338,6 +368,8 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
     clearTimeout(settleTimer);
     clearTimeout(sizeNotice);
     observer.disconnect();
+    sponsorWatch.disconnect();
+    clearTimeout(sponsorTimer);
     doc.removeEventListener('click', onClick, true);
     stopPrefs();
     stopLearning();
