@@ -167,7 +167,7 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
      * The new song arrives. With staleMs, it is first drawn with the old split, then reset (live site: ~30 ms).
      * With keepSplit, the site keeps the split (in case Cifra Club ever remembers it itself).
      */
-    goToSong(/** @type {string} */ songPath, { staleMs = 0, keepSplit = false, lostClicksMs = 0, chords: nextChords = undefined, instrument = undefined, songKey: nextKey = undefined, defaultCapo: nextCapo = undefined } = {}) {
+    goToSong(/** @type {string} */ songPath, /** @type {{ staleMs?: number, keepSplit?: boolean, lostClicksMs?: number, chords?: string[], instrument?: 'guitar' | 'ukulele', songKey?: string, defaultCapo?: string }} */ { staleMs = 0, keepSplit = false, lostClicksMs = 0, chords: nextChords = undefined, instrument = undefined, songKey: nextKey = undefined, defaultCapo: nextCapo = undefined } = {}) {
       doc.defaultView?.history.pushState(null, '', songPath);
       state.mountingUntil = Date.now() + lostClicksMs;
       chords.reset({ chords: nextChords, instrument });

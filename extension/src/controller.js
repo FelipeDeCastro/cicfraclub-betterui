@@ -1,11 +1,12 @@
 // @ts-check
-// Watches for song pages and re-applies the remembered split and chord shapes; learns the user's picks
-// (design D4, D5, D15, D16; remember-chord-shapes D4, D5).
+// Watches for song pages and re-applies the remembered split, key settings and chord shapes; learns the user's picks
+// (design D4, D5, D15, D16; remember-chord-shapes D4, D5; remember-song-key D3-D6).
 import { applySplit, APPLY_TIMING } from './apply.js';
 import { startLearning } from './learn.js';
+import { applyKeySteps, KEY_NOTICES, pendingKeySteps, startKeyLearning } from './keys.js';
 import { applyShapes, pendingShapes, startShapeLearning } from './shapes.js';
 import { songKeyOf } from './shapes-store.js';
-import { instrument, isPickerOpen, isSongPage, isSplitApplied, leadsToAnotherPage, sidebar } from './site.js';
+import { instrument, isKeyMenuOpen, isPickerOpen, isSongPage, isSplitApplied, leadsToAnotherPage, sidebar, versionOf } from './site.js';
 
 /** On <html> while a song waits for its split: the song's chords are hidden, then fade in (content.css). */
 export const PENDING_ATTR = 'data-cbu-pending';
@@ -38,7 +39,8 @@ const isTrusted = (event) => event.isTrusted;
  *   timing?: Timing,
  *   isAlive?: () => boolean,
  *   shapes?: import('./shapes-store.js').ShapesStore,
- *   notify?: (messageKey: 'noticeSplitSaved' | 'noticeNoSplitSaved' | 'noticeSizeSaved' | 'noticeShapeSaved' | 'noticeShapeReset', sub?: string) => void,
+ *   notify?: (messageKey: 'noticeSplitSaved' | 'noticeNoSplitSaved' | 'noticeSizeSaved' | 'noticeShapeSaved' | 'noticeShapeReset'
+ *     | typeof KEY_NOTICES[keyof typeof KEY_NOTICES][keyof typeof KEY_NOTICES['key']], sub?: string) => void,
  * }} options
  * isAlive: false once the extension was reloaded, updated or removed under this tab; the controller then stops.
  */
@@ -58,21 +60,26 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
   const root = doc.documentElement;
   const location = /** @type {Location} */ (doc.defaultView?.location);
 
-  // Chord shapes remembered for the song on screen (loaded from storage when the song changes).
-  /** @type {{ key: string | null, shapes: import('./shapes-store.js').SongShapes | null, loaded: boolean, skipped: Set<string> }} */
-  let song = { key: null, shapes: null, loaded: true, skipped: new Set() };
+  // Settings remembered for the song on screen (loaded from storage when the song changes): chord shapes, and key,
+  // capo and tuning per version.
+  /**
+   * @type {{ key: string | null, shapes: import('./shapes-store.js').SongShapes | null, keys: import('./shapes-store.js').SongKeys | null,
+   *   loaded: boolean, skipped: Set<string>, keySkipped: Set<import('./site.js').KeyControl> }}
+   */
+  let song = { key: null, shapes: null, keys: null, loaded: true, skipped: new Set(), keySkipped: new Set() };
   let anyShapes = false;
   /** @type {Promise<unknown> | null} the shapes being loaded (awaited by idle()) */
   let loading = null;
   const shapesOn = () => !!shapes && prefs.current.enabled;
   function loadShapes() {
     const key = songKeyOf(location.pathname);
-    if (song.key === key && song.loaded) { song.skipped = new Set(); return; }
-    song = { key, shapes: null, loaded: !shapes || !key, skipped: new Set() };
+    if (song.key === key && song.loaded) { song.skipped = new Set(); song.keySkipped = new Set(); return; }
+    song = { key, shapes: null, keys: null, loaded: !shapes || !key, skipped: new Set(), keySkipped: new Set() };
     if (!shapes || !key) return;
-    const load = shapes.get(key).then((found) => {
+    const load = shapes.getSong(key).then((found) => {
       if (song.key !== key) return;
-      song.shapes = found;
+      song.shapes = found?.shapes ?? null;
+      song.keys = found?.keys ?? null;
       song.loaded = true;
       schedule();
     });
@@ -99,6 +106,34 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
       },
     })
     : () => {};
+  // Key, capo and tuning: learned from the user's own clicks. While one is being learned the page already shows the
+  // new value and the cache doesn't yet: the controller keeps its hands off until the cache has caught up.
+  let keyBusy = false;
+  const stopKeyLearning = shapes
+    ? startKeyLearning({
+      doc, prefs, store: shapes, isUserEvent, timing,
+      onBusy: (busy) => { keyBusy = busy; if (!busy) schedule(); },
+      onSaved: async ({ control, reset, value }) => {
+        const found = song.key ? await shapes.getSong(song.key) : null;
+        if (found && song.key === songKeyOf(location.pathname)) { song.keys = found.keys; song.shapes = found.shapes; }
+        else if (!found) song.keys = null;
+        song.keySkipped.delete(control);
+        if (!reset) anyShapes = true;
+        const notice = KEY_NOTICES[control];
+        if (reset) notify(notice.reset); else notify(notice.saved, value);
+      },
+    })
+    : () => {};
+  let applyingKeys = false;
+  /** The key settings to apply to this page: its version and instrument, only while nobody else is at the controls. */
+  const pendingKeys = () => {
+    if (!shapesOn() || !song.loaded || keyBusy) return [];
+    if (!applyingKeys && (isKeyMenuOpen(doc, 'capo') || isKeyMenuOpen(doc, 'tuning'))) return [];
+    const version = versionOf(location.pathname);
+    const inst = instrument(doc);
+    if (version === null || !inst) return [];
+    return pendingKeySteps(doc, song.keys?.[version]?.[inst], song.keySkipped);
+  };
   // While the site's chord picker is open and it isn't the extension's own apply, the user is choosing: never
   // touch shapes then. The site applies a user's "Aplicar" a moment after the click, and acting in between
   // reset their selection (seen live on 2026-11-28).
@@ -173,7 +208,7 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
     return p.enabled && p.split != null && p.split !== 'none';
   };
   const splitWanted = () => active() && !isSplitApplied(doc);
-  const wanted = () => isSongPage(doc) && (splitWanted() || pending().length > 0);
+  const wanted = () => isSongPage(doc) && (splitWanted() || pendingKeys().length > 0 || pending().length > 0);
   /** Song changes fade out and in when something is to be applied (a split, or shapes for some songs). */
   const transitions = () => active() || (shapesOn() && anyShapes);
 
@@ -201,8 +236,16 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
       /** @type {'applied' | 'not-ready' | 'failed'} */
       let result = 'applied';
       try {
-        // The split first, then the shapes; the song is shown once both are in place.
-        if (splitWanted()) result = await applySplit(doc, prefs.current, timing, { onReady: () => { if (!pending().length) reveal(); } });
+        // The split first, then key, capo and tuning, then the shapes (their chord names follow the key); the song is
+        // shown once all are in place.
+        if (splitWanted()) {
+          result = await applySplit(doc, prefs.current, timing, { onReady: () => { if (!pendingKeys().length && !pending().length) reveal(); } });
+        }
+        const keysToApply = result === 'applied' ? pendingKeys() : [];
+        if (keysToApply.length) {
+          applyingKeys = true;
+          try { result = await applyKeySteps(doc, keysToApply, timing, song.keySkipped); } finally { applyingKeys = false; }
+        }
         const shapesToApply = result === 'applied' ? pending() : [];
         if (shapesToApply.length) {
           applyingShapes = true;
@@ -210,7 +253,7 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
         }
         if (result === 'applied') {
           reveal();
-          if (shapesToApply.length && song.key) shapes?.touch(song.key);
+          if ((keysToApply.length || shapesToApply.length) && song.key) shapes?.touch(song.key);
         }
       } catch {
         result = 'failed'; // never break the page
@@ -292,6 +335,7 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
     stopPrefs();
     stopLearning();
     stopShapeLearning();
+    stopKeyLearning();
     stopLeaving();
     reveal();
   }

@@ -1,8 +1,12 @@
 // @ts-check
 // Key, capo and tuning: learned from the user's own clicks in the sidebar, re-applied through the same controls
 // on every visit to that version of the song (remember-song-key, design D3, D4, D6).
+import { APPLYING_ATTR } from './apply.js';
 import { songKeyOf } from './shapes-store.js';
-import { instrument, keyControlOf, keyRowValue, keySettingsAt, shapeKeyText, versionOf } from './site.js';
+import {
+  instrument, isKeyMenuOpen, keyButtons, keyControlOf, keyOption, keyRow, keyRowValue, keySettingsAt, offeredKeyControls,
+  shapeKeyText, versionOf,
+} from './site.js';
 
 /** @typedef {import('./site.js').KeyControl} KeyControl */
 /** @typedef {{ control: KeyControl, reset: boolean, value: string }} KeySaved */
@@ -30,7 +34,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  *   isUserEvent?: (event: Event) => boolean,
  *   timing: { pollMs: number, menuTimeoutMs: number },
  *   onBusy?: (busy: boolean) => void,
- *   onSaved?: (saved: KeySaved) => void,
+ *   onSaved?: (saved: KeySaved) => unknown,
  * }} options
  * onBusy: true while the user's change is being learned (the controller then leaves the key settings alone).
  * @returns {() => void} stops learning
@@ -61,7 +65,7 @@ export function startKeyLearning({ doc, prefs, store, isUserEvent = isTrusted, t
       const value = control === 'key' ? (now.key || null) : now[control];
       await store.setKeySetting(song, version, inst, control, value);
       const shown = control === 'key' ? shapeKeyText(doc) : keyRowValue(doc, control);
-      onSaved({ control, reset: value === null, value: shown ?? '' });
+      await onSaved({ control, reset: value === null, value: shown ?? '' });
     } finally {
       busy.delete(control);
       onBusy(busy.size > 0);
@@ -69,4 +73,91 @@ export function startKeyLearning({ doc, prefs, store, isUserEvent = isTrusted, t
   };
   doc.addEventListener('click', onClick, true);
   return () => doc.removeEventListener('click', onClick, true);
+}
+
+/** @typedef {{ control: KeyControl, value: number | string }} KeyStep */
+/** Applied in this order: tuning and key each read one URL parameter, and shapes follow (design D5). */
+const ORDER = /** @type {const} */ (['tuning', 'key', 'capo']);
+const MAX_KEY_PRESSES = 6;
+
+/**
+ * What still differs from the remembered settings for this page: only the remembered ones (a setting left at the
+ * page's default is never forced), only those the instrument's sidebar offers, never a list's key, never skipped ones.
+ * @param {Document} doc @param {import('./shapes-store.js').KeySettingsFor | undefined} wanted @param {Set<KeyControl>} skipped
+ * @returns {KeyStep[]}
+ */
+export function pendingKeySteps(doc, wanted, skipped) {
+  if (!wanted) return [];
+  const now = keySettingsAt(/** @type {Location} */ (doc.defaultView?.location));
+  const offered = offeredKeyControls(doc);
+  /** @type {KeyStep[]} */
+  const steps = [];
+  for (const control of ORDER) {
+    const value = wanted[control];
+    if (value === undefined || skipped.has(control) || !offered.includes(control)) continue;
+    if (control === 'key' && now.listKey) continue;
+    if (now[control] !== value) steps.push({ control, value });
+  }
+  return steps;
+}
+
+/** @param {() => boolean} pred @param {number} timeoutMs @param {number} pollMs */
+async function until(pred, timeoutMs, pollMs) {
+  const end = Date.now() + timeoutMs;
+  while (!pred()) {
+    if (Date.now() >= end) return false;
+    await sleep(pollMs);
+  }
+  return true;
+}
+
+/**
+ * Applies key settings through the sidebar, out of sight (`data-cbu-applying` hides #chord-tools-root): picks the
+ * capo or tuning in its menu, presses "Tom" one half step at a time. A control or option the page lacks is skipped
+ * (kept remembered) and its menu closed.
+ * @param {Document} doc @param {KeyStep[]} steps @param {{ pollMs: number, menuTimeoutMs: number }} timing
+ * @param {Set<KeyControl>} skipped filled in with what can't be applied on this page
+ * @returns {Promise<'applied' | 'failed'>}
+ */
+export async function applyKeySteps(doc, steps, { pollMs, menuTimeoutMs }, skipped) {
+  const location = /** @type {Location} */ (doc.defaultView?.location);
+  const now = () => keySettingsAt(location);
+  const root = doc.documentElement;
+  const scroller = doc.scrollingElement ?? root;
+  const { scrollTop, scrollLeft } = scroller;
+  root.setAttribute(APPLYING_ATTR, '');
+  try {
+    for (const { control, value } of steps) {
+      if (control === 'key') {
+        for (let presses = 0; now().key !== value && presses < MAX_KEY_PRESSES; presses++) {
+          const buttons = keyButtons(doc);
+          if (!buttons) { skipped.add('key'); break; }
+          const before = now().key;
+          (/** @type {number} */ (value) > before ? buttons.increase : buttons.decrease).click();
+          if (!(await until(() => now().key !== before, menuTimeoutMs, pollMs))) return 'failed';
+        }
+        if (now().key !== value) skipped.add('key');
+        continue;
+      }
+      const row = keyRow(doc, control);
+      if (!row) { skipped.add(control); continue; }
+      if (!isKeyMenuOpen(doc, control)) row.click();
+      if (!(await until(() => isKeyMenuOpen(doc, control), menuTimeoutMs, pollMs))) return 'failed';
+      const option = keyOption(doc, control, String(value));
+      if (!option) {
+        skipped.add(control); // the menu no longer offers it: keep it remembered, close the menu
+        keyRow(doc, control)?.click();
+        await until(() => !isKeyMenuOpen(doc, control), menuTimeoutMs, pollMs);
+        continue;
+      }
+      option.click();
+      if (!(await until(() => now()[control] === value, menuTimeoutMs, pollMs))) return 'failed';
+      await until(() => !isKeyMenuOpen(doc, control), menuTimeoutMs, pollMs);
+    }
+    return 'applied';
+  } finally {
+    scroller.scrollTop = scrollTop;
+    scroller.scrollLeft = scrollLeft;
+    root.removeAttribute(APPLYING_ATTR);
+  }
 }

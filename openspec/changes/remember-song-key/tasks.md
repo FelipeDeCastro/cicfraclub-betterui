@@ -37,7 +37,7 @@
 
 ## 3. Applying
 
-- [ ] 3.1 Failing tests for applying key settings. Then write the applier and the controller wiring. Verify green. Cover:
+- [x] 3.1 Failing tests for applying key settings (`test/controller-keys.test.js`). Then write the applier (`keys.js`) and the controller wiring. Verify green (verified: 256 tests passed in three runs, typecheck and lint clean). Cover:
   - on load and on an in-site song change, before reveal;
   - in the order split → tuning → key → capo → shapes, with a shape for a transposed chord applied after the key;
   - the version's own settings only (the Simplificada untouched by the main page's);
@@ -62,7 +62,8 @@
   - ukulele;
   - a remembered shape after a key change;
   - back to the defaults forgets them;
-  - the popup's count and "Esquecer ajustes".
+  - the popup's count and "Esquecer ajustes";
+  - what the URL says after a capo change on a list page (`?key=` kept, no `keyShape`): the fake assumes so.
 
 ## Workflow follow-up
 

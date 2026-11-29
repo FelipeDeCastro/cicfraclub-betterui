@@ -52,7 +52,7 @@ export function installFakeKey(doc, { isHydrated, chords, baseChords, songKey = 
   function writeUrl() {
     const p = params();
     for (const k of ['keyShape', 'capo', 'tuning']) p.delete(k);
-    if (state.shape) p.set('keyShape', String(state.shape));
+    if (state.shape && !p.has('key')) p.set('keyShape', String(state.shape)); // a list's ?key= already says it (assumed; check live)
     if (state.capo !== state.defaultCapo) p.set('capo', state.capo);
     if (state.tuning !== 'default') p.set('tuning', state.tuning);
     const search = p.toString();
