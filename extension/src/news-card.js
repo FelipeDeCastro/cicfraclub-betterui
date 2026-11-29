@@ -7,6 +7,7 @@ import { isSongPage, splitButton } from './site.js';
 
 const HOST_ID = 'cbu-news';
 const EDGE_PX = 24;
+const BAR_GAP_PX = 16;
 const EXIT_MS = 300;
 const LIST_BAR = 'nav[data-list-mode]';
 
@@ -69,9 +70,10 @@ export function startNewsCard({ doc, store, t, openPage, delayMs = 600 }) {
 
   const place = () => {
     if (!cardEl) return;
-    const bar = doc.querySelector(LIST_BAR);
-    const barHeight = bar ? Math.round(bar.getBoundingClientRect().height) : 0;
-    cardEl.style.bottom = `${EDGE_PX + barHeight}px`;
+    // The list bar floats above the window's bottom edge: keep the card a gap above the bar's top.
+    const bar = doc.querySelector(LIST_BAR)?.getBoundingClientRect();
+    const above = bar && bar.height > 0 && win ? Math.round(win.innerHeight - bar.top) + BAR_GAP_PX : 0;
+    cardEl.style.bottom = `${Math.max(EDGE_PX, above)}px`;
   };
 
   const observer = new MutationObserver(() => (shown ? place() : check()));

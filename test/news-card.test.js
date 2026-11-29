@@ -83,11 +83,13 @@ describe('news card on the first song page', () => {
 
   it('sits above the list bar, in the corner away from the chords', async () => {
     const bar = /** @type {HTMLElement} */ (document.querySelector('nav[data-list-mode]'));
-    bar.getBoundingClientRect = () => /** @type {DOMRect} */ ({ height: 64, top: 700, bottom: 764, left: 0, right: 1200, width: 1200, x: 0, y: 700, toJSON() {} });
+    // Live site: the bar floats 24 px above the window's bottom edge.
+    const top = window.innerHeight - 24 - 56;
+    bar.getBoundingClientRect = () => /** @type {DOMRect} */ ({ height: 56, top, bottom: top + 56, left: 0, right: 1200, width: 1200, x: 0, y: top, toJSON() {} });
     start();
     await eventually(() => !!card());
     const style = /** @type {HTMLElement} */ (card()).style;
-    expect(style.bottom).toBe('88px'); // 24 px above the 64 px bar
+    expect(style.bottom).toBe('96px'); // 16 px above the bar's top
   });
 
   it('sits 24 px from the bottom when there is no list bar', async () => {
