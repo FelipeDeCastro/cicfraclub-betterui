@@ -78,6 +78,7 @@ describe('site model: key, capo and tuning (remember-song-key)', () => {
     createFakeSite(document, { songKey: 'A' });
     expect(site.isKeyMenuOpen(document, 'key')).toBe(false);
     /** @type {HTMLButtonElement} */ (document.querySelector('[data-anchor="--chord-tone"]')).click();
+    expect(document.querySelector('#chord-tools-root button[data-original]')).toBeNull(); // at the original key
     expect(site.isKeyMenuOpen(document, 'key')).toBe(true);
     const buttons = [...document.querySelectorAll('#chord-tools-root [data-menu="key-tools"] button')];
     expect(buttons.length).toBe(16);

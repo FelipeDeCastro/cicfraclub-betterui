@@ -213,11 +213,16 @@ export function keyButtons(doc) {
 /** The "Capotraste" or "Afinação" row, which opens its menu. @param {Document} doc @param {'capo' | 'tuning'} row */
 export const keyRow = (doc, row) => /** @type {HTMLElement | null} */ (doc.querySelector(`button#${row}`));
 
-/** The header key's menu (every key, "+1/2 tom", "Restaurar"): its original key carries data-original. */
-const KEY_PICKER = '#chord-tools-root button[data-original]';
+/**
+ * Whether an element holds the header key's menu: it is the one with the "-1/2 tom" / "+1/2 tom" buttons. (Its
+ * original key carries data-original only while another key is shown, so that can't identify it; seen live.)
+ * @param {ParentNode | null | undefined} el
+ */
+const hasHalfSteps = (el) => !!el && [...el.querySelectorAll('button')].some((b) => /^[-+]1\/2 tom$/.test(b.textContent?.trim() ?? ''));
 
 /** Whether the "Capotraste", "Afinação" or header key menu is open. @param {Document} doc @param {'capo' | 'tuning' | 'key'} row */
-export const isKeyMenuOpen = (doc, row) => !!doc.querySelector(row === 'key' ? KEY_PICKER : KEY_MENU(row));
+export const isKeyMenuOpen = (doc, row) =>
+  row === 'key' ? hasHalfSteps(doc.getElementById('chord-tools-root')) : !!doc.querySelector(KEY_MENU(row));
 
 /** @param {Document} doc @param {'capo' | 'tuning'} row @param {string} value @returns {HTMLInputElement | null} */
 export const keyOption = (doc, row, value) =>
@@ -282,7 +287,7 @@ export function keyControlOf(el) {
   if (el.closest(`${KEY_ROW} ${INCREASE}, ${KEY_ROW} ${DECREASE}`)) return 'key';
   if (!el.closest('#chord-tools-root')) return null;
   // Any button of the header key's menu: a key, "+1/2 tom", "-1/2 tom", "Restaurar" (seen live on 2026-11-29).
-  if (el.closest('button') && el.closest('#chord-tools-root > *')?.querySelector('button[data-original]')) return 'key';
+  if (el.closest('button') && hasHalfSteps(el.closest('#chord-tools-root > *'))) return 'key';
   const input = el instanceof HTMLInputElement ? el : el.closest('li')?.querySelector('input[type="radio"]');
   const name = input?.getAttribute('name');
   return name === 'capo' || name === 'tuning' ? name : null;

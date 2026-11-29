@@ -9,7 +9,8 @@
 //   the header [data-anchor="--chord-tone"] reads "C (com forma de Bb)".
 // - The capo row exists on guitar only, the tuning row on guitar and viola.
 // - The header's key ([data-anchor="--chord-tone"]) opens a key menu into #chord-tools-root: "Restaurar", "-1/2 tom",
-//   "+1/2 tom", "Ocultar" and a button per key from the original (data-original) on, the current one data-selected.
+//   "+1/2 tom", "Ocultar" and a button per key from the original on, the current one data-selected. The original
+//   carries data-original only while another key is shown; at the original key it is just data-selected (seen live).
 //   A pick applies at once and the menu stays open. A click outside any menu closes the open one.
 // - After a pick that no pointer followed (a script's click), the menu leaves a "Restaurar" chip
 //   ([data-restore-only], anchored to the row) until a click elsewhere; a user's pointer leaves and nothing stays
@@ -88,7 +89,7 @@ export function installFakeKey(doc, { isHydrated, chords, baseChords, songKey = 
       const keys = Array.from({ length: 12 }, (_, i) => mod(pitch(state.songKey) + i));
       root.insertAdjacentHTML('beforeend', `<div data-menu="key-tools" data-visible="true"><div>`
         + ['Restaurar', '-1/2 tom', '+1/2 tom', 'Ocultar'].map((label) => `<button data-variant="neutral-clear"><span>${label}</span></button>`).join('')
-        + keys.map((k, i) => `<button data-radius="small"${i === 0 ? ' data-original="true"' : ''}${k === shapeKey() ? ' data-selected="true"' : ''}><p>${FLATS[k]}</p></button>`).join('')
+        + keys.map((k, i) => `<button data-radius="small"${i === 0 && k !== shapeKey() ? ' data-original="true"' : ''}${k === shapeKey() ? ' data-selected="true"' : ''}><p>${FLATS[k]}</p></button>`).join('')
         + '</div></div>');
       return;
     }
