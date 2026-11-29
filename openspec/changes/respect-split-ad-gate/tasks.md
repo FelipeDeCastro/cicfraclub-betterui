@@ -1,0 +1,34 @@
+# Tasks
+
+## 1. Gate in the fixture and the fake site
+
+- [x] 1.1 Captured ad prompt in `test/fixtures/ad-gate.html` and `#modal-root` in `test/fixtures/song-page.html`; `test/fake-site.js` emulates the gate (design D7: subscriber, late subscription check, pass, free, signed out, `closePrompt()`, `watchAd()`, `promptsShown`) with tests in `test/fake-site.test.js` pinning the observed behaviour (gated pick changes nothing and leaves the menu open, "Não dividir" never gated, late check re-sets `data-sponsor`, watching the ad sets the pass and splits); verify `npm test` green and existing tests unchanged
+
+## 2. Reading the site's access
+
+- [ ] 2.1 Failing tests in `test/site.test.js` for `splitAccess` (pass cookie → `"pass"`, `data-sponsor` → `"subscriber"`, neither → `"locked"`, expired cookie → `"locked"`) and for spotting the site's prompt in `#modal-root`; then `extension/src/site.js`; verify green
+
+## 3. Never cause the prompt
+
+- [ ] 3.1 Failing controller tests (spec "Apply only when the site lets the split through"): free account and signed out → no menu opened, no prompt, song never hidden; pass → applied on load and on in-site change; pass expiring between songs → next song left alone; subscriber → applied. Then the access check in `controller.js`; verify green
+- [ ] 3.2 Failing tests (spec "Wait for the site to know a subscriber", design D2): with `subscriberCheckMs` the fake would prompt an early pick; the controller applies only after the `data-sponsor` re-set, never prompts, never hides the song while waiting, applies after `subscriberCheckMs` when no confirmation comes, and in-site changes after confirmation keep the no-jump path. Then the fix; verify green
+- [ ] 3.3 Failing tests (spec "Stop when the site asks for an ad", design D4): when the fake prompts anyway, `applySplit` returns `"gated"`, the controller makes no further pick on that document (`promptsShown` stays 1), reveals the song, closes the menu, and leaves `#modal-root` untouched; after `watchAd()` the next song is applied. `content.css` never hides `#modal-root` (test in `content-css.test.js`). Then the fix in `apply.js` and `controller.js`; verify green
+
+## 4. Notice and popup
+
+- [ ] 4.1 Failing tests (spec "No saved notice for a split the site holds back", design D5): a user pick that meets the prompt is remembered with no notice; a pick that splits shows "Colunas salvas em todas as cifras."; "Não dividir" and size notices unchanged. Then the fix; verify green
+- [ ] 4.2 Failing tests (spec "Popup explains a held-back split", design D6): the content script answers `cbu:split-status` with `held-back` / `applied` / `idle`; the popup shows the explanation only for `held-back`, and nothing when the tab doesn't answer. Then `main.js`, `popup-view.js`, `popup.js` and the pt_BR/en messages; verify green and look at the popup in Chrome with the Dev build
+
+## 5. Words
+
+- [ ] 5.1 AGENTS.md "Nothing leaves the browser", README privacy text and `store/` listing say the extension reads the site's subscriber flag and ad-pass cookie on the page only to decide whether to apply the split, and stores or sends neither; README "how to use" explains the ad gate and the 24-hour pass; verify `npm run check:ai` and that README and listing agree
+
+## 6. Integration
+
+- [ ] 6.1 `npm run check` green
+- [ ] 6.2 Live check with the Dev build on www.cifraclub.com.br and www.cifraclub.com: subscriber reloads five songs with no prompt and columns each time; in-site song changes stay seamless; with a free account (no pass) no prompt and unsplit songs, popup explains; after "Ativar de graça — ver 1 anúncio" songs split for the day. Record the timings in design.md
+
+## Workflow follow-up
+
+- Archive `remember-column-split` before this change, so the `song-display-memory` requirements merge into its main spec.
+- Follow-ups outside this change: the column steppers' new values (height 50/80/100, width 80/90/100) in `test/fake-site.js`; whether to use the site's own list-bar memory (`sessionStorage["cifraclub:fullscreen-navigation"]`).
