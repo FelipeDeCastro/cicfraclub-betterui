@@ -4,7 +4,7 @@
     "description": "Extension name"
   },
   "extDescription": {
-    "message": "Lembra a divisão em colunas e os formatos de acordes que você escolhe no Cifra Club e aplica sempre. Extensão não oficial.",
+    "message": "Lembra colunas, tom, capotraste, afinação e formatos de acordes que você escolhe no Cifra Club e aplica sempre. Não oficial.",
     "description": "Store and chrome://extensions description, max 132 chars"
   },
   "popupOn": {
@@ -223,13 +223,9 @@
       }
     }
   },
-  "newsFeatureColumns": {
-    "message": "Suas colunas lembradas em todas as músicas.",
-    "description": "News line: the column split memory"
-  },
-  "newsFeatureShapes": {
-    "message": "Seus formatos de acordes, lembrados por música.",
-    "description": "News line: chord shapes per song"
+  "newsFeatureKey": {
+    "message": "Tom, capotraste e afinação lembrados em cada cifra.",
+    "description": "News line: key, capo and tuning per song"
   },
   "newsSeeAll": {
     "message": "Ver tudo",
@@ -243,52 +239,28 @@
     "message": "Experimentar agora",
     "description": "Page card: opens the site's Dividir em colunas menu"
   },
-  "whatsNewColumnsTitle": {
-    "message": "Colunas em todas as músicas",
+  "whatsNewKeyTitle": {
+    "message": "Tom, capotraste e afinação, por cifra",
     "description": "Novidades page"
   },
-  "whatsNewColumnsText": {
-    "message": "Escolha a divisão em colunas uma vez e toda música abre do mesmo jeito: em páginas novas, pelos links do site e pelos botões da sua lista.",
+  "whatsNewKeyText": {
+    "message": "Mudou o tom, pôs capotraste ou trocou a afinação? A extensão guarda isso para aquela cifra e aplica sempre que você volta a ela. Cada versão (Principal, Simplificada) guarda os seus.",
     "description": "Novidades page"
   },
-  "whatsNewColumnsStep1": {
-    "message": "Em qualquer música, toque em \"Dividir em colunas\".",
+  "whatsNewKeyStep1": {
+    "message": "Em qualquer cifra, ajuste \"Tom\", \"Capotraste\" ou \"Afinação\" na barra lateral.",
     "description": "Novidades page"
   },
-  "whatsNewColumnsStep2": {
-    "message": "Escolha \"Dividir na tela normal\" ou \"Dividir em tela cheia\" e ajuste a altura e a largura da coluna, se quiser.",
+  "whatsNewKeyStep2": {
+    "message": "Pronto: da próxima vez a cifra já abre assim. Numa lista, o tom da lista continua valendo.",
     "description": "Novidades page"
   },
-  "whatsNewColumnsStep3": {
-    "message": "Pronto: as próximas músicas já abrem divididas. \"Não dividir\" volta ao normal.",
+  "whatsNewKeyStep3": {
+    "message": "Para esquecer, volte ao original. \"Esquecer ajustes\", no botão da extensão, apaga tudo.",
     "description": "Novidades page"
   },
-  "whatsNewColumnsAlt": {
-    "message": "Uma cifra do Cifra Club dividida em duas colunas.",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesTitle": {
-    "message": "Seus formatos de acordes, por música",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesText": {
-    "message": "O formato que você escolhe em \"Variar\" fica guardado para aquela música e volta sempre que você a abre, também na versão Simplificada.",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesStep1": {
-    "message": "Passe o mouse ou toque num acorde e escolha \"Variar\".",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesStep2": {
-    "message": "Escolha o formato e toque em \"Aplicar\".",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesStep3": {
-    "message": "Para voltar ao padrão, aplique o primeiro formato de novo.",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesAlt": {
-    "message": "O seletor \"Variar\" do Cifra Club aberto em um acorde de Bm, com o botão \"Aplicar\".",
+  "whatsNewKeyAlt": {
+    "message": "Barra lateral do Cifra Club com Tom em C e Capotraste na 2ª casa, e a linha \"Tom: C (com forma de Bb)\".",
     "description": "Novidades page"
   },
   "whatsNewTip": {

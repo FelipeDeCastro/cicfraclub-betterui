@@ -6,27 +6,27 @@ import { NEWS, hasNews, compareVersions } from '../extension/src/release-notes.j
 import { startBackground } from '../extension/src/background-core.js';
 
 describe('release notes', () => {
-  it('announces columns and chord shapes in 2.1.0, nothing else', () => {
-    expect(NEWS).toEqual({ version: '2.1.0', features: ['columns', 'shapes'] });
+  it('announces key, capo and tuning in 2.2.0, nothing else', () => {
+    expect(NEWS).toEqual({ version: '2.2.0', features: ['key'] });
   });
 
   it('compares versions numerically', () => {
     expect(compareVersions('2.10.0', '2.9.0')).toBeGreaterThan(0);
-    expect(compareVersions('1.0.10', '2.1.0')).toBeLessThan(0);
+    expect(compareVersions('1.0.10', '2.2.0')).toBeLessThan(0);
     expect(compareVersions('2.1', '2.1.0')).toBe(0);
   });
 
   it('has news when updating from an older version into the release with news', () => {
-    expect(hasNews('1.0.10', '2.1.0')).toBe(true);
-    expect(hasNews('2.0.0', '2.1.0')).toBe(true);
-    expect(hasNews('2.1.0', '2.1.0')).toBe(false); // reload
-    expect(hasNews('2.1.0', '2.1.1')).toBe(false); // a later fix without news
-    expect(hasNews(undefined, '2.1.0')).toBe(false);
+    expect(hasNews('1.0.10', '2.2.0')).toBe(true);
+    expect(hasNews('2.1.0', '2.2.0')).toBe(true);
+    expect(hasNews('2.2.0', '2.2.0')).toBe(false); // reload
+    expect(hasNews('2.2.0', '2.2.1')).toBe(false); // a later fix without news
+    expect(hasNews(undefined, '2.2.0')).toBe(false);
   });
 });
 
 /** A chrome stand-in for the background: events, storage.local, action badge, tabs, i18n. */
-function fakeChrome(version = '2.1.0', stored = {}) {
+function fakeChrome(version = '2.2.0', stored = {}) {
   /** @type {Record<string, any[]>} */
   const listeners = { installed: [], startup: [], message: [], changed: [] };
   /** @type {Record<string, any>} */
@@ -61,19 +61,19 @@ function fakeChrome(version = '2.1.0', stored = {}) {
 const settle = () => new Promise((r) => setTimeout(r, 0));
 
 describe('background', () => {
-  it('marks the news unseen and shows the badge after an update into 2.1.0', async () => {
+  it('marks the news unseen and shows the badge after an update into 2.2.0', async () => {
     const { chrome, fire, local } = fakeChrome();
     startBackground(/** @type {any} */ (chrome));
     await fire('installed', { reason: 'update', previousVersion: '1.0.10' });
     await settle();
-    expect(local.news).toEqual({ version: '2.1.0', seen: false, cardShown: false });
+    expect(local.news).toEqual({ version: '2.2.0', seen: false, cardShown: false });
     expect(chrome.action.setBadgeText).toHaveBeenCalledWith({ text: 'Novo' });
     expect(chrome.action.setBadgeBackgroundColor).toHaveBeenCalledWith({ color: '#ff6600' });
   });
 
   it.each([
     ['a fresh install', { reason: 'install' }],
-    ['a reload of the same version', { reason: 'update', previousVersion: '2.1.0' }],
+    ['a reload of the same version', { reason: 'update', previousVersion: '2.2.0' }],
   ])('does nothing on %s', async (_, details) => {
     const { chrome, fire, local } = fakeChrome();
     startBackground(/** @type {any} */ (chrome));
@@ -84,28 +84,28 @@ describe('background', () => {
   });
 
   it('shows the badge again after a browser restart while the news is unseen, not after', async () => {
-    const unseen = fakeChrome('2.1.0', { news: { version: '2.1.0', seen: false, cardShown: true } });
+    const unseen = fakeChrome('2.2.0', { news: { version: '2.2.0', seen: false, cardShown: true } });
     startBackground(/** @type {any} */ (unseen.chrome));
     await unseen.fire('startup');
     expect(unseen.chrome.action.setBadgeText).toHaveBeenCalledWith({ text: 'Novo' });
-    const seen = fakeChrome('2.1.0', { news: { version: '2.1.0', seen: true, cardShown: true } });
+    const seen = fakeChrome('2.2.0', { news: { version: '2.2.0', seen: true, cardShown: true } });
     startBackground(/** @type {any} */ (seen.chrome));
     await seen.fire('startup');
     expect(seen.chrome.action.setBadgeText).not.toHaveBeenCalledWith({ text: 'Novo' });
   });
 
   it('clears the badge once the news is seen', async () => {
-    const { chrome, fire } = fakeChrome('2.1.0', { news: { version: '2.1.0', seen: false, cardShown: false } });
+    const { chrome, fire } = fakeChrome('2.2.0', { news: { version: '2.2.0', seen: false, cardShown: false } });
     startBackground(/** @type {any} */ (chrome));
-    await chrome.storage.local.set({ news: { version: '2.1.0', seen: true, cardShown: true } });
+    await chrome.storage.local.set({ news: { version: '2.2.0', seen: true, cardShown: true } });
     expect(chrome.action.setBadgeText).toHaveBeenLastCalledWith({ text: '' });
     void fire;
   });
 
   it('keeps the badge gone once the popup was opened, also after a restart', async () => {
-    const { chrome, fire } = fakeChrome('2.1.0', { news: { version: '2.1.0', seen: false, cardShown: false } });
+    const { chrome, fire } = fakeChrome('2.2.0', { news: { version: '2.2.0', seen: false, cardShown: false } });
     startBackground(/** @type {any} */ (chrome));
-    await chrome.storage.local.set({ news: { version: '2.1.0', seen: false, cardShown: false, badgeCleared: true } });
+    await chrome.storage.local.set({ news: { version: '2.2.0', seen: false, cardShown: false, badgeCleared: true } });
     expect(chrome.action.setBadgeText).toHaveBeenLastCalledWith({ text: '' });
     chrome.action.setBadgeText.mockClear();
     await fire('startup');
@@ -113,7 +113,7 @@ describe('background', () => {
   });
 
   it('opens the Novidades page when asked, and counts the news as seen', async () => {
-    const { chrome, fire, local } = fakeChrome('2.1.0', { news: { version: '2.1.0', seen: false, cardShown: true } });
+    const { chrome, fire, local } = fakeChrome('2.2.0', { news: { version: '2.2.0', seen: false, cardShown: true } });
     startBackground(/** @type {any} */ (chrome));
     await fire('message', { type: 'open-whats-new' }, {}, () => {});
     await settle();

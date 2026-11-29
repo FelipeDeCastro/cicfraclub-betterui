@@ -3,7 +3,7 @@
     "message": "Cifra Club Better UI"
   },
   "extDescription": {
-    "message": "Remembers the column split and chord shapes you pick on Cifra Club and applies them every time. Unofficial extension."
+    "message": "Remembers the column split, key, capo, tuning and chord shapes you pick on Cifra Club and applies them every time. Unofficial."
   },
   "popupOn": {
     "message": "On"
@@ -190,13 +190,8 @@
       }
     }
   },
-  "newsFeatureColumns": {
-    "message": "Your column split, remembered on every song.",
-    "description": "News line: the column split memory"
-  },
-  "newsFeatureShapes": {
-    "message": "Your chord shapes, remembered per song.",
-    "description": "News line: chord shapes per song"
+  "newsFeatureKey": {
+    "message": "Key, capo and tuning remembered for each song."
   },
   "newsSeeAll": {
     "message": "See all",
@@ -210,53 +205,23 @@
     "message": "Try it now",
     "description": "Page card: opens the site's Dividir em colunas menu"
   },
-  "whatsNewColumnsTitle": {
-    "message": "Columns on every song",
-    "description": "Novidades page"
+  "whatsNewKeyTitle": {
+    "message": "Key, capo and tuning, per song"
   },
-  "whatsNewColumnsText": {
-    "message": "Pick the column split once and every song opens the same way: fresh pages, links inside the site, and your list's buttons.",
-    "description": "Novidades page"
+  "whatsNewKeyText": {
+    "message": "Changed the key, put on a capo or picked another tuning? The extension keeps it for that song and applies it every time you come back. Each version (Principal, Simplificada) keeps its own."
   },
-  "whatsNewColumnsStep1": {
-    "message": "On any song, press \"Dividir em colunas\".",
-    "description": "Novidades page"
+  "whatsNewKeyStep1": {
+    "message": "On any song, set \"Tom\", \"Capotraste\" or \"Afinação\" in the sidebar."
   },
-  "whatsNewColumnsStep2": {
-    "message": "Pick \"Dividir na tela normal\" or \"Dividir em tela cheia\", and adjust the column height and width if you like.",
-    "description": "Novidades page"
+  "whatsNewKeyStep2": {
+    "message": "That's it: next time the song opens that way. In a list, the list's key still wins."
   },
-  "whatsNewColumnsStep3": {
-    "message": "That's it: the next songs open split. \"Não dividir\" turns it off.",
-    "description": "Novidades page"
+  "whatsNewKeyStep3": {
+    "message": "To forget it, go back to the original. \"Esquecer ajustes\" in the extension's button clears everything."
   },
-  "whatsNewColumnsAlt": {
-    "message": "A Cifra Club song split into two columns.",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesTitle": {
-    "message": "Your chord shapes, per song",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesText": {
-    "message": "The shape you pick in \"Variar\" is kept for that song and comes back whenever you open it, also in its Simplificada version.",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesStep1": {
-    "message": "Hover or tap a chord and press \"Variar\".",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesStep2": {
-    "message": "Pick the shape and press \"Aplicar\".",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesStep3": {
-    "message": "To go back to the default, apply the first shape again.",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesAlt": {
-    "message": "Cifra Club's \"Variar\" picker open on a Bm chord, with the \"Aplicar\" button.",
-    "description": "Novidades page"
+  "whatsNewKeyAlt": {
+    "message": "Cifra Club's sidebar with Tom set to C and Capotraste on the 2nd fret, and the line \"Tom: C (com forma de Bb)\"."
   },
   "whatsNewTip": {
     "message": "Everything the extension remembers shows in its button on Chrome's toolbar.",

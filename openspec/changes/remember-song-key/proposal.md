@@ -20,6 +20,7 @@ Cifra Club forgets the key ("Tom"), capo ("Capotraste") and tuning ("Afinação"
 
 ### Modified Capabilities
 - `chord-shape-memory`: its cap and popup requirements become the shared "song settings" memory. Shapes and key settings count toward one 400-song cap, and one popup line and button cover both.
+- `release-notes`: the page card's "Experimentar agora" opens the control of the release's main feature ("Capotraste" for 2.2) instead of always "Dividir em colunas", and is left out where the page lacks it.
 ## Impact
 
 - `site.js` gains hooks for the sidebar's "Tom" steppers (scoped to the sidebar, because the column menu's steppers reuse the "Diminuir tom"/"Aumentar tom" labels), the "Capotraste" and "Afinação" menus, and the "Tom: X (com forma de Y)" line. The fixture and fake site gain them too.

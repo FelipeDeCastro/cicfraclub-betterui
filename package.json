@@ -1,6 +1,6 @@
 {
   "name": "cifraclub-betterui",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "private": true,
   "description": "Chrome extension that remembers your Cifra Club song display settings across songs and sessions.",
   "type": "module",

@@ -50,7 +50,7 @@
 ## 4. Popup, words, version
 
 - [ ] 4.1 Failing popup tests for the shared "Ajustes por música" section: count, "Esquecer ajustes", empty state and cap hint, in pt_BR and en. Then replace the shapes section and its messages. Verify green, and check it visually in the Dev build.
-- [ ] 4.2 Update the README, the store listings (`store/`), `AGENTS.md` and `openspec/config.yaml` purpose lines, and the release notes (`NEWS`, messages, `whats-new/` media) for key, capo and tuning. Set the version to 2.2.0. Verify `npm run check` and the listing and release-notes tests.
+- [x] 4.2 Update the README, the store listings (`store/`), `AGENTS.md` and `openspec/config.yaml` purpose lines, and the release notes (`NEWS`, messages, `whats-new/` media) for key, capo and tuning. Set the version to 2.2.0. The page card's "Experimentar agora" now opens "Capotraste" (release-notes delta). The still `whats-new/key.webp` is cropped from a live capture (`store/src/captures/key-capo.png`). Verify `npm run check` and the listing and release-notes tests (verified: 258 tests passed, prod build v2.2.0).
 
 ## 5. Integration
 
