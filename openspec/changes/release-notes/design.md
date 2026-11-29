@@ -47,7 +47,7 @@ Rendered by the content script in a shadow root (like `notice.js`):
   - Title "Novidades da <to>".
   - One line per feature (icon and short text).
   - Buttons "Experimentar agora", "Ver tudo", and close.
-  - "Feito por Felipe Castro" at the bottom, the name linking to LinkedIn in a new tab (Felipe, 2026-11-29; also on the "Novidades" page, the store listing and the README).
+  - "Feito por Felipe Castro" at the bottom, the name linking to LinkedIn in a new tab (Felipe, 2026-11-29; also at the bottom of the popup, on the "Novidades" page, the store listing and the README).
   - `role="dialog"` with `aria-labelledby`. Focus is not moved into it; the user keeps playing.
 - **Motion.** Slide and fade in like the notice, without motion under reduced motion.
 - **"Experimentar agora."** Clicks the site's "Dividir em colunas" button (an untrusted click, so nothing is learned). The menu opens for the user, and their own pick is learned as usual. When the button isn't on the page, this action is left out.

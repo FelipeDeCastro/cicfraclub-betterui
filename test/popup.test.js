@@ -23,6 +23,17 @@ const toggle = (/** @type {HTMLElement} */ root) => /** @type {HTMLButtonElement
 describe('popup', () => {
   beforeEach(() => document.body.replaceChildren());
 
+  it('credits the author at the bottom, linking to LinkedIn', async () => {
+    const { root } = await popupWith({ split: 'normal' });
+    const credit = root.lastElementChild;
+    expect(credit?.matches('[data-credit]')).toBe(true);
+    expect(credit?.textContent).toBe('Feito por Felipe Castro');
+    const link = /** @type {HTMLAnchorElement} */ (credit?.querySelector('a'));
+    expect(link.href).toBe('https://www.linkedin.com/in/felipepvc/');
+    expect(link.target).toBe('_blank');
+    expect(link.rel).toContain('noopener');
+  });
+
   it('explains what to do when nothing is remembered', async () => {
     const { root, text } = await popupWith({});
     expect(text()).toContain('Nada lembrado ainda.');

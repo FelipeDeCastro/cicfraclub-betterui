@@ -2,6 +2,7 @@
 // The toolbar popup: what is remembered, in the site's own words; pause; forget (spec "Popup").
 // While news is unseen, a card at the top says what's new (release-notes, spec "Card in the popup").
 import { FEATURE_LINE, NEWS, displayVersion } from './release-notes.js';
+import { credit } from './author.js';
 
 /** @typedef {(key: string, subs?: string | string[]) => string} Translate */
 
@@ -138,6 +139,7 @@ export function mountPopup({ root, prefs, t, iconUrl, shapes, news }) {
     }
 
     body.push(shapesSection());
+    body.push(credit(document, t));
     root.replaceChildren(header, ...body.filter((n) => n !== null));
   }
 

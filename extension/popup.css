@@ -67,3 +67,8 @@ main { padding: 16px; display: grid; gap: 12px; }
 .card__actions--row { display: flex; gap: 8px; margin-top: 6px; }
 .button--primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
 .button--primary:hover { border-color: var(--accent); filter: brightness(1.05); }
+
+/* Author credit (release-notes) */
+[data-credit] { margin: 4px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
+[data-credit] a { color: inherit; text-underline-offset: 2px; }
+[data-credit] a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
