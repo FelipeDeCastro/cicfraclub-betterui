@@ -31,6 +31,7 @@
     - Popup: the badge cleared on opening, the card showed, "See all" opened the Novidades page.
   - Fixed after the live check: the card now names the extension; it sat flush on the floating list bar (now 16 px above its top, 16 px measured live); in a split song it covered the last column, so it moved over the sidebar (live geometry: sidebar 24–354 px, song from 360 px). With the sidebar collapsed to icons (74 px) it squeezed into it and covered the sidebar's buttons, so under 280 px it falls back to the bottom-right corner.
   - Also seen: the split applies with the sidebar collapsed too (the site's menu works the same there).
+  - Final run (2026-11-29, sidebar expanded, Go Don't Stop from a list, split): card over the sidebar (24–354 px), song from 384 px, 16 px above the list bar.
 
 ## Workflow follow-up
 
