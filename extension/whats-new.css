@@ -19,6 +19,8 @@ main { max-width: 980px; margin: 0 auto; padding: 48px 24px 64px; display: grid;
 .header { display: flex; align-items: center; gap: 16px; }
 .header__icon { border-radius: 10px; flex: none; }
 .header__name { margin: 0; color: var(--muted); font-size: 14px; }
+[data-credit] { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+[data-credit] a { color: inherit; text-underline-offset: 2px; }
 h1 { margin: 0; font-size: 32px; line-height: 1.2; letter-spacing: -0.02em; }
 
 .feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px; align-items: center; padding: 28px; background: var(--surface); border-radius: 20px; }

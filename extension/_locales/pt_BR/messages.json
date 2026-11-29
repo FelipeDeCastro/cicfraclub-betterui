@@ -270,5 +270,9 @@
         "example": "Cifra Club Better UI"
       }
     }
+  },
+  "madeBy": {
+    "message": "Feito por",
+    "description": "Before the author's name (a link to LinkedIn) on the news card and the Novidades page"
   }
 }

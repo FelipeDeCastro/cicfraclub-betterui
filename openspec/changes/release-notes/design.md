@@ -15,7 +15,7 @@
 
 **Non-Goals:**
 - Messages outside the extension (email, store messaging: neither exists).
-- Analytics on who saw what.
+- Analytics on who saw what. Felipe chose the store's own analytics (installs, uninstalls, weekly users, retention, listing views, ratings, optional GA4 for the listing) over in-extension telemetry, which would break "collects nothing, sends nothing" (2026-11-29).
 - News for fresh installs (the popup's empty state already explains how to start).
 
 ## Decisions
@@ -47,6 +47,7 @@ Rendered by the content script in a shadow root (like `notice.js`):
   - Title "Novidades da <to>".
   - One line per feature (icon and short text).
   - Buttons "Experimentar agora", "Ver tudo", and close.
+  - "Feito por Felipe Castro" at the bottom, the name linking to LinkedIn in a new tab (Felipe, 2026-11-29; also on the "Novidades" page, the store listing and the README).
   - `role="dialog"` with `aria-labelledby`. Focus is not moved into it; the user keeps playing.
 - **Motion.** Slide and fade in like the notice, without motion under reduced motion.
 - **"Experimentar agora."** Clicks the site's "Dividir em colunas" button (an untrusted click, so nothing is learned). The menu opens for the user, and their own pick is learned as usual. When the button isn't on the page, this action is left out.
@@ -62,6 +63,7 @@ Rendered by the content script in a shadow root (like `notice.js`):
 - **Footer.**
   - "Gostou? Avalie na Chrome Web Store" (Like it? Rate it in the Chrome Web Store), linking to the listing's reviews.
   - The open-source link, and "Extensão não oficial" (unofficial extension).
+- **Credit.** "Feito por Felipe Castro" under the title, linking to LinkedIn (`extension/src/author.js`).
 - **Media.** It lives in `extension/whats-new/`. Stills come from the store captures (cropped, WebP). Clips are recorded from the live site with the Dev build (browser GIF/recording tool, then converted to WebM). Total under 1.5 MB, so the package stays small.
 
 ### D6. Messages

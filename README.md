@@ -149,6 +149,14 @@ gh variable set CWS_EXTENSION_ID --body "<item id>"
 
 Delete the local key file afterwards. If you change the item's visibility in the dashboard, publish once by hand before the next automated release.
 
+### Metrics
+
+The extension collects nothing. Installs, uninstalls, weekly users (with retention by country, language, OS and version), listing page views and ratings are in the developer dashboard under **Analytics**, exportable as CSV. For listing traffic in Google Analytics, opt in under **Store listing → Additional metrics**; the store manages that property and shares only aggregate data.
+
+## Author
+
+Made by [Felipe Castro](https://www.linkedin.com/in/felipepvc/).
+
 ## License
 
 [MIT](LICENSE)

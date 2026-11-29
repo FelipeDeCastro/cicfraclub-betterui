@@ -27,6 +27,12 @@ describe.each([['pt_BR', 'Resumo', 'Descrição', 'Nome'], ['en', 'Summary', 'De
     expect(messages.extName.message.length).toBeLessThanOrEqual(75);
   });
 
+  it("credits the author with a LinkedIn link, as the extension's pages do", async () => {
+    const { AUTHOR } = await import('../extension/src/author.js');
+    const madeBy = locale === 'pt_BR' ? 'Feito por' : 'Made by';
+    expect(section(md, descH)).toContain(`${madeBy} ${AUTHOR.name}: ${AUTHOR.url}`);
+  });
+
   it('keeps the description within 16,000 characters', () => {
     expect(section(md, descH).length).toBeGreaterThan(200);
     expect(section(md, descH).length).toBeLessThanOrEqual(16000);

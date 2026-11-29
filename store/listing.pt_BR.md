@@ -37,6 +37,8 @@ O navegador só entra em tela cheia com um clique seu. Por isso, quando "Dividir
 PRIVACIDADE
 A extensão só guarda a sua escolha de colunas, os formatos de acordes que você escolheu por música, se ela está ligada e se você já viu as novidades. Não coleta dados, não envia nada para lugar nenhum e só roda nas páginas do Cifra Club.
 
+Feito por Felipe Castro: https://www.linkedin.com/in/felipepvc/
+
 Extensão não oficial, sem ligação com o Cifra Club. Código aberto: https://github.com/FelipeDeCastro/cicfraclub-betterui
 
 NOVIDADES NA 2.1

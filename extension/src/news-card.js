@@ -4,6 +4,7 @@
 import { ARRIVING_ATTR, LEAVING_ATTR, PENDING_ATTR } from './controller.js';
 import { FEATURE_LINE, NEWS, displayVersion } from './release-notes.js';
 import { isSongPage, sidebar, splitButton } from './site.js';
+import { credit } from './author.js';
 
 const HOST_ID = 'cbu-news';
 const EDGE_PX = 24;
@@ -40,7 +41,9 @@ button {
 }
 button.primary { background: #ff6600; color: #fff; }
 button.close { flex: none; width: 32px; height: 32px; padding: 0; border-radius: 10px; }
-button:focus-visible { outline: 2px solid #ff6600; outline-offset: 2px; }
+button:focus-visible, a:focus-visible { outline: 2px solid #ff6600; outline-offset: 2px; }
+[data-credit] { margin: 12px 0 0; font-size: 12px; line-height: 16px; color: var(--muted); }
+[data-credit] a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 svg { width: 20px; height: 20px; }
 @media (prefers-reduced-motion: reduce) { [data-card] { transition: none; transform: none; } }
 `;
@@ -190,7 +193,7 @@ export function startNewsCard({ doc, store, t, openPage, delayMs = 600 }) {
     seeAll.addEventListener('click', () => { dismiss(); openPage(); });
     actions.append(seeAll);
 
-    card.append(head, list, actions);
+    card.append(head, list, actions, credit(doc, t));
     shadow.append(style, card);
     doc.body.append(host);
     cardEl = card;

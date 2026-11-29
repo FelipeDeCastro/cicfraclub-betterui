@@ -27,6 +27,16 @@ describe('Novidades page', () => {
     expect(root.querySelector('h1')?.textContent).toBe('Novidades da 2.1');
   });
 
+  it("credits the author, linking to LinkedIn", async () => {
+    const { root } = await page();
+    const credit = root.querySelector('header [data-credit]');
+    expect(credit?.textContent).toBe('Feito por Felipe Castro');
+    const link = /** @type {HTMLAnchorElement} */ (credit?.querySelector('a'));
+    expect(link.href).toBe('https://www.linkedin.com/in/felipepvc/');
+    expect(link.target).toBe('_blank');
+    expect(link.rel).toContain('noopener');
+  });
+
   it('has one section per new feature, in order', async () => {
     const { sections } = await page();
     expect(sections().map((s) => s.getAttribute('data-feature'))).toEqual(NEWS.features);
@@ -72,6 +82,7 @@ describe('Novidades page', () => {
     expect(root.querySelector('h1')?.textContent).toBe("What's new in 2.1");
     expect(sections()[0].querySelector('h2')?.textContent).toBe('Columns on every song');
     expect(root.textContent).toContain('Like it? Rate it in the Chrome Web Store');
+    expect(root.querySelector('[data-credit]')?.textContent).toBe('Made by Felipe Castro');
   });
 
   it('counts the news as seen once opened', async () => {

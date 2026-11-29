@@ -54,6 +54,15 @@ describe('news card on the first song page', () => {
     // It says whose news this is, so nobody takes it for Cifra Club's own.
     expect(brand?.textContent).toBe('Extensão Cifra Club Better UI');
     expect(brand?.querySelector('svg')).not.toBeNull();
+    const credit = card()?.querySelector('[data-credit]');
+    expect(credit?.textContent).toBe('Feito por Felipe Castro');
+    const link = /** @type {HTMLAnchorElement} */ (credit?.querySelector('a'));
+    expect(link.href).toBe('https://www.linkedin.com/in/felipepvc/');
+    expect(link.target).toBe('_blank');
+    expect(link.rel).toContain('noopener');
+    link.addEventListener('click', (e) => e.preventDefault(), { once: true });
+    link.click();
+    expect(card()).not.toBeNull(); // following the link leaves the card open
     expect([...(card()?.querySelectorAll('li') ?? [])].map((li) => li.textContent)).toEqual([
       'Suas colunas lembradas em todas as músicas.',
       'Seus formatos de acordes, lembrados por música.',
@@ -70,6 +79,7 @@ describe('news card on the first song page', () => {
     stops.push(startNewsCard({ doc: document, store: createNewsStore(local), t: makeT('en'), openPage: vi.fn(), delayMs: 10 }).stop);
     await eventually(() => !!card());
     expect(card()?.querySelector('[data-brand]')?.textContent).toBe('Cifra Club Better UI extension');
+    expect(card()?.querySelector('[data-credit]')?.textContent).toBe('Made by Felipe Castro');
   });
 
   it.each([PENDING_ATTR, ARRIVING_ATTR])('waits while the song is hidden (%s)', async (attr) => {
