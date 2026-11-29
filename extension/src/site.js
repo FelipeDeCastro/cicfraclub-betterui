@@ -171,7 +171,8 @@ export const pickerOptions = (doc) =>
   [...doc.querySelectorAll(`${PICKER_OPEN} li`)].filter((li) => li.querySelector('[data-mount]')).map((li) => ({
     el: /** @type {HTMLElement} */ (li),
     mount: /** @type {string} */ (mountOf(li)),
-    chord: li.querySelector('[data-chord-label]')?.textContent?.trim() ?? null,
+    // With a capo the site marks the label "C#*"; the chord itself (data-chord-name on the diagram) stays "C#".
+    chord: li.querySelector('[data-chord-label]')?.textContent?.trim().replace(/\*+$/, '') || null,
     selected: li.getAttribute('data-selected') === 'true',
   }));
 

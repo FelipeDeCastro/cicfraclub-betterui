@@ -11,6 +11,7 @@ Observed on the live site (2026-11-28, signed in, desktop Chrome, "She's Only Ha
   - The first option is the shape the song opens with.
   - Other controls: "Ir para a próxima montagem" / "Voltar na montagem anterior" (scroll the options), "Restaurar" (`aria-labelledby="reset"`), "Aplicar" (`data-variant="neutral-filled"`), and a disabled, checked "Variar em toda a cifra" (`#apply-to-all`).
 - **After "Aplicar".** The diagram's `data-mount` changes, and the picker and its bubble close. When the picker opens, the current shape is the selected option and the first option is the default (checked live). Nothing is written to `localStorage`/`sessionStorage` and no request is made. `localStorage["chords_<artist>_<song>"]` stays `[]`.
+- **Capo mark** (live check, 2026-11-29). With a capo on, the site appends "*" to every chord label, both on the diagram and in the picker ("C#*"), while `data-chord-name` stays "C#". The chord name read from the picker drops the mark; before that fix, shapes picked under a capo were saved as "C#*" and never re-applied.
 - **Pages.**
   - The instrument is on the list (`data-instrument`).
   - In list mode the URL carries `?instrument=ukulele&key=E`.

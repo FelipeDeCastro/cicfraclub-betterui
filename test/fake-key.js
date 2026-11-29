@@ -35,7 +35,7 @@ export const transpose = (chord, n) => {
  * @param {Document} doc
  * @param {{
  *   isHydrated: () => boolean,
- *   chords: { state: { instrument: string }, reset(o?: { chords?: string[], instrument?: string }): void },
+ *   chords: { state: { instrument: string }, reset(o?: { chords?: string[], instrument?: string }): void, setMark(mark: string): void },
  *   baseChords: string[],
  *   songKey?: string, defaultCapo?: string, collapsed?: boolean, isUserEvent?: (event: Event) => boolean,
  * }} options
@@ -69,6 +69,7 @@ export function installFakeKey(doc, { isHydrated, chords, baseChords, songKey = 
   }
 
   function render() {
+    chords.setMark(state.capo === 'none' ? '' : '*');
     const tone = shapeKey() === soundingKey() ? FLATS[shapeKey()] : `${FLATS[soundingKey()]} (com forma de ${FLATS[shapeKey()]})`;
     // Nested like the live markup: each label and value sits in its own wrapper.
     rows.innerHTML = (collapsed
