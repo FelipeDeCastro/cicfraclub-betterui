@@ -147,7 +147,7 @@
     "description": "Notice after the user brings the tuning back to what the page opens with"
   },
   "popupShapesTitle": {
-    "message": "Chord shapes"
+    "message": "Song settings"
   },
   "popupShapesOne": {
     "message": "Remembered on 1 song"
@@ -161,17 +161,20 @@
       }
     }
   },
+  "popupShapesWhat": {
+    "message": "Key, capo, tuning and chord shapes of each song."
+  },
   "popupShapesCap": {
     "message": "Keeps up to 400 songs in your Chrome profile; the ones used longest ago are forgotten first."
   },
   "popupShapesNone": {
-    "message": "None remembered. On any song, tap a chord, Variar, pick a shape and Aplicar."
+    "message": "None remembered. On any song, change the key, capo or tuning, or tap a chord, Variar, pick a shape and Aplicar."
   },
   "popupShapesForget": {
-    "message": "Forget shapes"
+    "message": "Forget song settings"
   },
   "popupShapesForgotten": {
-    "message": "Shapes forgotten."
+    "message": "Song settings forgotten."
   },
   "newsBadge": {
     "message": "New",

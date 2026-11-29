@@ -6,14 +6,14 @@ import { createShapesStore, SHAPES_PREFIX } from '../extension/src/shapes-store.
 import { mountPopup } from '../extension/src/popup-view.js';
 
 const t = makeT('pt_BR');
-/** @param {Record<string, unknown>} stored @param {Record<string, unknown>} [extra] */
-async function popupWith(stored, extra = {}) {
+/** @param {Record<string, unknown>} stored @param {Record<string, unknown>} [extra] @param {'pt_BR' | 'en'} [locale] */
+async function popupWith(stored, extra = {}, locale = 'pt_BR') {
   const area = createFakeStorageArea({ [STORAGE_KEY]: { schema: 1, enabled: true, split: null, height: null, width: null, ...stored }, ...extra });
   const prefs = await createPrefs(area);
   const shapes = createShapesStore(area);
   const root = document.createElement('main');
   document.body.replaceChildren(root);
-  mountPopup({ root, prefs, shapes, t });
+  mountPopup({ root, prefs, shapes, t: locale === 'pt_BR' ? t : makeT(locale) });
   await new Promise((r) => setTimeout(r, 0)); // the shapes count loads
   return { root, prefs, area, shapes, text: () => root.textContent?.replace(/\s+/g, ' ') ?? '' };
 }
@@ -106,36 +106,46 @@ describe('popup', () => {
   });
 });
 
-describe('popup: chord shapes', () => {
+describe('popup: song settings (chord shapes, key, capo and tuning)', () => {
   const item = { u: Date.now(), i: { guitar: { Bm: 'X 2 4 2 3 2' } } };
-  const forgetShapes = (/** @type {HTMLElement} */ root) => [...root.querySelectorAll('button')].find((b) => b.textContent === 'Esquecer formatos');
+  const keyOnly = { u: Date.now(), i: {}, k: { '': { guitar: { capo: '2' } } } };
+  const forgetButton = (/** @type {HTMLElement} */ root) => [...root.querySelectorAll('button')].find((b) => b.textContent === 'Esquecer ajustes');
 
-  it('says how many songs have remembered shapes, and the cap', async () => {
-    const { text, root } = await popupWith({}, { [SHAPES_PREFIX + '/a/one/']: item, [SHAPES_PREFIX + '/a/two/']: item });
-    expect(text()).toContain('Formatos de acordes');
+  it('says on how many songs settings are remembered, what they are, and the cap', async () => {
+    const { text, root } = await popupWith({}, { [SHAPES_PREFIX + '/a/one/']: item, [SHAPES_PREFIX + '/a/two/']: keyOnly });
+    expect(text()).toContain('Ajustes por música');
     expect(text()).toContain('Lembrados em 2 músicas');
+    expect(text()).toContain('Tom, capotraste, afinação e formatos de acordes');
     expect(text()).toContain('até 400 músicas');
-    expect(forgetShapes(root)).toBeDefined();
+    expect(forgetButton(root)).toBeDefined();
   });
 
   it('uses the singular for one song', async () => {
-    const { text } = await popupWith({}, { [SHAPES_PREFIX + '/a/one/']: item });
+    const { text } = await popupWith({}, { [SHAPES_PREFIX + '/a/one/']: keyOnly });
     expect(text()).toContain('Lembrado em 1 música');
   });
 
-  it('explains how to remember a shape when there are none', async () => {
+  it('explains how to remember settings when there are none', async () => {
     const { text, root } = await popupWith({});
     expect(text()).toContain('Nenhum lembrado');
+    expect(text()).toContain('capotraste');
     expect(text()).toContain('Variar');
-    expect(forgetShapes(root)).toBeUndefined();
+    expect(forgetButton(root)).toBeUndefined();
   });
 
-  it('forgets all shapes, keeping the column split', async () => {
-    const { text, root, area } = await popupWith({ split: 'normal' }, { [SHAPES_PREFIX + '/a/one/']: item });
-    forgetShapes(root)?.click();
+  it('forgets all song settings, keeping the column split', async () => {
+    const { text, root, area } = await popupWith({ split: 'normal' }, { [SHAPES_PREFIX + '/a/one/']: item, [SHAPES_PREFIX + '/a/two/']: keyOnly });
+    forgetButton(root)?.click();
     await new Promise((r) => setTimeout(r, 10));
     expect(Object.keys(area.data)).toEqual([STORAGE_KEY]);
-    expect(text()).toContain('Formatos esquecidos.');
+    expect(text()).toContain('Ajustes esquecidos.');
     expect(text()).toContain('Dividir na tela normal');
+  });
+
+  it('reads the same in English', async () => {
+    const { text } = await popupWith({}, { [SHAPES_PREFIX + '/a/one/']: keyOnly }, 'en');
+    expect(text()).toContain('Song settings');
+    expect(text()).toContain('Key, capo, tuning and chord shapes');
+    expect(text()).toContain('Forget song settings');
   });
 });

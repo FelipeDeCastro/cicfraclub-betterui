@@ -172,8 +172,8 @@
     "description": "Notice after the user brings the tuning back to what the page opens with"
   },
   "popupShapesTitle": {
-    "message": "Formatos de acordes",
-    "description": "Section heading"
+    "message": "Ajustes por música",
+    "description": "Section heading: what is remembered per song (key, capo, tuning, chord shapes)"
   },
   "popupShapesOne": {
     "message": "Lembrado em 1 música",
@@ -189,21 +189,25 @@
       }
     }
   },
+  "popupShapesWhat": {
+    "message": "Tom, capotraste, afinação e formatos de acordes de cada cifra.",
+    "description": "What the section keeps per song"
+  },
   "popupShapesCap": {
     "message": "Guarda até 400 músicas no seu perfil do Chrome; as usadas há mais tempo são esquecidas primeiro.",
     "description": "Explains the cap"
   },
   "popupShapesNone": {
-    "message": "Nenhum lembrado. Em qualquer cifra, toque num acorde, em Variar, escolha o formato e Aplicar.",
-    "description": "Empty state, how to remember a shape"
+    "message": "Nenhum lembrado. Em qualquer cifra, mude o tom, o capotraste ou a afinação, ou toque num acorde, em Variar, escolha o formato e Aplicar.",
+    "description": "Empty state, how to remember song settings"
   },
   "popupShapesForget": {
-    "message": "Esquecer formatos",
-    "description": "Button that forgets all chord shapes"
+    "message": "Esquecer ajustes",
+    "description": "Button that forgets everything remembered per song"
   },
   "popupShapesForgotten": {
-    "message": "Formatos esquecidos.",
-    "description": "Status after forgetting shapes"
+    "message": "Ajustes esquecidos.",
+    "description": "Status after forgetting song settings"
   },
   "newsBadge": {
     "message": "Novo",
