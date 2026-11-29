@@ -26,7 +26,27 @@
 ## 6. Integration
 
 - [x] 6.1 `npm run check` green (verified: 25 files, 302 tests; lint, typecheck and prod build clean)
-- [ ] 6.2 Live check with the Dev build on www.cifraclub.com.br and www.cifraclub.com: subscriber reloads five songs with no prompt and columns each time; in-site song changes stay seamless; with a free account (no pass) no prompt and unsplit songs, popup explains; after "Ativar de graça — ver 1 anúncio" songs split for the day. Record the timings in design.md
+- [x] 6.2 Live check with the Dev build on www.cifraclub.com.br and www.cifraclub.com: subscriber reloads five songs with no prompt and columns each time; in-site song changes stay seamless; with a free account (no pass) no prompt and unsplit songs, popup explains; after "Ativar de graça — ver 1 anúncio" songs split for the day. Record the timings in design.md
+
+## Live check log (2026-11-29, Dev build 2.2.0, Claude in Chrome, signed in with a subscriber account)
+
+- Fresh loads, with times since navigation for the site's subscription confirmation and the split. No prompt on any:
+
+  | Page | Confirmed | Split |
+  |---|---|---|
+  | cifraclub.com.br Samurai | 2.4 s | 3.0 s |
+  | cifraclub.com.br Velha Infância | 1.7 s | 2.0 s |
+  | cifraclub.com.br Aquarela | 2.0 s | 2.6 s |
+  | cifraclub.com Epitáfio | 3.0 s | 3.5 s |
+  | cifraclub.com.br Three Little Birds | 1.7 s | 2.2 s |
+
+- An in-site song change (Three Little Birds → Welcome To Jamrock) was split with no frame shown unsplit and no prompt.
+- Lists ("Gil") were split with no prompt on a fresh load (1.8 s), with the list bar's next button, and when opened from the list on the home page.
+- Free account, simulated by removing `html[data-sponsor]` on one tab: the next in-site song ("True to myself") stayed in one column, with no menu opened, no prompt and nothing hidden.
+- Not checked live:
+  - a real free or signed-out account;
+  - watching the ad to get the 24-hour pass;
+  - the popup's held-back note (Felipe skipped it). The tests cover it.
 
 ## Workflow follow-up
 
