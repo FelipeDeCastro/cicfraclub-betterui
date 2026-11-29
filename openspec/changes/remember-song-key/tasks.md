@@ -20,7 +20,7 @@
 
 ## 2. Remembering key, capo and tuning
 
-- [ ] 2.1 Failing tests for the song-settings store. Then extend the shapes store. Verify green and `npm run check`. Cover:
+- [x] 2.1 Failing tests for the song-settings store. Then extend the shapes store. Verify green and `npm run check` (verified: 240 tests passed, lint, typecheck and build clean). Cover:
   - `k` per version and instrument next to `i`;
   - setting and forgetting each setting on its own;
   - an item with neither part is removed;

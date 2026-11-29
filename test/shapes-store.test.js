@@ -131,3 +131,73 @@ describe('shapes store', () => {
     expect(await store.get(SONG)).toBeNull();
   });
 });
+
+describe('song settings: key, capo and tuning next to shapes (remember-song-key, design D2)', () => {
+  const SONG = '/tim-maia/azul-da-cor-do-mar/';
+
+  it('remembers each setting per version and instrument, in the same item as the shapes', async () => {
+    const area = createFakeStorageArea();
+    const store = createShapesStore(area);
+    await store.setShape(SONG, 'guitar', 'Bm', 'X 2 4 2 3 2');
+    await store.setKeySetting(SONG, '', 'guitar', 'key', -2);
+    await store.setKeySetting(SONG, '', 'guitar', 'capo', '2');
+    await store.setKeySetting(SONG, 'simplificada.html', 'guitar', 'capo', 'none');
+    await store.setKeySetting(SONG, '', 'viola', 'tuning', '1/2');
+    expect(await store.getSong(SONG)).toEqual({
+      shapes: { guitar: { Bm: 'X 2 4 2 3 2' } },
+      keys: { '': { guitar: { key: -2, capo: '2' }, viola: { tuning: '1/2' } }, 'simplificada.html': { guitar: { capo: 'none' } } },
+    });
+    expect(await store.get(SONG)).toEqual({ guitar: { Bm: 'X 2 4 2 3 2' } }); // shapes as before
+    expect(Object.keys(area.data)).toEqual([SHAPES_PREFIX + SONG]);
+  });
+
+  it('forgets one setting and keeps the others; the item goes once nothing is left', async () => {
+    const area = createFakeStorageArea();
+    const store = createShapesStore(area);
+    await store.setKeySetting(SONG, '', 'guitar', 'key', 1);
+    await store.setKeySetting(SONG, '', 'guitar', 'capo', '2');
+    await store.setKeySetting(SONG, '', 'guitar', 'capo', null);
+    expect((await store.getSong(SONG))?.keys).toEqual({ '': { guitar: { key: 1 } } });
+    await store.setKeySetting(SONG, '', 'guitar', 'key', null);
+    expect(await store.getSong(SONG)).toBeNull();
+    expect(area.data).toEqual({});
+  });
+
+  it('keeps the key settings when the last shape is forgotten, and the shapes when the key settings go', async () => {
+    const area = createFakeStorageArea();
+    const store = createShapesStore(area);
+    await store.setShape(SONG, 'guitar', 'Bm', 'X 2 4 2 3 2');
+    await store.setKeySetting(SONG, '', 'guitar', 'capo', '2');
+    await store.setShape(SONG, 'guitar', 'Bm', null);
+    expect(await store.getSong(SONG)).toEqual({ shapes: {}, keys: { '': { guitar: { capo: '2' } } } });
+    await store.setShape(SONG, 'guitar', 'Bm', 'X 2 4 2 3 2');
+    await store.setKeySetting(SONG, '', 'guitar', 'capo', null);
+    expect(await store.getSong(SONG)).toEqual({ shapes: { guitar: { Bm: 'X 2 4 2 3 2' } }, keys: {} });
+  });
+
+  it('counts songs with either part toward one cap, least recently used forgotten first', async () => {
+    const area = createFakeStorageArea();
+    const c = clock();
+    const store = createShapesStore(area, { now: c.now, maxSongs: 2 });
+    await store.setShape('/a/one/', 'guitar', 'Bm', 'X 2 4 2 3 2'); c.advance(1000);
+    await store.setKeySetting('/a/two/', '', 'guitar', 'capo', '2'); c.advance(1000);
+    expect(await store.count()).toBe(2);
+    await store.setKeySetting('/a/three/', '', 'guitar', 'key', 3);
+    expect(Object.keys(area.data).sort()).toEqual([SHAPES_PREFIX + '/a/three/', SHAPES_PREFIX + '/a/two/']);
+    await store.forgetAll();
+    expect(area.data).toEqual({});
+  });
+
+  it('ignores malformed key settings', async () => {
+    const area = createFakeStorageArea({ [SHAPES_PREFIX + SONG]: { u: 1, i: {}, k: { '': { guitar: { key: 'x', capo: 2, tuning: '1/2', other: 1 } }, bad: 3 } } });
+    const store = createShapesStore(area);
+    expect(await store.getSong(SONG)).toEqual({ shapes: {}, keys: { '': { guitar: { tuning: '1/2' } } } });
+  });
+
+  it('writes items that version 2.1 still reads: shapes in `i`, key settings only in `k`', async () => {
+    const area = createFakeStorageArea();
+    const store = createShapesStore(area);
+    await store.setKeySetting(SONG, '', 'guitar', 'capo', '2');
+    expect(area.data[SHAPES_PREFIX + SONG]).toEqual({ u: expect.any(Number), i: {}, k: { '': { guitar: { capo: '2' } } } });
+  });
+});

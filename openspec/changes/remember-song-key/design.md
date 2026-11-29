@@ -50,13 +50,13 @@ Observed on the live site (2026-11-29, signed in, desktop Chrome, "Three Little 
 
 ### D2. What is stored
 - **Same item.** It is the per-song sync item from `remember-chord-shapes` D3, `shapes:/<artist>/<song>/`, with a new field `k` next to `i` (shapes). `k` is keyed by version, then instrument:
-  `{ u, i: { guitar: { Bm: "…" } }, k: { "": { guitar: { s: 1, c: "2", t: "1/2" } }, "simplificada.html": { guitar: { c: "none" } } } }`.
+  `{ u, i: { guitar: { Bm: "…" } }, k: { "": { guitar: { key: 1, capo: "2", tuning: "1/2" } }, "simplificada.html": { guitar: { capo: "none" } } } }`.
   - The version is the path after `/<artist>/<song>/`, and `""` is the main page.
   - A field is absent at the page's default.
   - An item with neither shapes nor key settings is removed.
 - **Values are the site's own.**
-  - `s` is the `keyShape` offset, normalised to −5…6.
-  - `c` and `t` are the capo and tuning radio values.
+  - `key` is the `keyShape` offset, normalised to −5…6.
+  - `capo` and `tuning` are the radio values.
   - Per version, an offset is exact. And these are the values the site's controls and URL already use, so there's no name to parse ("Bb" vs "A#").
 - **Per version (Felipe's choice, 2026-11-29).** Versions are arranged in their own keys and capos (see Context), so a key chosen for one says nothing about another. Shapes stay per song (chord names carry across versions).
 - **Why keep the `shapes:` prefix.** Renaming it would mean migrating synced data on every device. The prefix is internal; the code calls the item "song settings".
@@ -64,7 +64,7 @@ Observed on the live site (2026-11-29, signed in, desktop Chrome, "Three Little 
 
 ### D3. Drive the sidebar, never the URL
 - **Applying.** Through the site's own controls, as the split and shapes are (`remember-column-split` D1).
-  - **Key.** Press `#key`'s "Aumentar tom" or "Diminuir tom" until the current offset equals `s`, one press at a time, each waiting for the URL's `keyShape` to change, at most 6 presses.
+  - **Key.** Press `#key`'s "Aumentar tom" or "Diminuir tom" until the current offset equals the remembered `key`, one press at a time, each waiting for the URL's `keyShape` to change, at most 6 presses.
   - **Capo and tuning.** Open `#capo` or `#tuning`, click the radio with the remembered value, and wait for the URL parameter.
 - **Reading state.** The current state is read from the page's URL parameters (`keyShape`, `capo`, `tuning`): the site's own record of it, and the only place that says what the page's default is (the parameter is absent).
 - *Alternative: write the parameters into the URL and reload.* Rejected: a reload flashes the song, and the extension would be setting the site's state behind its controls.
