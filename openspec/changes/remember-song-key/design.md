@@ -2,28 +2,33 @@
 
 ## Context
 
-Observed on the live site (2026-11-29, signed in, desktop Chrome, "Three Little Birds", guitar, original key A):
+Observed on the live site (2026-11-29, signed in, desktop Chrome, "Three Little Birds", guitar, original key A). The first pass used the sidebar by hand; the capture for task 1.1 read the markup and events.
 
-- **Sidebar.** The sidebar lists, top to bottom:
-  - "Rolagem" and "Dividir em colunas";
-  - "Diagramas", "Tom", "Capotraste" and "Afinação";
-  - "Tablaturas", "Texto", "Batidas" and "Cifragem";
-  - "Afinador", "Metrônomo", "Tocar junto" and "Pedal passador".
-  Each row is a button whose accessible name is its label plus its value: "Capotraste Sem capotraste", "Afinação Padrão", "Texto 100%".
-- **Tom.** Two buttons, `aria-label` "Diminuir tom" / "Aumentar tom", with the key between them ("A" → "Bb"). The column menu's height and width steppers reuse the same labels (`remember-column-split` design).
-  - Pressing "Aumentar tom" once rewrote the URL to `?keyShape=1` and every chord (A → A#).
-  - The song header shows "Tom: Bb".
-- **Capotraste.** A menu of radio options: "Sem capotraste", "1ª casa", "2ª casa", …
-  - Picking "2ª casa" added `capo=2` to the URL.
-  - The header then read "Tom: C (com forma de Bb)" and "Capotraste: 2ª casa", and the sidebar's Tom read "C". The chords kept their Bb shapes, marked `A#*` with a fret number.
-- **Afinação.** A menu of radio options with their notes: "Padrão" (E A D G B E), "1/2 tom abaixo", "1 tom abaixo", "1 tom e 1/2 abaixo", "2 tons abaixo", …
-  - Picking "1/2 tom abaixo" updated the sidebar and added an "Afinação: 1/2 tom abaixo" line to the header.
-  - Whether it changes the URL was not recorded.
+- **Sidebar rows.** The rows sit in one `ul` with stable ids:
+  - `#diagrams` (instrument);
+  - `#key`, a `div` holding `p` "Tom", `button[aria-label="Diminuir tom"]`, a `p` with the key ("A") and `button[aria-label="Aumentar tom"]`;
+  - `#capo` and `#tuning`, buttons holding a `p` label and a `p` value ("Sem capotraste", "Padrão").
+  The column menu's height and width steppers reuse the "Diminuir tom"/"Aumentar tom" labels, but they live in `#chord-tools-root`, never in `#key`.
+- **Menus.** `#capo`, `#tuning` and `#diagrams` open their menus into `#chord-tools-root` (the root the column menu uses), with a `[data-visible]` popover.
+  - Capo: radios `input[name="capo"]` with values `none`, `1` … `12`, each inside a `label` with a `p` ("2ª casa").
+  - Tuning: radios `input[name="tuning"]` with values `default`, `1/2`, `1`, `3/2`, `2` and labels "Padrão", "1/2 tom abaixo", …
+  - Picking an option applies it and closes the menu.
+- **Header.** `[data-anchor="--chord-tone"]` reads the key: "A", or "C (com forma de Bb)" once a capo or a tuning moves the sounding key away from the shapes. `[data-anchor="--chord-capo"]` and `[data-anchor="--chord-tuning"]` appear when those are set.
+- **What each control does.**
+  - **Key.** One "Aumentar tom" press rewrites every chord (A → A#) and the URL to `?keyShape=1`. `keyShape` counts half steps from the version's original key; it is absent at the original.
+  - **Capo.** Picking a capo writes `capo=<value>` and leaves the chords' shapes alone. The sidebar "Tom" then shows the sounding key ("C" for Bb shapes with capo 2), and the header shows "C (com forma de Bb)".
+  - **Tuning.** Picking a tuning writes `tuning=1%2F2`. It doesn't rewrite the chords, and lowers the sounding key the same way. The diagrams' `data-tuning` follows it ("Eb Ab Db Gb Bb Eb").
+  - **Back to the page's default.** Its parameter is removed from the URL. The page's default is not always "none": the Simplificada of "Azul da Cor do Mar" opens with capo 2 ("A (com forma de G)"), and "Sem capotraste" there writes `capo=none`.
+- **Events.**
+  - A user's pick fires a trusted `click` on the label, then on the input, then `input` and `change`.
+  - A script `.click()` on the input is untrusted, but the `input`/`change` events the browser fires after it are trusted. So learning must key on `click`, as the column split already does.
+  - Script clicks on `#key`'s buttons and on `#capo`/`#tuning` work.
+- **Versions.** Versions of a song are arranged independently. "Tempo Perdido" is in Em, and its Simplificada is in C. "País Tropical" is in Em, and its Simplificada is in G.
+- **Per instrument.** "Tom" is on every instrument (guitar, keyboard, ukulele, cavaco, viola). "Capotraste" is on guitar only. "Afinação" is on guitar and viola: viola shows "Cebolão em D", with values `default`, `1/2`, `1`.
+- **Lists and URLs.** The site honours `?key=C` (an absolute key), which lists use (`?instrument=…&key=E`, `remember-chord-shapes` design). It also honours `?keyShape=`, `?capo=` and `?tuning=` on load.
 - **Nothing is stored.**
   - `localStorage["CifraClub@ChordSettings"]` holds `diagrams`, `tabs`, `rhythm`, `left`, `instrument`, `fontSize` and more, but no key, capo or tuning.
   - `cc_song_settings` holds only `chordMode`, and `chords_<artist>_<song>` stays `[]`.
-  - Opening the song without the URL parameters showed A, "Sem capotraste" and "Padrão".
-- **Lists.** Songs opened from a list carry `?instrument=…&key=E` (`remember-chord-shapes` design).
 - **Rolagem.** Clicking it showed the site's microphone-permission dialog every time, so it was left out (cancelled, never allowed).
 
 ## Goals / Non-Goals
@@ -44,39 +49,42 @@ Observed on the live site (2026-11-29, signed in, desktop Chrome, "Three Little 
 - *Alternative: a separate line, button and cap for key settings.* Rejected: two counts for one idea, and two caps competing for sync room.
 
 ### D2. What is stored
-- **Same item.** It is the per-song sync item from `remember-chord-shapes` D3, `shapes:/<artist>/<song>/`, with a new field next to `i` (shapes):
-  `{ u, i: { guitar: { Bm: "…" } }, k: { guitar: { key: 10, capo: 2, tuning: "1/2 tom abaixo" } } }`.
-  A field is absent when that setting is the site's default. An item with neither shapes nor key settings is removed.
-- **Key as pitch class.** The key is stored as the pitch class (0–11) of the shape key: the key the chords are played in, which is "com forma de Y" when a capo is on, otherwise "Tom".
-  - Why not the `keyShape` offset: versions of a song ("Simplificada") can have another original key, and the spec says the player's key follows the song.
-  - Why a pitch class, not a name: the site writes "Bb" in the header and "A#" in the chords.
-- **Capo and tuning.** The capo is stored as its fret number. The tuning is stored as the option's label, matched exactly when applying.
+- **Same item.** It is the per-song sync item from `remember-chord-shapes` D3, `shapes:/<artist>/<song>/`, with a new field `k` next to `i` (shapes). `k` is keyed by version, then instrument:
+  `{ u, i: { guitar: { Bm: "…" } }, k: { "": { guitar: { s: 1, c: "2", t: "1/2" } }, "simplificada.html": { guitar: { c: "none" } } } }`.
+  - The version is the path after `/<artist>/<song>/`, and `""` is the main page.
+  - A field is absent at the page's default.
+  - An item with neither shapes nor key settings is removed.
+- **Values are the site's own.**
+  - `s` is the `keyShape` offset, normalised to −5…6.
+  - `c` and `t` are the capo and tuning radio values.
+  - Per version, an offset is exact. And these are the values the site's controls and URL already use, so there's no name to parse ("Bb" vs "A#").
+- **Per version (Felipe's choice, 2026-11-29).** Versions are arranged in their own keys and capos (see Context), so a key chosen for one says nothing about another. Shapes stay per song (chord names carry across versions).
 - **Why keep the `shapes:` prefix.** Renaming it would mean migrating synced data on every device. The prefix is internal; the code calls the item "song settings".
-- **Scope.** Per song and instrument, like shapes (Felipe's choice, 2026-11-29), so a guitar capo never lands on ukulele or keyboard.
+- **Per instrument.** As shapes are (Felipe's choice, 2026-11-29). A setting the instrument's sidebar lacks is never stored for it.
 
 ### D3. Drive the sidebar, never the URL
-- **Applying.** Through the site's own controls, as the split and shapes are (`remember-column-split` D1). Press "Aumentar tom" or "Diminuir tom" in the shorter direction until the shape key's pitch class matches, at most 6 presses, one at a time, each waiting for the key to change. Open "Capotraste" or "Afinação", click the remembered option, and wait for the sidebar value to change.
-- **Scope of the "Tom" hooks.** They are found inside the sidebar row whose label is "Tom", never inside `#chord-tools-root`.
-- *Alternative: write `?keyShape=…&capo=…` and reload.* Rejected: a reload flashes the song, the parameter name is the site's internal state, and the site would show the setting in a way the user never asked for.
+- **Applying.** Through the site's own controls, as the split and shapes are (`remember-column-split` D1).
+  - **Key.** Press `#key`'s "Aumentar tom" or "Diminuir tom" until the current offset equals `s`, one press at a time, each waiting for the URL's `keyShape` to change, at most 6 presses.
+  - **Capo and tuning.** Open `#capo` or `#tuning`, click the radio with the remembered value, and wait for the URL parameter.
+- **Reading state.** The current state is read from the page's URL parameters (`keyShape`, `capo`, `tuning`): the site's own record of it, and the only place that says what the page's default is (the parameter is absent).
+- *Alternative: write the parameters into the URL and reload.* Rejected: a reload flashes the song, and the extension would be setting the site's state behind its controls.
 
 ### D4. Learning from the resulting state
-- **When.** A capture-phase listener records a trusted click on the "Tom" buttons or on a "Capotraste"/"Afinação" option.
-- **What.** On the next animation frame after that click (as the steppers do in `remember-column-split` D2), the extension reads the resulting state from the sidebar and the header: shape key, capo, tuning.
-- **Default or not.** It compares with the site's defaults: no `keyShape` in the URL for the original key, "Sem capotraste", "Padrão". It then stores or forgets each setting.
-- **Why read state instead of decoding clicks.** One read path for learning and for checking an apply. And a click that the site turns down (at the end of the range, say) learns nothing wrong.
+- **When.** A capture-phase listener records a trusted `click` on `#key`'s buttons or on a `capo`/`tuning` radio (or its label). `change` doesn't count: it is trusted even after the extension's own clicks.
+- **What.** Then the extension waits for the URL to change (up to 1 s) and reads `keyShape`, `capo` and `tuning`. An absent parameter forgets that setting; a present one is stored.
+- **Why read state instead of decoding clicks.** One read path for learning and for checking an apply. And a click that the site turns down learns nothing wrong.
 - **Own clicks.** The extension's clicks are untrusted, so they are never learned.
 
 ### D5. Order and reveal
 - **Sequence.** Split → tuning → key → capo → shapes → reveal (`onReady`).
-  - Tuning first, because it may rewrite the chords.
-  - Key before capo, because with a capo the sidebar's "Tom" shows the sounding key.
+  - Tuning, then key, then capo, so every step reads and writes one URL parameter.
   - Shapes last, because their chord names depend on the key (`chord-shape-memory`, "Missing chords and shapes are skipped").
 - **Shared hiding.** It uses the same `data-cbu-pending` / `data-cbu-applying` hiding as the split and shapes, extended to the "Capotraste" and "Afinação" popovers. Scroll and focus are restored.
 - **Never in the user's way.** Key settings are not applied while one of the site's menus is open, unless the extension opened it (`remember-chord-shapes` D7).
 
 ### D6. Lists
-- **The list's key wins.** When the URL has a `key` parameter (list mode), the extension doesn't apply a remembered key and doesn't learn the key shown at load.
-- **Still learned and applied.** A trusted "Tom" click on that page is still learned, because the user changed it. Capo and tuning are still applied.
+- **The list owns the key.** When the URL has a `key` parameter (list mode), the extension neither applies nor learns the key. A key change there belongs to the list.
+- **Capo and tuning.** They are still learned and applied.
 
 ### D7. Popup
 - **Replaces the shapes section.**
@@ -94,9 +102,8 @@ Observed on the live site (2026-11-29, signed in, desktop Chrome, "Three Little 
 
 ## Risks / Trade-offs
 
-- [Tom label is ambiguous with a capo] → Read the shape key from "com forma de Y" when present. Test both header forms.
-- [Tuning may rewrite chords or the key display] → Apply it first, and capture its effect in the fixture before writing the key logic (task 1.1).
-- [Sidebar menus differ per instrument (ukulele, keyboard may have no capo or other tunings)] → The settings are per instrument, and a missing control is skipped quietly. Capture at least ukulele in the fixture.
+- [The site renames its URL parameters] → They live only in `site.js`. If they're missing, nothing is learned, and an apply times out and leaves the page as rendered.
+- [Sidebar rows differ per instrument] → Settings are per instrument, and a missing row is skipped.
 - [More clicks before reveal] → A key change of up to 6 presses plus two menus adds ~0.5–1 s, only on songs with remembered settings. Accepted, like shapes.
 - [Another synced device still on 2.1 rewrites a song's item when it learns a shape, and drops `k`] → Short-lived: Chrome updates extensions within days. The 2.1 parser treats an item with only `k` as empty and leaves it alone, so only songs whose shapes are changed on a 2.1 device lose their key settings.
 - [The shared cap] → Songs with only a capo now compete with songs with shapes for 400 slots. Accepted: 400 songs is far beyond a player's repertoire.
@@ -106,7 +113,3 @@ Observed on the live site (2026-11-29, signed in, desktop Chrome, "Three Little 
 - **Shipping.** 2.2.0 through `dev` → `test` → `main`.
 - **Existing data.** Shape items without `k` stay valid; no migration.
 - **Rollback.** 2.1 ignores the unknown `k` field: its parser reads only `u` and `i`. Keep that true in a test.
-
-## Open Questions
-
-- Does "Afinação" change the URL, and does it rewrite the chords? This only changes the site hooks and fixture (task 1.1), not the approach.

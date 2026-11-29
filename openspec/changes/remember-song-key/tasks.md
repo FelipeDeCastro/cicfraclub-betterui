@@ -6,52 +6,46 @@
 
 ## 1. Site model
 
-- [ ] 1.1 Live capture with the Dev build (guitar and ukulele, a song with a "Simplificada" version in another key, a list song). Record:
-  - the sidebar "Tom" row, the "Capotraste" and "Afinação" menus and their options, and the header lines "Tom: X (com forma de Y)", "Capotraste:" and "Afinação:";
-  - which URL parameters each control writes;
-  - whether a tuning rewrites the chords.
-  
-  Add the sidebar to `test/fixtures/song-page.html`, and extend `test/fake-site.js`: steppers change the key, menus pick options, a capo changes the "Tom" display, no storage. Answer the design's open question in `design.md`. Verify the fake-site tests are green.
+- [x] 1.1 Live capture (2026-11-29, Chrome, signed in): the sidebar rows `#key`, `#capo` and `#tuning`; the capo and tuning menus in `#chord-tools-root`; the URL parameters (`keyShape`, `capo`, `tuning`, a list's `key`); events (a script click's `change` is trusted); per instrument; versions in other keys and with their own capo. All recorded in `design.md` Context. Added the rows' containers to `test/fixtures/song-page.html`, and `test/fake-key.js`, wired into `test/fake-site.js`. Verified: `npx vitest run`, 20 files and 227 tests passed.
 - [ ] 1.2 Failing tests for the new `site.js` hooks:
-  - "Tom" buttons scoped to the sidebar, not the column menu;
-  - the shape key from either header form;
-  - the capo and tuning values;
-  - the menu options;
-  - the list's `key` parameter.
+  - `#key`'s buttons, never the column menu's same-labelled steppers;
+  - `#capo` and `#tuning` and their menu options;
+  - the key settings read from the URL;
+  - the version from the path;
+  - which control a click belongs to;
+  - which rows the instrument offers;
+  - the header's key text.
   
   Then write the hooks. Verify green.
 
 ## 2. Remembering key, capo and tuning
 
 - [ ] 2.1 Failing tests for the song-settings store. Then extend the shapes store. Verify green and `npm run check`. Cover:
-  - the `k` field per instrument next to `i`;
+  - `k` per version and instrument next to `i`;
   - setting and forgetting each setting on its own;
   - an item with neither part is removed;
   - the shared 400-song cap and least-recently-used order;
   - the count covers both parts;
   - "forget all" clears both;
-  - the 2.1 parser shape stays readable (rollback).
+  - an item with only `k` stays out of 2.1's way (rollback).
 - [ ] 2.2 Failing tests for learning. Then write the learner and the notices (pt_BR and en). Verify green. Cover:
-  - a trusted "Tom" press stores the shape key as a pitch class;
-  - "Bb" and "A#" are equal;
-  - a capo pick stores the fret, and a tuning pick stores its label;
-  - back to the original key, "Sem capotraste" or "Padrão" forgets only that setting;
+  - a trusted click on `#key`, or on a capo/tuning option or its label, stores what the URL then says for that control only;
+  - an absent parameter forgets it;
   - the column menu's steppers learn nothing;
-  - own clicks and a paused extension are ignored;
-  - list mode doesn't learn the key shown at load.
+  - own clicks, `change` events and a paused extension are ignored;
+  - in list mode, key changes are not learned, but capo and tuning are.
 
 ## 3. Applying
 
 - [ ] 3.1 Failing tests for applying key settings. Then write the applier and the controller wiring. Verify green. Cover:
   - on load and on an in-site song change, before reveal;
-  - in the order split → tuning → key → capo → shapes;
-  - shorter direction, at most 6 presses;
-  - another version in another original key reaches the same key;
-  - another instrument is untouched;
-  - a list's key wins, while capo and tuning are still applied;
-  - a missing control or option is skipped and kept;
-  - menus are hidden and closed afterwards, and scroll is restored;
-  - nothing is done while a user-opened menu is open.
+  - in the order split → tuning → key → capo → shapes, with a shape for a transposed chord applied after the key;
+  - the version's own settings only (the Simplificada untouched by the main page's);
+  - another instrument untouched;
+  - a list's key left alone, while capo and tuning are applied;
+  - a missing row or option skipped and kept;
+  - menus hidden and closed afterwards, and scroll restored;
+  - nothing done while the user is changing a setting (no "correcting" before it is learned).
 
 ## 4. Popup, words, version
 
