@@ -16,12 +16,25 @@
 // - Right after a song change the site is still mounting the new page: a click on #full-screen within
 //   lostClicksMs is lost (seen live: the extension's first click 13 ms after the new song came to nothing).
 // Clicks before hydrate() are ignored, like React before hydration.
+//
+// The gate on "Dividir em colunas" (observed 2026-11-29, respect-split-ad-gate design Context): picking a split other
+// than "Não dividir" is let through only for a subscriber the site knows about, or with the 24-hour pass cookie.
+// Otherwise the site shows its ad prompt (signed in, test/fixtures/ad-gate.html) or a sign-in dialog (signed out; not
+// captured live, stood in by a generic dialog) in #modal-root, and changes nothing else: the radio stays on the
+// current split and the menu stays open. On the live site the prompt's code loads on first use (promptDelayMs).
+// html[data-sponsor] is set early by the page's head script (the hint); the site knows the subscription only when its
+// request answers (subscriberCheckMs), and then sets data-sponsor again.
 import { readFileSync } from 'node:fs';
 import { installFakeChords } from './fake-chords.js';
 import { installFakeKey } from './fake-key.js';
 import { join } from 'node:path';
 
 const fixture = readFileSync(join(import.meta.dirname, 'fixtures', 'song-page.html'), 'utf8');
+const adGate = readFileSync(join(import.meta.dirname, 'fixtures', 'ad-gate.html'), 'utf8');
+const SIGN_IN = '<div class="portal"><div class="modalContainer" data-visible="true" data-centralized="true" aria-modal="true"><div class="modalContent">'
+  + '<button title="Fechar"><span>Fechar</span></button><h2>Entre na sua conta</h2></div></div></div>';
+/** The site's 24-hour pass after a watched ad (js-cookie-like helper, host-only, path /). */
+export const PASS_COOKIE = 'cifraclub:fullscreen-rewarded-unlock';
 const LIMITS = { height: { min: 40, max: 100, step: 20, initial: 80 }, width: { min: 50, max: 100, step: 10, initial: 90 } };
 const LABELS = { height: 'Altura da coluna', width: 'Largura da coluna' };
 const MODES = [['none', 'Não dividir'], ['normal', 'Dividir na tela normal'], ['fullscreen', 'Dividir em tela cheia']];
@@ -33,12 +46,42 @@ export const isUserEvent = (event) => /** @type {any} */ (event)[USER] === true;
 
 /**
  * @param {Document} doc
- * @param {{ hydrated?: boolean, path?: string, closeDelayMs?: number, exitMs?: number, stepDelayMs?: number, chords?: string[], instrument?: 'guitar' | 'ukulele', songKey?: string, defaultCapo?: string, collapsed?: boolean }} [options]
+ * @param {{
+ *   hydrated?: boolean, path?: string, closeDelayMs?: number, exitMs?: number, stepDelayMs?: number,
+ *   subscriber?: boolean, subscriberCheckMs?: number, pass?: boolean, signedIn?: boolean, promptDelayMs?: number,
+ *   chords?: string[], instrument?: 'guitar' | 'ukulele', songKey?: string, defaultCapo?: string, collapsed?: boolean,
+ * }} [options]
+ * subscriber: the account has a subscription (default: yes, so the gate never shows).
+ * subscriberCheckMs: the site knows the subscription only after this delay (0: at once).
+ * pass: the 24-hour pass cookie is set. signedIn: the user is signed in (default: yes).
  */
-export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-caroco/', closeDelayMs = 30, exitMs = 20, stepDelayMs = 0, songKey = 'A', defaultCapo = 'none', collapsed = false, ...chordOptions } = {}) {
+export function createFakeSite(doc, {
+  hydrated = true, path = '/seu-jorge/ze-do-caroco/', closeDelayMs = 30, exitMs = 20, stepDelayMs = 0,
+  subscriber = true, subscriberCheckMs = 0, pass = false, signedIn = true, promptDelayMs = 0,
+  songKey = 'A', defaultCapo = 'none', collapsed = false, ...chordOptions
+} = {}) {
   doc.body.innerHTML = fixture;
   doc.defaultView?.history.replaceState(null, '', path);
-  const state = { mode: 'none', height: LIMITS.height.initial, width: LIMITS.width.initial, open: false, closing: false, hydrated, fullscreenRequests: 0, clicksWhileClosing: 0, mountingUntil: 0, lostClicks: 0 };
+  const state = {
+    mode: 'none', height: LIMITS.height.initial, width: LIMITS.width.initial, open: false, closing: false, hydrated,
+    fullscreenRequests: 0, clicksWhileClosing: 0, mountingUntil: 0, lostClicks: 0,
+    subscriberKnown: subscriber && !subscriberCheckMs, promptsShown: 0,
+  };
+  doc.cookie = pass ? `${PASS_COOKIE}=true;path=/` : `${PASS_COOKIE}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
+  if (subscriber) doc.documentElement.setAttribute('data-sponsor', '');
+  else doc.documentElement.removeAttribute('data-sponsor');
+  if (subscriber && subscriberCheckMs) {
+    setTimeout(() => { state.subscriberKnown = true; doc.documentElement.setAttribute('data-sponsor', ''); }, subscriberCheckMs);
+  }
+  const modalRoot = /** @type {HTMLElement} */ (doc.getElementById('modal-root'));
+  const hasPass = () => doc.cookie.split(/;\s*/).includes(`${PASS_COOKIE}=true`);
+  const allowed = () => state.subscriberKnown || hasPass();
+  const showPrompt = () => {
+    const html = signedIn ? adGate : SIGN_IN;
+    const show = () => { modalRoot.innerHTML = html; state.promptsShown += 1; };
+    if (promptDelayMs) setTimeout(show, promptDelayMs); else show();
+  };
+  const closePrompt = () => { modalRoot.innerHTML = ''; };
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let exitTimer;
   const main = /** @type {HTMLElement} */ (doc.querySelector('.mainContainer'));
@@ -114,6 +157,11 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
   doc.addEventListener('click', (event) => {
     const input = /** @type {HTMLInputElement} */ (event.target);
     if (!state.hydrated || !(input instanceof HTMLInputElement) || input.name !== 'fullscreen-columns-mode') return;
+    if (input.value !== 'none' && input.value !== state.mode && !allowed()) {
+      showPrompt(); // the gate: nothing else changes, the menu stays open
+      render();
+      return;
+    }
     state.mode = input.value;
     if (input.value === 'fullscreen') state.fullscreenRequests += 1;
     render();
@@ -134,6 +182,11 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
   const stepButton = (/** @type {'height'|'width'} */ key, /** @type {'up'|'down'} */ dir) =>
     root.querySelector(`[data-row="${key}"] button[aria-label="${dir === 'up' ? 'Aumentar tom' : 'Diminuir tom'}"]`);
 
+  // The prompt's own buttons: "Fechar" closes it (so do the overlay and Esc on the live site).
+  modalRoot.addEventListener('click', (event) => {
+    if (/** @type {Element} */ (event.target).closest('button[title="Fechar"]')) closePrompt();
+  });
+
   return {
     state,
     chords,
@@ -152,6 +205,16 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
       const input = doc.querySelector(`#chord-tools-root input[name="${row}"][value="${value}"]`);
       userEvent(input?.closest('li')?.querySelector('p') ?? null, 'click');
       userEvent(input, 'click');
+      },
+    /** The user closes the site's prompt. */
+    closePrompt,
+    /** The user watches the ad to the end: the site sets the 24-hour pass and applies the split. */
+    watchAd() {
+      doc.cookie = `${PASS_COOKIE}=true;path=/`;
+      closePrompt();
+      state.mode = 'normal';
+      render();
+      setTimeout(close, closeDelayMs);
     },
     /** Where the sidebar is drawn now (left, top), shift included. */
     sidebarAt() { const r = aside.getBoundingClientRect(); return [r.left, r.top]; },

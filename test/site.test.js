@@ -67,3 +67,31 @@ describe('site model', () => {
     expect(site.SPLIT_MODES).toEqual(['none', 'normal', 'fullscreen']);
   });
 });
+
+describe('site model: access to "Dividir em colunas" (respect-split-ad-gate, design D1)', () => {
+  const PASS = 'cifraclub:fullscreen-rewarded-unlock';
+  const clearPass = () => { document.cookie = `${PASS}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`; };
+
+  it('reads the pass cookie, then the subscriber flag, else locked', () => {
+    clearPass();
+    document.documentElement.removeAttribute('data-sponsor');
+    expect(site.splitAccess(document)).toBe('locked');
+    document.documentElement.setAttribute('data-sponsor', '');
+    expect(site.splitAccess(document)).toBe('subscriber');
+    document.cookie = `${PASS}=true;path=/`;
+    expect(site.splitAccess(document)).toBe('pass');
+    clearPass(); // the pass expires
+    document.documentElement.removeAttribute('data-sponsor');
+    expect(site.splitAccess(document)).toBe('locked');
+  });
+
+  it('spots the site\'s prompt in #modal-root', async () => {
+    const fake = createFakeSite(document, { subscriber: false });
+    expect(site.splitPrompt(document)).toBeNull();
+    fake.pickSplit('normal');
+    await new Promise((r) => setTimeout(r, 10));
+    expect(site.splitPrompt(document)?.textContent).toContain('Assista um anúncio rápido');
+    fake.closePrompt();
+    expect(site.splitPrompt(document)).toBeNull();
+  });
+});

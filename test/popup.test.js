@@ -6,14 +6,17 @@ import { createShapesStore, SHAPES_PREFIX } from '../extension/src/shapes-store.
 import { mountPopup } from '../extension/src/popup-view.js';
 
 const t = makeT('pt_BR');
-/** @param {Record<string, unknown>} stored @param {Record<string, unknown>} [extra] @param {'pt_BR' | 'en'} [locale] */
-async function popupWith(stored, extra = {}, locale = 'pt_BR') {
+/**
+ * @param {Record<string, unknown>} stored @param {Record<string, unknown>} [extra] @param {'pt_BR' | 'en'} [locale]
+ * @param {() => Promise<string | undefined>} [splitStatus]
+ */
+async function popupWith(stored, extra = {}, locale = 'pt_BR', splitStatus = undefined) {
   const area = createFakeStorageArea({ [STORAGE_KEY]: { schema: 1, enabled: true, split: null, height: null, width: null, ...stored }, ...extra });
   const prefs = await createPrefs(area);
   const shapes = createShapesStore(area);
   const root = document.createElement('main');
   document.body.replaceChildren(root);
-  mountPopup({ root, prefs, shapes, t: locale === 'pt_BR' ? t : makeT(locale) });
+  mountPopup({ root, prefs, shapes, t: locale === 'pt_BR' ? t : makeT(locale), splitStatus });
   await new Promise((r) => setTimeout(r, 0)); // the shapes count loads
   return { root, prefs, area, shapes, text: () => root.textContent?.replace(/\s+/g, ' ') ?? '' };
 }
@@ -147,5 +150,26 @@ describe('popup: song settings (chord shapes, key, capo and tuning)', () => {
     expect(text()).toContain('Song settings');
     expect(text()).toContain('Key, capo, tuning and chord shapes');
     expect(text()).toContain('Forget song settings');
+  });
+});
+
+describe('popup: a split the site holds back (respect-split-ad-gate, design D6)', () => {
+  const normal = { split: 'normal' };
+  it('explains the ad or subscription and the 24-hour pass when the tab says "held-back"', async () => {
+    const { text } = await popupWith(normal, {}, 'pt_BR', async () => 'held-back');
+    expect(text()).toContain('O Cifra Club pede um anúncio ou a assinatura para dividir em colunas.');
+    expect(text()).toContain('Ativar de graça — ver 1 anúncio');
+    expect(text()).toContain('24 horas');
+  });
+
+  it.each([['applied', async () => 'applied'], ['idle', async () => 'idle'], ['no answer', async () => undefined],
+    ['an error', async () => { throw new Error('no receiver'); }]])('shows nothing for %s', async (_, status) => {
+    const { text } = await popupWith(normal, {}, 'pt_BR', /** @type {any} */ (status));
+    expect(text()).not.toContain('O Cifra Club pede um anúncio');
+  });
+
+  it('reads the same in English', async () => {
+    const { text } = await popupWith(normal, {}, 'en', async () => 'held-back');
+    expect(text()).toContain('Cifra Club asks for an ad or a subscription to split into columns.');
   });
 });

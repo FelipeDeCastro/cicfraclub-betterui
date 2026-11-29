@@ -2,11 +2,13 @@
 // Watches for song pages and re-applies the remembered split, key settings and chord shapes; learns the user's picks
 // (design D4, D5, D15, D16; remember-chord-shapes D4, D5; remember-song-key D3-D6).
 import { applySplit, APPLY_TIMING } from './apply.js';
-import { startLearning } from './learn.js';
+import { nextFrame, startLearning } from './learn.js';
 import { applyKeySteps, KEY_NOTICES, pendingKeySteps, startKeyLearning } from './keys.js';
 import { applyShapes, pendingShapes, startShapeLearning } from './shapes.js';
 import { songKeyOf } from './shapes-store.js';
-import { instrument, isKeyMenuOpen, isPickerOpen, isSongPage, isSplitApplied, leadsToAnotherPage, sidebar, versionOf } from './site.js';
+import {
+  instrument, isKeyMenuOpen, isPickerOpen, isSongPage, isSplitApplied, leadsToAnotherPage, sidebar, splitAccess, versionOf,
+} from './site.js';
 
 /** On <html> while a song waits for its split: the song's chords are hidden, then fade in (content.css). */
 export const PENDING_ATTR = 'data-cbu-pending';
@@ -18,15 +20,18 @@ export const ARRIVING_ATTR = 'data-cbu-arriving';
 /**
  * @typedef {import('./apply.js').ApplyTiming & {
  *   retryDelayMs: number, maxAttempts: number,
- *   settleMs: number, leaveTimeoutMs: number, noticeBurstMs: number,
+ *   settleMs: number, leaveTimeoutMs: number, noticeBurstMs: number, subscriberCheckMs?: number, noticeConfirmMs?: number,
  * }} Timing
  * settleMs: how long a new song waits for the site to reset the split before it is shown as is.
  * leaveTimeoutMs: how long the current song stays faded out if no navigation follows the click.
  * noticeBurstMs: column-size presses closer together than this get one notice.
+ * subscriberCheckMs: from navigation start, how long a subscriber's split waits for the site's own subscription check
+ *   (respect-split-ad-gate, design D2); after that it is taken as settled.
+ * noticeConfirmMs: how long a picked split may take to show before its "saved" notice is dropped (design D5).
  */
 
 /** @type {Timing} */
-export const TIMING = { ...APPLY_TIMING, retryDelayMs: 300, maxAttempts: 5, settleMs: 250, leaveTimeoutMs: 1500, noticeBurstMs: 600 };
+export const TIMING = { ...APPLY_TIMING, retryDelayMs: 300, maxAttempts: 5, settleMs: 250, leaveTimeoutMs: 1500, noticeBurstMs: 600, subscriberCheckMs: 6000, noticeConfirmMs: 1000 };
 
 /** @param {Event} event */
 const isTrusted = (event) => event.isTrusted;
@@ -39,18 +44,32 @@ const isTrusted = (event) => event.isTrusted;
  *   timing?: Timing,
  *   isAlive?: () => boolean,
  *   shapes?: import('./shapes-store.js').ShapesStore,
+ *   sinceNavigation?: () => number,
  *   notify?: (messageKey: 'noticeSplitSaved' | 'noticeNoSplitSaved' | 'noticeSizeSaved' | 'noticeShapeSaved' | 'noticeShapeReset'
  *     | typeof KEY_NOTICES[keyof typeof KEY_NOTICES][keyof typeof KEY_NOTICES['key']], sub?: string) => void,
  * }} options
  * isAlive: false once the extension was reloaded, updated or removed under this tab; the controller then stops.
+ * sinceNavigation: milliseconds since the page started loading (performance.now on the page).
  */
-export function startController({ doc, prefs, isUserEvent = isTrusted, timing = TIMING, isAlive = () => true, shapes, notify = () => {} }) {
+export function startController({
+  doc, prefs, isUserEvent = isTrusted, timing = TIMING, isAlive = () => true, shapes, notify = () => {},
+  sinceNavigation = () => performance.now(),
+}) {
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let sizeNotice;
   // Confirm what was saved, like the site's own notice (design D18); a burst of size presses gets one.
   /** @param {{ kind: 'split', split: import('./site.js').SplitMode } | { kind: 'size' }} saved */
   const onSaved = (saved) => {
-    if (saved.kind === 'split') notify(saved.split === 'none' ? 'noticeNoSplitSaved' : 'noticeSplitSaved');
+    if (saved.kind === 'split' && saved.split === 'none') notify('noticeNoSplitSaved');
+    else if (saved.kind === 'split') {
+      // Only once the split shows: the site may answer the pick with its ad prompt instead (design D5).
+      const end = Date.now() + (timing.noticeConfirmMs ?? 1000);
+      const wait = () => {
+        if (isSplitApplied(doc)) notify('noticeSplitSaved');
+        else if (Date.now() < end && !stopped) setTimeout(wait, timing.pollMs);
+      };
+      wait();
+    }
     else {
       clearTimeout(sizeNotice);
       sizeNotice = setTimeout(() => notify('noticeSizeSaved'), timing.noticeBurstMs);
@@ -207,10 +226,41 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
     const p = prefs.current;
     return p.enabled && p.split != null && p.split !== 'none';
   };
-  const splitWanted = () => active() && !isSplitApplied(doc);
+  /**
+   * A split is remembered and the site will let it through: never pick it when the site would answer with its ad or
+   * sign-in prompt (respect-split-ad-gate, design D1). The pass is read on every check, so its expiry is noticed.
+   */
+  const splitOn = () => {
+    if (!active()) return false;
+    const access = splitAccess(doc);
+    if (access === 'locked') return false;
+    if (access === 'pass') return true; // also after a prompt: the user watched the ad
+    return !gated && subscriberSettled();
+  };
+  /** The site answered a pick with its prompt on this document: no more picks until the pass (design D4). */
+  let gated = false;
+  // A subscriber's split waits for the site's own check (design D2): `data-sponsor` starts as a hint from cookies, and
+  // the site sets it again once its subscription request answers. Picking before that brings up the ad prompt.
+  let sponsorConfirmed = false;
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let sponsorTimer;
+  const subscriberSettled = () => {
+    if (sponsorConfirmed) return true;
+    const left = (timing.subscriberCheckMs ?? 0) - sinceNavigation();
+    if (left <= 0) return true; // the check answered before the extension started, or never will
+    clearTimeout(sponsorTimer);
+    sponsorTimer = setTimeout(schedule, left + 1);
+    return false;
+  };
+  const sponsorWatch = new MutationObserver(() => {
+    sponsorConfirmed = true;
+    nextFrame().then(schedule); // React applies the subscription in the same task: act one frame later
+  });
+  sponsorWatch.observe(root, { attributes: true, attributeFilter: ['data-sponsor'] });
+  const splitWanted = () => splitOn() && !isSplitApplied(doc);
   const wanted = () => isSongPage(doc) && (splitWanted() || pendingKeys().length > 0 || pending().length > 0);
   /** Song changes fade out and in when something is to be applied (a split, or shapes for some songs). */
-  const transitions = () => active() || (shapesOn() && anyShapes);
+  const transitions = () => splitOn() || (shapesOn() && anyShapes);
 
   async function check() {
     scheduled = false;
@@ -221,7 +271,7 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
       // A new song may still show the old split for a moment before the site resets it: wait for that. Timers
       // can fire a little ahead of Date.now, so check again when the wait is really over.
       const left = settleUntil - Date.now();
-      if (left > 0 && !exhausted() && active()) {
+      if (left > 0 && !exhausted() && splitOn()) {
         clearTimeout(settleTimer);
         settleTimer = setTimeout(schedule, left + 1);
         return;
@@ -233,13 +283,18 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
     attempts.set(key, (attempts.get(key) ?? 0) + 1);
     hide();
     running = (async () => {
-      /** @type {'applied' | 'not-ready' | 'failed'} */
+      /** @type {import('./apply.js').ApplyResult} */
       let result = 'applied';
       try {
         // The split first, then key, capo and tuning, then the shapes (their chord names follow the key); the song is
         // shown once all are in place.
         if (splitWanted()) {
           result = await applySplit(doc, prefs.current, timing, { onReady: () => { if (!pendingKeys().length && !pending().length) reveal(); } });
+          if (result === 'gated') {
+            // Nothing more to do for the split on this page; key settings and shapes still apply (design D8).
+            gated = true;
+            result = 'applied';
+          }
         }
         const keysToApply = result === 'applied' ? pendingKeys() : [];
         if (keysToApply.length) {
@@ -284,7 +339,7 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
       root.setAttribute(ARRIVING_ATTR, '');
       holdSidebar();
       hide();
-      if (active()) {
+      if (splitOn()) {
         settleUntil = Date.now() + timing.settleMs;
         clearTimeout(settleTimer);
         settleTimer = setTimeout(schedule, timing.settleMs);
@@ -331,6 +386,8 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
     clearTimeout(settleTimer);
     clearTimeout(sizeNotice);
     observer.disconnect();
+    sponsorWatch.disconnect();
+    clearTimeout(sponsorTimer);
     doc.removeEventListener('click', onClick, true);
     stopPrefs();
     stopLearning();
@@ -342,6 +399,17 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
 
   return {
     stop,
+    /**
+     * For the popup (design D6): "held-back" when a split is remembered but the site keeps it from this page (no access,
+     * or it answered with its prompt), "applied" when the song shows it, "idle" otherwise.
+     * @returns {import('./split-status.js').SplitStatus}
+     */
+    splitStatus() {
+      if (!active()) return 'idle';
+      if (isSplitApplied(doc)) return 'applied';
+      if (splitAccess(doc) === 'locked' || (gated && splitAccess(doc) !== 'pass')) return 'held-back';
+      return 'idle';
+    },
     /** Resolves when no apply is running or queued (for tests). */
     async idle() {
       await Promise.resolve();

@@ -21,6 +21,8 @@ To change it, pick another option in the same menu. **Não dividir** or **Restau
 
 **Full screen:** browsers only enter full screen on your own click, so a remembered **Dividir em tela cheia** is applied in the normal window.
 
+**Cifra Club's ad for columns:** without a subscription, Cifra Club asks you to watch a short ad before it splits a song ("Assista um anúncio rápido…"). After one ad, columns are unlocked for 24 hours on that site. The extension never brings that prompt up itself. It applies your split only when Cifra Club will let it through: for subscribers, and during those 24 hours. Otherwise songs open in one column, and the toolbar button explains why. It never skips or hides the ad.
+
 ## Your key, capo and tuning, per song
 
 ![Tom in C with Capotraste on the 2nd fret: "Tom: C (com forma de Bb)"](store/src/captures/key-capo.png)
@@ -56,7 +58,7 @@ After an update that brings something new, the button shows a **Novo** badge unt
 
 ## Privacy
 
-The extension stores only your column choice, your key, capo, tuning and chord shapes per song and its on/off switch, in your Chrome profile (synced to your other computers when Chrome sync is on), plus whether you've seen what's new, on this computer only. It collects nothing, sends nothing, and runs only on Cifra Club pages. Permissions: `storage` and the two Cifra Club sites.
+The extension stores only your column choice, your key, capo, tuning and chord shapes per song and its on/off switch, in your Chrome profile (synced to your other computers when Chrome sync is on), plus whether you've seen what's new, on this computer only. It collects nothing, sends nothing, and runs only on Cifra Club pages. To know whether Cifra Club will let columns through, it checks two things on the page, the site's subscriber flag and its 24-hour ad-pass cookie, and keeps neither. Permissions: `storage` and the two Cifra Club sites.
 
 ## How it works
 

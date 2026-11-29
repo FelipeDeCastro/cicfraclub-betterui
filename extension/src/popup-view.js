@@ -25,10 +25,21 @@ function h(tag, attrs = {}, children = []) {
  *   root: HTMLElement, prefs: import('./prefs.js').PrefsStore, t: Translate, iconUrl?: string,
  *   shapes?: import('./shapes-store.js').ShapesStore,
  *   news?: { store: import('./news-store.js').NewsStore, openPage: () => void },
+ *   splitStatus?: () => Promise<string | undefined>,
  * }} options
+ * splitStatus: asks the active tab whether the site holds the split back (respect-split-ad-gate, design D6).
  */
-export function mountPopup({ root, prefs, t, iconUrl, shapes, news }) {
+export function mountPopup({ root, prefs, t, iconUrl, shapes, news, splitStatus }) {
   let justForgot = false;
+  let heldBack = false;
+  const loadSplitStatus = async () => {
+    try {
+      heldBack = (await splitStatus?.()) === 'held-back';
+    } catch {
+      heldBack = false; // not a Cifra Club tab, or the page has no extension running
+    }
+    if (heldBack) render();
+  };
   /** @type {number | null} songs with remembered settings (null while counting) */
   let shapeSongs = null;
   let shapesForgotten = false;
@@ -134,6 +145,7 @@ export function mountPopup({ root, prefs, t, iconUrl, shapes, news }) {
         h('p', { class: 'card__value' }, [t(SPLIT_MESSAGE[split])]),
         sizes,
         note ? h('p', { class: 'card__note' }, [note]) : null,
+        heldBack ? h('p', { class: 'card__note' }, [t('popupSplitHeldBack')]) : null,
         h('div', { class: 'card__actions' }, [forget]),
       ]));
       body.push(h('p', { class: 'hint' }, [t('popupChangeHint')]));
@@ -148,4 +160,5 @@ export function mountPopup({ root, prefs, t, iconUrl, shapes, news }) {
   render();
   countShapes();
   loadNews();
+  loadSplitStatus();
 }
