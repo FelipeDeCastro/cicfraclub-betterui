@@ -28,7 +28,7 @@
   - the count covers both parts;
   - "forget all" clears both;
   - an item with only `k` stays out of 2.1's way (rollback).
-- [ ] 2.2 Failing tests for learning. Then write the learner and the notices (pt_BR and en). Verify green. Cover:
+- [x] 2.2 Failing tests for learning (`test/learn-keys.test.js`). Then write the learner (`extension/src/keys.js`) and the notices (pt_BR and en). Verify green (verified: 247 tests passed, typecheck and lint clean). Cover:
   - a trusted click on `#key`, or on a capo/tuning option or its label, stores what the URL then says for that control only;
   - an absent parameter forgets it;
   - the column menu's steppers learn nothing;

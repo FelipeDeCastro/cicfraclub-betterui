@@ -260,3 +260,12 @@ export function keyControlOf(el) {
 
 /** The song header's key line: "A", or "C (com forma de Bb)". @param {Document} doc */
 export const toneText = (doc) => doc.querySelector('[data-anchor="--chord-tone"]')?.textContent?.trim() ?? null;
+
+/** What a "Capotraste" or "Afinação" row shows now ("2ª casa", "Padrão"). @param {Document} doc @param {'capo' | 'tuning'} row */
+export const keyRowValue = (doc, row) => keyRow(doc, row)?.querySelector('p:last-of-type')?.textContent?.trim() ?? null;
+
+/** The key the chords are played in: "Bb" in "C (com forma de Bb)", else the whole key line. @param {Document} doc */
+export function shapeKeyText(doc) {
+  const tone = toneText(doc);
+  return tone?.match(/com forma de ([^)\s]+)/)?.[1] ?? tone;
+}
