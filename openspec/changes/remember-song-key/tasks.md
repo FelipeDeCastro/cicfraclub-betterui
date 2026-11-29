@@ -7,7 +7,7 @@
 ## 1. Site model
 
 - [x] 1.1 Live capture (2026-11-29, Chrome, signed in): the sidebar rows `#key`, `#capo` and `#tuning`; the capo and tuning menus in `#chord-tools-root`; the URL parameters (`keyShape`, `capo`, `tuning`, a list's `key`); events (a script click's `change` is trusted); per instrument; versions in other keys and with their own capo. All recorded in `design.md` Context. Added the rows' containers to `test/fixtures/song-page.html`, and `test/fake-key.js`, wired into `test/fake-site.js`. Verified: `npx vitest run`, 20 files and 227 tests passed.
-- [ ] 1.2 Failing tests for the new `site.js` hooks:
+- [x] 1.2 Failing tests for the new `site.js` hooks (`test/site-key.test.js`; verified: 21 files, 234 tests passed, typecheck and lint clean):
   - `#key`'s buttons, never the column menu's same-labelled steppers;
   - `#capo` and `#tuning` and their menu options;
   - the key settings read from the URL;
