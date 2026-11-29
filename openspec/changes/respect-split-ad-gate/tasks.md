@@ -17,7 +17,7 @@
 ## 4. Notice and popup
 
 - [x] 4.1 Failing tests (spec "No saved notice for a split the site holds back", design D5): a user pick that meets the prompt is remembered with no notice; a pick that splits shows "Colunas salvas em todas as cifras."; "Não dividir" and size notices unchanged. Then the fix; verify green (verified: 294 tests passed)
-- [ ] 4.2 Failing tests (spec "Popup explains a held-back split", design D6): the content script answers `cbu:split-status` with `held-back` / `applied` / `idle`; the popup shows the explanation only for `held-back`, and nothing when the tab doesn't answer. Then `main.js`, `popup-view.js`, `popup.js` and the pt_BR/en messages; verify green and look at the popup in Chrome with the Dev build
+- [x] 4.2 Failing tests (spec "Popup explains a held-back split", design D6): the content script answers `cbu:split-status` with `held-back` / `applied` / `idle`; the popup shows the explanation only for `held-back`, and nothing when the tab doesn't answer. Then `main.js`, `popup-view.js`, `popup.js` and the pt_BR/en messages; verify green and look at the popup in Chrome with the Dev build (verified: 302 tests passed. The look in Chrome was skipped at Felipe's call on 2026-11-29; the note's text and its conditions are covered by `test/popup.test.js` and `test/controller-gate.test.js`)
 
 ## 5. Words
 
