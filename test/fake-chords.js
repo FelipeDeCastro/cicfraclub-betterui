@@ -42,6 +42,8 @@ export function installFakeChords(doc, { isHydrated, userEvent, chords = ['A', '
     selected: 0,
     applies: 0,
     plays: 0,
+    /** Appended to every chord label: "*" while a capo is on (seen live: "C#*"; data-chord-name stays "C#"). */
+    mark: '',
   };
   const shapes = structuredClone(SHAPES); // per page: dropShape never leaks into other tests
   const options = (/** @type {string} */ chord) => shapes[state.instrument][/** @type {'A'} */ (chord)] ?? [];
@@ -56,11 +58,11 @@ export function installFakeChords(doc, { isHydrated, userEvent, chords = ['A', '
 
   function render() {
     list().innerHTML = `<ul data-instrument="${state.instrument}">${state.chords.map((c) =>
-      `<li data-chord-name="${c}"${state.preview === c ? ' data-chord-modal-center="true"' : ''}><div><div data-mount="${state.current[c]}" data-chord-mode="${state.instrument}"><div><strong data-chord-label="true">${c}</strong></div></div></div></li>`).join('')}</ul>`;
+      `<li data-chord-name="${c}"${state.preview === c ? ' data-chord-modal-center="true"' : ''}><div><div data-mount="${state.current[c]}" data-chord-mode="${state.instrument}"><div><strong data-chord-label="true">${c}${state.mark}</strong></div></div></div></li>`).join('')}</ul>`;
     if (!state.preview) { modal().innerHTML = ''; return; }
     const c = state.preview;
     const picker = state.variantOpen ? `<ul>${options(c).map((m, i) =>
-      `<li${i === state.selected ? ' data-selected="true"' : ''} data-option="${i}"><strong data-chord-label="true">${c}</strong><div data-mount="${m}"></div><button aria-label="Tocar acorde" data-chord-play-button="true" data-icon-button="true"></button></li>`).join('')}</ul>
+      `<li${i === state.selected ? ' data-selected="true"' : ''} data-option="${i}"><strong data-chord-label="true">${c}${state.mark}</strong><div data-mount="${m}"></div><button aria-label="Tocar acorde" data-chord-play-button="true" data-icon-button="true"></button></li>`).join('')}</ul>
       <button title="Voltar na montagem anterior" data-icon-button="true"></button><button title="Ir para a próxima montagem" data-icon-button="true"></button>
       <label><input type="checkbox" id="apply-to-all" checked disabled> Variar em toda a cifra</label>
       <button aria-labelledby="reset" data-icon-button="true"><span id="reset">Restaurar</span></button><button data-variant="neutral-filled">Aplicar</button>` : '';
@@ -99,6 +101,8 @@ export function installFakeChords(doc, { isHydrated, userEvent, chords = ['A', '
 
   return {
     state,
+    /** A capo is on ("*") or off (""): the site marks the chord labels, not the chord names. */
+    setMark(/** @type {string} */ mark) { state.mark = mark; render(); },
     /** A song change: the site forgets shapes and closes the picker. */
     reset({ chords: next = state.chords, instrument: inst = state.instrument } = {}) {
       state.chords = [...next]; state.instrument = inst; state.preview = null; state.variantOpen = false;

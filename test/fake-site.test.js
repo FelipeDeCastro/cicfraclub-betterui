@@ -172,11 +172,14 @@ describe('fake key menu (live 2026-11-29: opened from the header key, closed by 
   const menuButton = (/** @type {string} */ text) => /** @type {HTMLButtonElement | undefined} */ (
     [...document.querySelectorAll('#chord-tools-root button')].find((b) => b.textContent?.trim() === text));
 
-  it('opens from the header key and offers every key, the original marked', () => {
+  it('opens from the header key and offers every key; the original is marked only once another key is shown', () => {
     createFakeSite(document, { songKey: 'A' });
     /** @type {HTMLButtonElement} */ (document.querySelector('[data-anchor="--chord-tone"]')).click();
-    expect(document.querySelector('#chord-tools-root button[data-original]')?.textContent).toBe('A');
+    expect(document.querySelector('#chord-tools-root button[data-original]')).toBeNull(); // at the original key (seen live)
     expect(document.querySelector('#chord-tools-root button[data-selected]')?.textContent).toBe('A');
+    menuButton('C')?.click();
+    expect(document.querySelector('#chord-tools-root button[data-original]')?.textContent).toBe('A');
+    expect(document.querySelector('#chord-tools-root button[data-selected]')?.textContent).toBe('C');
     expect(menuButton('+1/2 tom')).toBeDefined();
     expect(menuButton('Restaurar')).toBeDefined();
   });
@@ -190,9 +193,9 @@ describe('fake key menu (live 2026-11-29: opened from the header key, closed by 
     expect(q().get('keyShape')).toBe('4');
     menuButton('Restaurar')?.click();
     expect(q().has('keyShape')).toBe(false);
-    expect(document.querySelector('#chord-tools-root button[data-original]')).not.toBeNull();
+    expect(menuButton('+1/2 tom')).toBeDefined(); // still open
     document.querySelector('pre[data-chord-content]')?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    expect(document.querySelector('#chord-tools-root button[data-original]')).toBeNull();
+    expect(menuButton('+1/2 tom')).toBeUndefined();
   });
 });
 

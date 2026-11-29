@@ -169,6 +169,18 @@ describe('applying remembered key, capo and tuning (remember-song-key)', () => {
     expect(site.toneText(document)).toBe('G');
   });
 
+  it('learns the first change away from the original key in the key menu (no data-original yet; seen live)', async () => {
+    fake = createFakeSite(document, { path: SONG, songKey: 'A' });
+    const { controller: c } = await start({});
+    await c.idle();
+    fake.keyMenuPick('+1/2 tom');
+    await sleep(40);
+    await c.idle();
+    expect(params()).toEqual({ keyShape: '1' });
+    expect(area.data[SHAPES_PREFIX + SONG]?.k?.['']?.guitar?.key).toBe(1);
+    expect(notify).toHaveBeenCalledWith('noticeKeySaved', 'Bb');
+  });
+
   it('does nothing while paused', async () => {
     fake = createFakeSite(document, { path: SONG });
     const { controller: c } = await start({ [SHAPES_PREFIX + SONG]: item({ '': { guitar: { key: 1 } } }) }, { enabled: false });

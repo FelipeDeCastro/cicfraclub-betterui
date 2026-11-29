@@ -33,6 +33,16 @@ describe('learning chord shapes from the picker', () => {
     expect(onSaved).toHaveBeenCalledWith({ kind: 'shape', chord: 'Bm', mount: 'X 2 4 2 3 2', reset: false });
   });
 
+  it('remembers the chord by its name when a capo marks the labels "Bm*" (seen live)', async () => {
+    fake.pickKeyOption('capo', '2');
+    await settle();
+    expect(document.querySelector('[data-chords-list] li[data-chord-name="Bm"] [data-chord-label]')?.textContent).toBe('Bm*');
+    fake.chords.userPick('Bm', 'X 2 4 2 3 2');
+    await settle();
+    expect(await store.get(SONG)).toEqual({ guitar: { Bm: 'X 2 4 2 3 2' } });
+    expect(onSaved).toHaveBeenCalledWith({ kind: 'shape', chord: 'Bm', mount: 'X 2 4 2 3 2', reset: false });
+  });
+
   it('forgets it when the user applies the default shape again', async () => {
     fake.chords.userPick('Bm', 'X 2 4 2 3 2');
     await settle();
