@@ -3,7 +3,7 @@
 // Looks like the notice (site's snackbar), in a shadow root; never takes focus from the song.
 import { ARRIVING_ATTR, LEAVING_ATTR, PENDING_ATTR } from './controller.js';
 import { FEATURE_LINE, NEWS, displayVersion } from './release-notes.js';
-import { isSongPage, keyRow, sidebar } from './site.js';
+import { isSongPage, sidebar, splitButton } from './site.js';
 import { credit } from './author.js';
 
 const HOST_ID = 'cbu-news';
@@ -175,9 +175,7 @@ export function startNewsCard({ doc, store, t, openPage, delayMs = 600 }) {
 
     const actions = doc.createElement('div');
     actions.className = 'actions';
-    // The site's own control for the release's feature, when this page has it (release-notes delta of remember-song-key).
-    const tryControl = () => keyRow(doc, 'capo');
-    if (tryControl()) {
+    if (splitButton(doc)) {
       const tryNow = doc.createElement('button');
       tryNow.type = 'button';
       tryNow.className = 'primary';
@@ -185,7 +183,7 @@ export function startNewsCard({ doc, store, t, openPage, delayMs = 600 }) {
       tryNow.addEventListener('click', () => {
         dismiss();
         // The site's own menu opens for the user; a script click is never learned, their pick is.
-        tryControl()?.click();
+        /** @type {HTMLElement | null} */ (splitButton(doc))?.click();
       });
       actions.append(tryNow);
     }

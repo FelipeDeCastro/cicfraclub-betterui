@@ -7,7 +7,6 @@ import { startController, PENDING_ATTR, ARRIVING_ATTR } from '../extension/src/c
 import { createNewsStore } from '../extension/src/news-store.js';
 import { NEWS_KEY } from '../extension/src/release-notes.js';
 import { startNewsCard } from '../extension/src/news-card.js';
-import { isKeyMenuOpen } from '../extension/src/site.js';
 
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
 /** @param {() => boolean} pred */
@@ -65,6 +64,8 @@ describe('news card on the first song page', () => {
     link.click();
     expect(card()).not.toBeNull(); // following the link leaves the card open
     expect([...(card()?.querySelectorAll('li') ?? [])].map((li) => li.textContent)).toEqual([
+      'Suas colunas lembradas em todas as músicas.',
+      'Seus formatos de acordes, lembrados por música.',
       'Tom, capotraste e afinação lembrados em cada cifra.',
     ]);
     expect(button('Experimentar agora')).toBeDefined();
@@ -139,28 +140,20 @@ describe('news card on the first song page', () => {
     expect(/** @type {HTMLElement} */ (card()).style.bottom).toBe('24px');
   });
 
-  it('"Experimentar agora" opens the site\'s "Capotraste" menu for the user, learning nothing', async () => {
+  it('"Experimentar agora" opens the site menu for the user, learning nothing', async () => {
     const prefs = await createPrefs(createFakeStorageArea({ [STORAGE_KEY]: { schema: 1, enabled: true, split: null, height: null, width: null } }));
     const controller = startController({ doc: document, prefs, isUserEvent });
     stops.push(controller.stop);
     start();
     await eventually(() => !!card());
     button('Experimentar agora')?.click();
-    expect(await eventually(() => isKeyMenuOpen(document, 'capo'))).toBe(true);
+    expect(await eventually(() => fake.state.open)).toBe(true);
     await eventually(() => !card());
     expect(card()).toBeNull();
     expect(local.data[NEWS_KEY].seen).toBe(true);
     await sleep(30);
     expect(prefs.current.split).toBeNull();
     expect(openPage).not.toHaveBeenCalled();
-  });
-
-  it('leaves "Experimentar agora" out where the page has no "Capotraste" (ukulele)', async () => {
-    fake = createFakeSite(document, { instrument: 'ukulele' });
-    start();
-    await eventually(() => !!card());
-    expect(button('Experimentar agora')).toBeUndefined();
-    expect(button('Ver tudo')).toBeDefined();
   });
 
   it('"Ver tudo" asks for the Novidades page and counts the news as seen', async () => {

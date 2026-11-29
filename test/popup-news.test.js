@@ -32,6 +32,8 @@ describe('popup: news card', () => {
     expect(root.children[1]).toBe(card()); // right after the header
     expect(card()?.querySelector('h2')?.textContent).toBe('Novidades da 2.2');
     expect([...(card()?.querySelectorAll('li') ?? [])].map((li) => li.textContent)).toEqual([
+      'Suas colunas lembradas em todas as músicas.',
+      'Seus formatos de acordes, lembrados por música.',
       'Tom, capotraste e afinação lembrados em cada cifra.',
     ]);
   });

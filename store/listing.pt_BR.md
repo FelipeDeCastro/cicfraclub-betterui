@@ -47,9 +47,12 @@ Feito por Felipe Castro: https://www.linkedin.com/in/felipepvc/
 Extensão não oficial, sem ligação com o Cifra Club. Código aberto: https://github.com/FelipeDeCastro/cicfraclub-betterui
 
 NOVIDADES NA 2.2
+O Cifra Club ganhou um visual novo e as mudanças da versão 1 (layout da página de impressão, ocultar compositor, logo e tom) não são mais necessárias. A 2.2 é uma extensão nova:
+• Lembra a divisão em colunas em todas as músicas.
+• Lembra os seus formatos de acordes por música, inclusive na versão Simplificada e pela sua lista.
 • Lembra o tom, o capotraste e a afinação de cada cifra, por versão e instrumento.
-• No botão da extensão, "Ajustes por música" mostra em quantas músicas há tom, capotraste, afinação ou formatos lembrados, e "Esquecer ajustes" apaga tudo.
-Depois da atualização, a extensão mostra as novidades uma vez, no botão dela e na primeira música que você abrir.
+• No botão da extensão, "Ajustes por música" mostra em quantas músicas há algo lembrado, e "Esquecer ajustes" apaga tudo.
+Ela também passa a funcionar no cifraclub.com, por isso o Chrome pode pedir que você aceite esse site uma vez. Depois da atualização, a extensão mostra as novidades uma vez, no botão dela e na primeira música que você abrir.
 
 ## Categoria
 Ferramentas (Tools)

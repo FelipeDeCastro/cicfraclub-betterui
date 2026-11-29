@@ -190,6 +190,14 @@
       }
     }
   },
+  "newsFeatureColumns": {
+    "message": "Your column split, remembered on every song.",
+    "description": "News line: the column split memory"
+  },
+  "newsFeatureShapes": {
+    "message": "Your chord shapes, remembered per song.",
+    "description": "News line: chord shapes per song"
+  },
   "newsFeatureKey": {
     "message": "Key, capo and tuning remembered for each song."
   },
@@ -204,6 +212,54 @@
   "newsTryNow": {
     "message": "Try it now",
     "description": "Page card: opens the site's Dividir em colunas menu"
+  },
+  "whatsNewColumnsTitle": {
+    "message": "Columns on every song",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsText": {
+    "message": "Pick the column split once and every song opens the same way: fresh pages, links inside the site, and your list's buttons.",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsStep1": {
+    "message": "On any song, press \"Dividir em colunas\".",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsStep2": {
+    "message": "Pick \"Dividir na tela normal\" or \"Dividir em tela cheia\", and adjust the column height and width if you like.",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsStep3": {
+    "message": "That's it: the next songs open split. \"Não dividir\" turns it off.",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsAlt": {
+    "message": "A Cifra Club song split into two columns.",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesTitle": {
+    "message": "Your chord shapes, per song",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesText": {
+    "message": "The shape you pick in \"Variar\" is kept for that song and comes back whenever you open it, also in its Simplificada version.",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesStep1": {
+    "message": "Hover or tap a chord and press \"Variar\".",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesStep2": {
+    "message": "Pick the shape and press \"Aplicar\".",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesStep3": {
+    "message": "To go back to the default, apply the first shape again.",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesAlt": {
+    "message": "Cifra Club's \"Variar\" picker open on a Bm chord, with the \"Aplicar\" button.",
+    "description": "Novidades page"
   },
   "whatsNewKeyTitle": {
     "message": "Key, capo and tuning, per song"

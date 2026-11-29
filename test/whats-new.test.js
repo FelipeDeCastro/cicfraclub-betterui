@@ -41,6 +41,8 @@ describe('Novidades page', () => {
     const { sections } = await page();
     expect(sections().map((s) => s.getAttribute('data-feature'))).toEqual(NEWS.features);
     expect(sections().map((s) => s.querySelector('h2')?.textContent)).toEqual([
+      'Colunas em todas as músicas',
+      'Seus formatos de acordes, por música',
       'Tom, capotraste e afinação, por cifra',
     ]);
   });
@@ -60,7 +62,10 @@ describe('Novidades page', () => {
 
   it("uses the site's own words in the steps", async () => {
     const { sections } = await page();
-    const [key] = sections().map((s) => s.querySelector('ol')?.textContent ?? '');
+    const [columns, shapes, key] = sections().map((s) => s.querySelector('ol')?.textContent ?? '');
+    expect(columns).toContain('Dividir em colunas');
+    expect(shapes).toContain('Variar');
+    expect(shapes).toContain('Aplicar');
     expect(key).toContain('Tom');
     expect(key).toContain('Capotraste');
     expect(key).toContain('Afinação');
@@ -79,7 +84,7 @@ describe('Novidades page', () => {
   it('speaks English too', async () => {
     const { root, sections } = await page('en');
     expect(root.querySelector('h1')?.textContent).toBe("What's new in 2.2");
-    expect(sections()[0].querySelector('h2')?.textContent).toBe('Key, capo and tuning, per song');
+    expect(sections().map((s) => s.querySelector('h2')?.textContent)).toEqual(['Columns on every song', 'Your chord shapes, per song', 'Key, capo and tuning, per song']);
     expect(root.textContent).toContain('Like it? Rate it in the Chrome Web Store');
     expect(root.querySelector('[data-credit]')?.textContent).toBe('Made by Felipe Castro');
   });

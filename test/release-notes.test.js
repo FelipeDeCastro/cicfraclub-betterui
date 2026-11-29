@@ -6,8 +6,8 @@ import { NEWS, hasNews, compareVersions } from '../extension/src/release-notes.j
 import { startBackground } from '../extension/src/background-core.js';
 
 describe('release notes', () => {
-  it('announces key, capo and tuning in 2.2.0, nothing else', () => {
-    expect(NEWS).toEqual({ version: '2.2.0', features: ['key'] });
+  it('announces everything 2.x brings in 2.2.0, the first 2.x release on the store', () => {
+    expect(NEWS).toEqual({ version: '2.2.0', features: ['columns', 'shapes', 'key'] });
   });
 
   it('compares versions numerically', () => {

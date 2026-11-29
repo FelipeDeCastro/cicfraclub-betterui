@@ -7,7 +7,7 @@ export const REVIEWS_URL = 'https://chromewebstore.google.com/detail/cifraclub-b
 export const SOURCE_URL = 'https://github.com/FelipeDeCastro/cicfraclub-betterui';
 
 /** Message-key prefix of each feature's section. @type {Record<import('./release-notes.js').Feature, string>} */
-const SECTION = { key: 'whatsNewKey' };
+const SECTION = { columns: 'whatsNewColumns', shapes: 'whatsNewShapes', key: 'whatsNewKey' };
 const MAX_STEPS = 3;
 
 /**
