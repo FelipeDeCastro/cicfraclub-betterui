@@ -5,7 +5,7 @@ import { APPLYING_ATTR } from './apply.js';
 import { songKeyOf } from './shapes-store.js';
 import {
   instrument, isKeyMenuOpen, keyButtons, keyControlOf, keyOption, keyRow, keyRowValue, keySettingsAt, offeredKeyControls,
-  requestKeyShape, shapeKeyText, versionOf,
+  clickElsewhere, requestKeyShape, restoreChip, shapeKeyText, versionOf,
 } from './site.js';
 
 /** @typedef {import('./site.js').KeyControl} KeyControl */
@@ -160,6 +160,11 @@ export async function applyKeySteps(doc, steps, { pollMs, menuTimeoutMs }, skipp
       option.click();
       if (!(await until(() => now()[control] === value, menuTimeoutMs, pollMs))) return 'failed';
       await until(() => !isKeyMenuOpen(doc, control), menuTimeoutMs, pollMs);
+      // No pointer followed the pick, so the site keeps a "Restaurar" chip by the row: close it like a click elsewhere.
+      if (restoreChip(doc)) {
+        clickElsewhere(doc);
+        await until(() => !restoreChip(doc), menuTimeoutMs, pollMs);
+      }
     }
     return 'applied';
   } finally {

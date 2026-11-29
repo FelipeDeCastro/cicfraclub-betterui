@@ -129,7 +129,7 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
     el.dispatchEvent(event);
   };
   const chords = installFakeChords(doc, { isHydrated: () => state.hydrated, userEvent, ...chordOptions });
-  const key = installFakeKey(doc, { isHydrated: () => state.hydrated, chords, baseChords: [...chords.state.chords], songKey, defaultCapo, collapsed });
+  const key = installFakeKey(doc, { isHydrated: () => state.hydrated, chords, baseChords: [...chords.state.chords], songKey, defaultCapo, collapsed, isUserEvent });
   const radio = (/** @type {string} */ mode) => /** @type {HTMLInputElement | null} */ (root.querySelector(`input[value="${mode}"]`));
   const stepButton = (/** @type {'height'|'width'} */ key, /** @type {'up'|'down'} */ dir) =>
     root.querySelector(`[data-row="${key}"] button[aria-label="${dir === 'up' ? 'Aumentar tom' : 'Diminuir tom'}"]`);

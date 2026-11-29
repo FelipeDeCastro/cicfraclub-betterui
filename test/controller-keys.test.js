@@ -58,6 +58,7 @@ describe('applying remembered key, capo and tuning (remember-song-key)', () => {
     expect(order.indexOf('tuning')).toBeLessThan(order.indexOf('Aumentar tom'));
     expect(order.indexOf('Aumentar tom')).toBeLessThan(order.lastIndexOf('capo'));
     expect(site.isKeyMenuOpen(document, 'capo') || site.isKeyMenuOpen(document, 'tuning')).toBe(false);
+    expect(document.querySelector('#chord-tools-root [data-restore-only]')).toBeNull(); // no "Restaurar" chip left behind (seen live)
     expect(document.documentElement.hasAttribute('data-cbu-pending')).toBe(false);
     expect(notify).not.toHaveBeenCalled();
   });

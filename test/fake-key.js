@@ -11,6 +11,9 @@
 // - The header's key ([data-anchor="--chord-tone"]) opens a key menu into #chord-tools-root: "Restaurar", "-1/2 tom",
 //   "+1/2 tom", "Ocultar" and a button per key from the original (data-original) on, the current one data-selected.
 //   A pick applies at once and the menu stays open. A click outside any menu closes the open one.
+// - After a pick that no pointer followed (a script's click), the menu leaves a "Restaurar" chip
+//   ([data-restore-only], anchored to the row) until a click elsewhere; a user's pointer leaves and nothing stays
+//   (seen live on 2026-11-29).
 // - ?key=C (lists) sets the key shown. Nothing is saved: a song change brings the version's defaults back.
 
 const FLATS = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'Gb', 'G', 'Ab', 'A', 'Bb', 'B'];
@@ -33,17 +36,17 @@ export const transpose = (chord, n) => {
  *   isHydrated: () => boolean,
  *   chords: { state: { instrument: string }, reset(o?: { chords?: string[], instrument?: string }): void },
  *   baseChords: string[],
- *   songKey?: string, defaultCapo?: string, collapsed?: boolean,
+ *   songKey?: string, defaultCapo?: string, collapsed?: boolean, isUserEvent?: (event: Event) => boolean,
  * }} options
  * collapsed: the sidebar is collapsed ("Ocultar menu"): #key is one button, no "Tom" buttons.
  */
-export function installFakeKey(doc, { isHydrated, chords, baseChords, songKey = 'A', defaultCapo = 'none', collapsed = false }) {
+export function installFakeKey(doc, { isHydrated, chords, baseChords, songKey = 'A', defaultCapo = 'none', collapsed = false, isUserEvent = () => true }) {
   let base = [...baseChords];
   const win = /** @type {Window} */ (doc.defaultView);
   const rows = /** @type {HTMLElement} */ (doc.querySelector('[data-fake="key-tools"]'));
   const header = /** @type {HTMLElement} */ (doc.querySelector('[data-fake="song-header"]'));
   const root = /** @type {HTMLElement} */ (doc.getElementById('chord-tools-root'));
-  const state = { songKey, defaultCapo, shape: 0, capo: defaultCapo, tuning: 'default', menu: /** @type {null | 'capo' | 'tuning' | 'key'} */ (null) };
+  const state = { songKey, defaultCapo, shape: 0, capo: defaultCapo, tuning: 'default', menu: /** @type {null | 'capo' | 'tuning' | 'key'} */ (null), chip: /** @type {null | 'capo' | 'tuning'} */ (null) };
 
   const params = () => new URLSearchParams(win.location.search);
   const has = (/** @type {'capo' | 'tuning'} */ row) => row === 'capo' ? chords.state.instrument === 'guitar' : ['guitar', 'viola'].includes(chords.state.instrument);
@@ -76,6 +79,10 @@ export function installFakeKey(doc, { isHydrated, chords, baseChords, songKey = 
       + (state.tuning !== 'default' ? `<span>Afinação :</span><button type="button" data-anchor="--chord-tuning">${tuningLabel()}</button>` : '')
       + (state.capo !== 'none' ? `<span>Capotraste :</span><button type="button" data-anchor="--chord-capo">${capoLabel()}</button>` : '');
     root.querySelector('[data-menu="key-tools"]')?.remove();
+    if (!state.menu && state.chip) {
+      root.insertAdjacentHTML('beforeend', `<div data-menu="key-tools" data-visible="true" data-restore-only="true" style="position-anchor: --${state.chip}"><button><span>Restaurar</span></button></div>`);
+      return;
+    }
     if (!state.menu) return;
     if (state.menu === 'key') {
       const keys = Array.from({ length: 12 }, (_, i) => mod(pitch(state.songKey) + i));
@@ -109,7 +116,7 @@ export function installFakeKey(doc, { isHydrated, chords, baseChords, songKey = 
       writeUrl(); render(); return;
     }
     const row = /** @type {'capo' | 'tuning' | undefined} */ (t.closest('#capo, #tuning')?.id);
-    if (row) { state.menu = state.menu === row ? null : row; render(); return; }
+    if (row) { state.menu = state.menu === row ? null : row; state.chip = null; render(); return; }
     if (t.closest('[data-anchor="--chord-tone"]')) { state.menu = 'key'; render(); return; }
     const inKeyMenu = state.menu === 'key' && t.closest('[data-menu="key-tools"] button');
     if (inKeyMenu) {
@@ -123,10 +130,11 @@ export function installFakeKey(doc, { isHydrated, chords, baseChords, songKey = 
     if (t instanceof HTMLInputElement && t.closest('[data-menu="key-tools"]') && (t.name === 'capo' || t.name === 'tuning')) {
       state[t.name] = t.value;
       state.menu = null;
+      state.chip = isUserEvent(event) ? null : t.name; // no pointer followed the pick: the "Restaurar" chip stays
       writeUrl(); render();
       return;
     }
-    if (state.menu && !t.closest('#chord-tools-root')) { state.menu = null; render(); } // a click outside closes it
+    if ((state.menu || state.chip) && !t.closest('#chord-tools-root')) { state.menu = null; state.chip = null; render(); } // a click outside closes it
   });
 
   /** Reads the page's URL on load, like the site (keyShape, capo, tuning, and a list's key). */

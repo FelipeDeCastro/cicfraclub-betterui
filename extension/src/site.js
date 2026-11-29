@@ -231,6 +231,20 @@ export const keyOption = (doc, row, value) =>
 export const offeredKeyControls = (doc) =>
   /** @type {KeyControl[]} */ ([(keyButtons(doc) || toneText(doc) !== null) && 'key', keyRow(doc, 'capo') && 'capo', keyRow(doc, 'tuning') && 'tuning'].filter(Boolean));
 
+/**
+ * The "Restaurar" chip a capo or tuning menu leaves when no pointer followed the pick (the extension's own click);
+ * a user's pointer leaves and it closes (seen live on 2026-11-29). @param {Document} doc
+ */
+export const restoreChip = (doc) => doc.querySelector('#chord-tools-root [data-restore-only]');
+
+/** A click elsewhere on the page, which closes the site's open menus and chips. @param {Document} doc */
+export function clickElsewhere(doc) {
+  const init = { bubbles: true, cancelable: true, composed: true, button: 0 };
+  const PointerEventCtor = doc.defaultView?.PointerEvent;
+  if (PointerEventCtor) doc.body.dispatchEvent(new PointerEventCtor('pointerdown', { ...init, pointerType: 'mouse', isPrimary: true }));
+  for (const type of ['mousedown', 'mouseup', 'click']) doc.body.dispatchEvent(new MouseEvent(type, init));
+}
+
 /** Asks page-bridge.js (in the page's world) to set the key through the site's router, as its key menu does. */
 export const KEY_SHAPE_EVENT = 'cbu:set-key-shape';
 /** @param {Document} doc @param {number} steps half steps from the version's original key */
