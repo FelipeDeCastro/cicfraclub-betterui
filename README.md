@@ -1,34 +1,60 @@
 # Cifra Club Better UI
 
-A Chrome extension that remembers how you split songs into columns on [Cifra Club](https://www.cifraclub.com.br) and applies it to every song.
+A Chrome extension that remembers how you like to read songs on [Cifra Club](https://www.cifraclub.com.br) and puts it back on every song: the column split, and the chord shapes you pick.
 
 ![Every song opens in columns, with the extension's popup showing what it remembers](store/screenshot-2-todas.png)
 
-Cifra Club's "Dividir em colunas" setting resets on every song: open another one and it's back to one long column. This extension keeps your choice and puts it back each time, including when you move between songs inside the site.
+Cifra Club forgets two choices from one song to the next. **Dividir em colunas** goes back to one long column, and a chord shape picked in **Variar** goes back to the default. This extension remembers both and applies them for you, also when you move between songs inside the site or from a list.
 
 Unofficial; not affiliated with Cifra Club.
 
-## Use it
+## Install
 
-1. Install it from the [Chrome Web Store](https://chromewebstore.google.com/search/Cifra%20Club%20Better%20UI).
-2. Open any song on cifraclub.com.br or cifraclub.com, open **Dividir em colunas** and pick **Dividir na tela normal** or **Dividir em tela cheia**. Adjust **Altura da coluna** and **Largura da coluna** if you like.
-3. That's it: every song now opens split the same way.
+Install it from the [Chrome Web Store](https://chromewebstore.google.com/search/Cifra%20Club%20Better%20UI). Then pin it from Chrome's puzzle-piece menu so its button stays in the toolbar.
+
+## Columns on every song
+
+1. On any song on cifraclub.com.br or cifraclub.com, open **Dividir em colunas** and pick **Dividir na tela normal** or **Dividir em tela cheia**. Adjust **Altura da coluna** and **Largura da coluna** if you like.
+2. That's it: every song now opens split the same way. That includes fresh pages, links, and the list's **next/previous** buttons.
 
 To change it, pick another option in the same menu. **Não dividir** or **Restaurar padrões** turn it off.
 
-The toolbar button shows what is remembered, pauses the extension, and has **Esquecer** to forget it.
+**Full screen:** browsers only enter full screen on your own click, so a remembered **Dividir em tela cheia** is applied in the normal window.
 
-**Full screen:** browsers only enter full screen on your own click, so a remembered "Dividir em tela cheia" is applied in the normal window.
+## Your chord shapes, per song
 
-**Privacy:** the extension stores only your column choice and its on/off switch, in your Chrome profile (synced to your other computers when Chrome sync is on). It collects nothing, sends nothing, and runs only on Cifra Club pages. Permissions: `storage` and the two Cifra Club sites.
+![Picking a chord shape in Variar; the extension keeps it for that song](store/screenshot-3-formatos.png)
+
+1. On any song, hover or tap a chord diagram, press **Variar**, pick a shape and press **Aplicar**.
+2. Whenever you come back to that song, the chord is already in your shape. This also holds for its **Simplificada** version and when you open it from a list.
+
+- **Shapes are kept per song and instrument.** A chord that isn't in the song (after a key change, say) is left alone, and its shape is kept for when it comes back.
+- **To forget a shape,** apply the default one again: it's the first shape **Variar** offers. **Restaurar** in the picker followed by **Aplicar** does the same.
+- **Up to 400 songs are kept** in your Chrome profile. When more room is needed, the songs used longest ago are forgotten first.
+
+## The toolbar button
+
+It shows what is remembered, in the site's own words. It also has:
+
+- a switch to pause the extension;
+- **Esquecer**, to forget the split;
+- **Esquecer formatos**, to forget all chord shapes.
+
+After an update that brings something new, the button shows a **Novo** badge until you open it, and the popup starts with a short "Novidades" card. The first song you open also shows that card once, with **Experimentar agora**. **Ver tudo** opens a page that explains each new feature. Nothing opens by itself.
+
+## Privacy
+
+The extension stores only your column choice, your chord shapes per song and its on/off switch, in your Chrome profile (synced to your other computers when Chrome sync is on), plus whether you've seen what's new, on this computer only. It collects nothing, sends nothing, and runs only on Cifra Club pages. Permissions: `storage` and the two Cifra Club sites.
 
 ## How it works
 
-- It learns from your own clicks in the site's "Dividir em colunas" menu. It never learns from its own changes.
-- On every song page (a fresh load or an in-site song change), it opens that menu out of sight, picks your split, sets height and width, and closes it again.
+- It learns from your own clicks in the site's "Dividir em colunas" menu and "Variar" picker. It never learns from its own changes.
+- On every song page (a fresh load or an in-site song change), it opens those controls out of sight: it picks your split, sets height and width, applies your chord shapes, and closes them again.
+- During a song change it keeps the song hidden from its first frame until all of that is done, then fades it in. It holds the sidebar where it was through the site's brief one-column layout.
+- It never acts while you are using the site's menu or picker yourself.
 - Everything that depends on Cifra Club's markup is in [`extension/src/site.js`](extension/src/site.js). When the site changes, that file and [`test/fixtures/song-page.html`](test/fixtures/song-page.html) are what to update. If the controls can't be found, the page is left as the site rendered it.
 
-The behavior is specified in [`openspec/`](openspec/) (spec `song-display-memory`).
+The behavior is specified in [`openspec/`](openspec/) (specs `song-display-memory` and `chord-shape-memory`).
 
 ## Develop
 
@@ -49,6 +75,16 @@ npm run dev
 ```
 
 This builds `dist/dev/` and rebuilds on save. In `chrome://extensions`, turn on Developer mode, click **Load unpacked** and pick `dist/dev`. It shows up as "Cifra Club Better UI (Dev)" next to any store copy; press its reload button after each rebuild.
+
+To try what users see after an update, build an older version first, load it, then rebuild and press the extension's reload button:
+
+```bash
+npm run build:dev -- --version 1.0.10
+```
+
+```bash
+npm run build:dev
+```
 
 ```bash
 npm run check
@@ -112,6 +148,14 @@ gh variable set CWS_EXTENSION_ID --body "<item id>"
 ```
 
 Delete the local key file afterwards. If you change the item's visibility in the dashboard, publish once by hand before the next automated release.
+
+### Metrics
+
+The extension collects nothing. Installs, uninstalls, weekly users (with retention by country, language, OS and version), listing page views and ratings are in the developer dashboard under **Analytics**, exportable as CSV. For listing traffic in Google Analytics, opt in under **Store listing → Additional metrics**; the store manages that property and shares only aggregate data.
+
+## Author
+
+Made by [Felipe Castro](https://www.linkedin.com/in/felipepvc/).
 
 ## License
 

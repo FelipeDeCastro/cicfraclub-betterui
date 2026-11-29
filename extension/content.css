@@ -1,5 +1,6 @@
-/* While the extension works the site's menu, the menu stays out of sight (design D3). */
-html[data-cbu-applying] #chord-tools-root {
+/* While the extension works the site's menu or chord picker, they stay out of sight (design D3; shapes D4). */
+html[data-cbu-applying] #chord-tools-root,
+html[data-cbu-applying] #chord-modal-root {
   visibility: hidden !important;
 }
 
@@ -11,7 +12,8 @@ html[data-cbu-applying] #chord-tools-root {
    - then it fades in. */
 [data-song-card],
 body:not(:has([data-song-card])) pre[data-chord-content],
-html:not([data-cbu-arriving]) pre[data-chord-content] {
+html:not([data-cbu-arriving]) pre[data-chord-content],
+html:not([data-cbu-arriving]) [data-chords-list] {
   transition: opacity 0.2s cubic-bezier(0.2, 0, 0, 1);
 }
 html[data-cbu-leaving] [data-song-card],
@@ -21,7 +23,8 @@ html[data-cbu-leaving] body:not(:has([data-song-card])) pre[data-chord-content] 
 }
 html[data-cbu-arriving] [data-song-card],
 html[data-cbu-arriving] body:not(:has([data-song-card])) pre[data-chord-content],
-html[data-cbu-pending]:not([data-cbu-arriving]) pre[data-chord-content] {
+html[data-cbu-pending]:not([data-cbu-arriving]) pre[data-chord-content],
+html[data-cbu-pending]:not([data-cbu-arriving]) [data-chords-list] {
   opacity: 0 !important;
   transition: none !important;
 }

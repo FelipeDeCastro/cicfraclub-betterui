@@ -17,6 +17,7 @@
 //   lostClicksMs is lost (seen live: the extension's first click 13 ms after the new song came to nothing).
 // Clicks before hydrate() are ignored, like React before hydration.
 import { readFileSync } from 'node:fs';
+import { installFakeChords } from './fake-chords.js';
 import { join } from 'node:path';
 
 const fixture = readFileSync(join(import.meta.dirname, 'fixtures', 'song-page.html'), 'utf8');
@@ -31,9 +32,9 @@ export const isUserEvent = (event) => /** @type {any} */ (event)[USER] === true;
 
 /**
  * @param {Document} doc
- * @param {{ hydrated?: boolean, path?: string, closeDelayMs?: number, exitMs?: number, stepDelayMs?: number }} [options]
+ * @param {{ hydrated?: boolean, path?: string, closeDelayMs?: number, exitMs?: number, stepDelayMs?: number, chords?: string[], instrument?: 'guitar' | 'ukulele' }} [options]
  */
-export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-caroco/', closeDelayMs = 30, exitMs = 20, stepDelayMs = 0 } = {}) {
+export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-caroco/', closeDelayMs = 30, exitMs = 20, stepDelayMs = 0, ...chordOptions } = {}) {
   doc.body.innerHTML = fixture;
   doc.defaultView?.history.replaceState(null, '', path);
   const state = { mode: 'none', height: LIMITS.height.initial, width: LIMITS.width.initial, open: false, closing: false, hydrated, fullscreenRequests: 0, clicksWhileClosing: 0, mountingUntil: 0, lostClicks: 0 };
@@ -121,16 +122,18 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
   /** @param {Element | null} el @param {string} type */
   const userEvent = (el, type) => {
     if (!el) throw new Error(`no element for user ${type}`);
-    const event = type === 'click' ? new MouseEvent('click', { bubbles: true, cancelable: true }) : new Event(type, { bubbles: true });
+    const event = type === 'click' || type === 'mouseover' ? new MouseEvent(type, { bubbles: true, cancelable: true }) : new Event(type, { bubbles: true });
     Object.defineProperty(event, USER, { value: true });
     el.dispatchEvent(event);
   };
+  const chords = installFakeChords(doc, { isHydrated: () => state.hydrated, userEvent, ...chordOptions });
   const radio = (/** @type {string} */ mode) => /** @type {HTMLInputElement | null} */ (root.querySelector(`input[value="${mode}"]`));
   const stepButton = (/** @type {'height'|'width'} */ key, /** @type {'up'|'down'} */ dir) =>
     root.querySelector(`[data-row="${key}"] button[aria-label="${dir === 'up' ? 'Aumentar tom' : 'Diminuir tom'}"]`);
 
   return {
     state,
+    chords,
     /** Where the sidebar is drawn now (left, top), shift included. */
     sidebarAt() { const r = aside.getBoundingClientRect(); return [r.left, r.top]; },
     hydrate() { state.hydrated = true; },
@@ -151,9 +154,10 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
      * The new song arrives. With staleMs, it is first drawn with the old split, then reset (live site: ~30 ms).
      * With keepSplit, the site keeps the split (in case Cifra Club ever remembers it itself).
      */
-    goToSong(/** @type {string} */ songPath, { staleMs = 0, keepSplit = false, lostClicksMs = 0 } = {}) {
+    goToSong(/** @type {string} */ songPath, { staleMs = 0, keepSplit = false, lostClicksMs = 0, chords: nextChords = undefined, instrument = undefined } = {}) {
       doc.defaultView?.history.pushState(null, '', songPath);
       state.mountingUntil = Date.now() + lostClicksMs;
+      chords.reset({ chords: nextChords, instrument });
       clearTimeout(exitTimer);
       Object.assign(state, { open: false, closing: false });
       const article = doc.querySelector('[data-chord-container]');

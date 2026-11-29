@@ -27,6 +27,19 @@ describe('build', () => {
     }
   });
 
+  it('builds Dev with another version when asked, to test an update (release-notes)', async () => {
+    const { dir, version } = await build({ env: 'dev', root, outDir: out(), version: '1.0.10' });
+    expect(version).toBe('1.0.10');
+    expect(json(join(dir, 'manifest.json')).version).toBe('1.0.10');
+    const cli = execFileSync('node', ['scripts/build.mjs', 'dev', '--version', '1.0.10'], { cwd: root, encoding: 'utf8' });
+    expect(cli).toContain('Built dev v1.0.10');
+    execFileSync('node', ['scripts/build.mjs', 'dev'], { cwd: root }); // leave dist/dev at the real version
+  });
+
+  it.each(['test', 'prod'])('never builds %s with another version', async (env) => {
+    await expect(build({ env: /** @type {'test' | 'prod'} */ (env), root, outDir: out(), version: '1.0.10' })).rejects.toThrow(/only for dev/);
+  });
+
   it('zips the production build with the version in its name, holding only extension files', async () => {
     const outDir = out();
     const { zipPath } = await build({ env: 'prod', root, outDir });

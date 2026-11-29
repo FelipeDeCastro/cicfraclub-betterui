@@ -1,8 +1,11 @@
 // @ts-check
-// Watches for song pages and re-applies the remembered split; learns the user's picks (design D4, D5, D15, D16).
+// Watches for song pages and re-applies the remembered split and chord shapes; learns the user's picks
+// (design D4, D5, D15, D16; remember-chord-shapes D4, D5).
 import { applySplit, APPLY_TIMING } from './apply.js';
 import { startLearning } from './learn.js';
-import { isSongPage, isSplitApplied, leadsToAnotherPage, sidebar } from './site.js';
+import { applyShapes, pendingShapes, startShapeLearning } from './shapes.js';
+import { songKeyOf } from './shapes-store.js';
+import { instrument, isPickerOpen, isSongPage, isSplitApplied, leadsToAnotherPage, sidebar } from './site.js';
 
 /** On <html> while a song waits for its split: the song's chords are hidden, then fade in (content.css). */
 export const PENDING_ATTR = 'data-cbu-pending';
@@ -34,11 +37,12 @@ const isTrusted = (event) => event.isTrusted;
  *   isUserEvent?: (event: Event) => boolean,
  *   timing?: Timing,
  *   isAlive?: () => boolean,
- *   notify?: (messageKey: 'noticeSplitSaved' | 'noticeNoSplitSaved' | 'noticeSizeSaved') => void,
+ *   shapes?: import('./shapes-store.js').ShapesStore,
+ *   notify?: (messageKey: 'noticeSplitSaved' | 'noticeNoSplitSaved' | 'noticeSizeSaved' | 'noticeShapeSaved' | 'noticeShapeReset', sub?: string) => void,
  * }} options
  * isAlive: false once the extension was reloaded, updated or removed under this tab; the controller then stops.
  */
-export function startController({ doc, prefs, isUserEvent = isTrusted, timing = TIMING, isAlive = () => true, notify = () => {} }) {
+export function startController({ doc, prefs, isUserEvent = isTrusted, timing = TIMING, isAlive = () => true, shapes, notify = () => {} }) {
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let sizeNotice;
   // Confirm what was saved, like the site's own notice (design D18); a burst of size presses gets one.
@@ -53,6 +57,59 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
   const stopLearning = startLearning({ doc, prefs, isUserEvent, onSaved });
   const root = doc.documentElement;
   const location = /** @type {Location} */ (doc.defaultView?.location);
+
+  // Chord shapes remembered for the song on screen (loaded from storage when the song changes).
+  /** @type {{ key: string | null, shapes: import('./shapes-store.js').SongShapes | null, loaded: boolean, skipped: Set<string> }} */
+  let song = { key: null, shapes: null, loaded: true, skipped: new Set() };
+  let anyShapes = false;
+  /** @type {Promise<unknown> | null} the shapes being loaded (awaited by idle()) */
+  let loading = null;
+  const shapesOn = () => !!shapes && prefs.current.enabled;
+  function loadShapes() {
+    const key = songKeyOf(location.pathname);
+    if (song.key === key && song.loaded) { song.skipped = new Set(); return; }
+    song = { key, shapes: null, loaded: !shapes || !key, skipped: new Set() };
+    if (!shapes || !key) return;
+    const load = shapes.get(key).then((found) => {
+      if (song.key !== key) return;
+      song.shapes = found;
+      song.loaded = true;
+      schedule();
+    });
+    const tracked = load.finally(() => { if (loading === tracked) loading = null; });
+    loading = tracked;
+  }
+  shapes?.count().then((n) => { anyShapes = anyShapes || n > 0; });
+  const stopShapeLearning = shapes
+    ? startShapeLearning({
+      doc, prefs, store: shapes, isUserEvent,
+      onSaved: ({ chord, mount, reset }) => {
+        // Keep the cached shapes in step at once, so the site's re-render is never "corrected" back.
+        const inst = instrument(doc);
+        if (inst && song.key) {
+          const next = { ...(song.shapes ?? {}) };
+          const forInst = { ...(next[inst] ?? {}) };
+          if (reset) delete forInst[chord]; else forInst[chord] = mount;
+          next[inst] = forInst;
+          song.shapes = next;
+          song.skipped.delete(chord);
+        }
+        if (!reset) anyShapes = true;
+        notify(reset ? 'noticeShapeReset' : 'noticeShapeSaved', chord);
+      },
+    })
+    : () => {};
+  // While the site's chord picker is open and it isn't the extension's own apply, the user is choosing: never
+  // touch shapes then. The site applies a user's "Aplicar" a moment after the click, and acting in between
+  // reset their selection (seen live on 2026-11-28).
+  let applyingShapes = false;
+  const pending = () => {
+    if (!shapesOn() || !song.loaded) return [];
+    if (!applyingShapes && isPickerOpen(doc)) return [];
+    return pendingShapes(doc, song.shapes, song.skipped);
+  };
+  /** The new song's shapes are still loading: keep it hidden a moment longer. */
+  const shapesUnknown = () => shapesOn() && !song.loaded;
   /** attempts per song, keyed by path */
   const attempts = new Map();
   let running = /** @type {Promise<void> | null} */ (null);
@@ -115,17 +172,21 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
     const p = prefs.current;
     return p.enabled && p.split != null && p.split !== 'none';
   };
-  const wanted = () => active() && isSongPage(doc) && !isSplitApplied(doc);
+  const splitWanted = () => active() && !isSplitApplied(doc);
+  const wanted = () => isSongPage(doc) && (splitWanted() || pending().length > 0);
+  /** Song changes fade out and in when something is to be applied (a split, or shapes for some songs). */
+  const transitions = () => active() || (shapesOn() && anyShapes);
 
   async function check() {
     scheduled = false;
     if (stopped || running) return;
     if (!isAlive()) { stop(); return; }
+    if (isSongPage(doc) && shapesUnknown()) return; // loading them schedules again
     if (!wanted() || exhausted()) {
       // A new song may still show the old split for a moment before the site resets it: wait for that. Timers
       // can fire a little ahead of Date.now, so check again when the wait is really over.
       const left = settleUntil - Date.now();
-      if (left > 0 && !exhausted()) {
+      if (left > 0 && !exhausted() && active()) {
         clearTimeout(settleTimer);
         settleTimer = setTimeout(schedule, left + 1);
         return;
@@ -137,9 +198,20 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
     attempts.set(key, (attempts.get(key) ?? 0) + 1);
     hide();
     running = (async () => {
-      let result;
+      /** @type {'applied' | 'not-ready' | 'failed'} */
+      let result = 'applied';
       try {
-        result = await applySplit(doc, prefs.current, timing, { onReady: reveal });
+        // The split first, then the shapes; the song is shown once both are in place.
+        if (splitWanted()) result = await applySplit(doc, prefs.current, timing, { onReady: () => { if (!pending().length) reveal(); } });
+        const shapesToApply = result === 'applied' ? pending() : [];
+        if (shapesToApply.length) {
+          applyingShapes = true;
+          try { result = await applyShapes(doc, shapesToApply, timing, song.skipped); } finally { applyingShapes = false; }
+        }
+        if (result === 'applied') {
+          reveal();
+          if (shapesToApply.length && song.key) shapes?.touch(song.key);
+        }
       } catch {
         result = 'failed'; // never break the page
       }
@@ -163,14 +235,17 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
 
   /** The site moved to another page: hide the new song from its first frame if a split is to be applied. */
   function onNewPage() {
-    if (active() && isSongPage(doc)) {
+    loadShapes();
+    if (transitions() && isSongPage(doc)) {
       if (!root.hasAttribute(ARRIVING_ATTR)) recordSidebar();
       root.setAttribute(ARRIVING_ATTR, '');
       holdSidebar();
       hide();
-      settleUntil = Date.now() + timing.settleMs;
-      clearTimeout(settleTimer);
-      settleTimer = setTimeout(schedule, timing.settleMs);
+      if (active()) {
+        settleUntil = Date.now() + timing.settleMs;
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(schedule, timing.settleMs);
+      }
     }
     stopLeaving(); // after hide(): both run before the next paint, so nothing shows in between
   }
@@ -192,7 +267,7 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
   /** @param {MouseEvent} event */
   const onClick = (event) => {
     if (!isAlive()) { stop(); return; }
-    if (!isUserEvent(event) || !active() || !isSongPage(doc) || !leadsToAnotherPage(event, location)) return;
+    if (!isUserEvent(event) || !transitions() || !isSongPage(doc) || !leadsToAnotherPage(event, location)) return;
     recordSidebar();
     root.setAttribute(LEAVING_ATTR, '');
     clearTimeout(leaveTimer);
@@ -201,6 +276,7 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
   doc.addEventListener('click', onClick, true);
 
   const stopPrefs = prefs.onChange(schedule);
+  loadShapes();
   if (wanted()) hide();
   schedule();
 
@@ -215,6 +291,7 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
     doc.removeEventListener('click', onClick, true);
     stopPrefs();
     stopLearning();
+    stopShapeLearning();
     stopLeaving();
     reveal();
   }
@@ -224,8 +301,8 @@ export function startController({ doc, prefs, isUserEvent = isTrusted, timing = 
     /** Resolves when no apply is running or queued (for tests). */
     async idle() {
       await Promise.resolve();
-      while (running || scheduled) {
-        await (running ?? Promise.resolve());
+      while (running || scheduled || loading) {
+        await (running ?? loading ?? Promise.resolve());
         await new Promise((r) => setTimeout(r, 0));
       }
     },

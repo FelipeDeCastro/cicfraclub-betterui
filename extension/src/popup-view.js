@@ -1,5 +1,8 @@
 // @ts-check
 // The toolbar popup: what is remembered, in the site's own words; pause; forget (spec "Popup").
+// While news is unseen, a card at the top says what's new (release-notes, spec "Card in the popup").
+import { FEATURE_LINE, NEWS, displayVersion } from './release-notes.js';
+import { credit } from './author.js';
 
 /** @typedef {(key: string, subs?: string | string[]) => string} Translate */
 
@@ -18,10 +21,77 @@ function h(tag, attrs = {}, children = []) {
 }
 
 /**
- * @param {{ root: HTMLElement, prefs: import('./prefs.js').PrefsStore, t: Translate, iconUrl?: string }} options
+ * @param {{
+ *   root: HTMLElement, prefs: import('./prefs.js').PrefsStore, t: Translate, iconUrl?: string,
+ *   shapes?: import('./shapes-store.js').ShapesStore,
+ *   news?: { store: import('./news-store.js').NewsStore, openPage: () => void },
+ * }} options
  */
-export function mountPopup({ root, prefs, t, iconUrl }) {
+export function mountPopup({ root, prefs, t, iconUrl, shapes, news }) {
   let justForgot = false;
+  /** @type {number | null} songs with remembered chord shapes (null while counting) */
+  let shapeSongs = null;
+  let shapesForgotten = false;
+  const countShapes = async () => {
+    if (!shapes) return;
+    shapeSongs = await shapes.count();
+    render();
+  };
+
+  /** @type {import('./news-store.js').StoredNews | undefined} unseen news, once loaded */
+  let unseenNews;
+  const loadNews = async () => {
+    unseenNews = await news?.store.unseen();
+    if (!unseenNews) return;
+    render();
+    await news?.store.clearBadge(); // opening the popup clears the badge (spec "Badge until the popup is opened")
+  };
+
+  /** The news card (release-notes, design D3). */
+  function newsCard() {
+    if (!news || !unseenNews) return null;
+    const seeAll = h('button', { class: 'button button--primary', type: 'button' }, [t('newsSeeAll')]);
+    seeAll.addEventListener('click', async () => {
+      unseenNews = undefined;
+      render();
+      await news.store.markSeen();
+      news.openPage();
+    });
+    const gotIt = h('button', { class: 'button', type: 'button' }, [t('newsGotIt')]);
+    gotIt.addEventListener('click', async () => {
+      unseenNews = undefined;
+      render();
+      await news.store.markSeen();
+    });
+    return h('section', { class: 'card card--news', 'aria-labelledby': 'news-title' }, [
+      h('h2', { class: 'card__news-title', id: 'news-title' }, [t('newsTitle', displayVersion(NEWS.version))]),
+      h('ul', { class: 'news-list' }, NEWS.features.map((f) => h('li', {}, [t(FEATURE_LINE[f])]))),
+      h('div', { class: 'card__actions card__actions--row' }, [seeAll, gotIt]),
+    ]);
+  }
+
+  /** The chord-shapes section (remember-chord-shapes, design D6). */
+  function shapesSection() {
+    if (!shapes || shapeSongs === null) return null;
+    /** @type {(Node | null)[]} */
+    const children = [h('h2', { class: 'card__label' }, [t('popupShapesTitle')])];
+    if (shapeSongs > 0) {
+      children.push(h('p', { class: 'card__value card__value--small' }, [
+        shapeSongs === 1 ? t('popupShapesOne') : t('popupShapesMany', String(shapeSongs)),
+      ]));
+      children.push(h('p', { class: 'card__note' }, [t('popupShapesCap')]));
+      const forget = h('button', { class: 'button', type: 'button' }, [t('popupShapesForget')]);
+      forget.addEventListener('click', async () => {
+        await shapes?.forgetAll();
+        shapesForgotten = true;
+        await countShapes();
+      });
+      children.push(h('div', { class: 'card__actions' }, [forget]));
+    } else {
+      children.push(h('p', { class: 'card__text' }, [shapesForgotten ? t('popupShapesForgotten') : t('popupShapesNone')]));
+    }
+    return h('section', { class: 'card' + (prefs.current.enabled ? '' : ' is-muted') }, children);
+  }
 
   function render() {
     const p = prefs.current;
@@ -39,7 +109,7 @@ export function mountPopup({ root, prefs, t, iconUrl }) {
     ]);
 
     /** @type {(Node | null)[]} */
-    const body = [];
+    const body = [newsCard()];
     if (!p.enabled) body.push(h('p', { class: 'note note--paused' }, [t('popupPausedNote')]));
 
     if (p.split == null) {
@@ -68,9 +138,13 @@ export function mountPopup({ root, prefs, t, iconUrl }) {
       body.push(h('p', { class: 'hint' }, [t('popupChangeHint')]));
     }
 
+    body.push(shapesSection());
+    body.push(credit(document, t));
     root.replaceChildren(header, ...body.filter((n) => n !== null));
   }
 
   prefs.onChange(render);
   render();
+  countShapes();
+  loadNews();
 }

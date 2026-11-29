@@ -27,6 +27,12 @@ describe.each([['pt_BR', 'Resumo', 'Descrição', 'Nome'], ['en', 'Summary', 'De
     expect(messages.extName.message.length).toBeLessThanOrEqual(75);
   });
 
+  it("credits the author with a LinkedIn link, as the extension's pages do", async () => {
+    const { AUTHOR } = await import('../extension/src/author.js');
+    const madeBy = locale === 'pt_BR' ? 'Feito por' : 'Made by';
+    expect(section(md, descH)).toContain(`${madeBy} ${AUTHOR.name}: ${AUTHOR.url}`);
+  });
+
   it('keeps the description within 16,000 characters', () => {
     expect(section(md, descH).length).toBeGreaterThan(200);
     expect(section(md, descH).length).toBeLessThanOrEqual(16000);
@@ -35,7 +41,7 @@ describe.each([['pt_BR', 'Resumo', 'Descrição', 'Nome'], ['en', 'Summary', 'De
 
 describe.runIf(process.platform === 'darwin')('store images', () => {
   it.each([
-    ['store/screenshot-1-escolha.png', 1280, 800], ['store/screenshot-2-todas.png', 1280, 800],
+    ['store/screenshot-1-escolha.png', 1280, 800], ['store/screenshot-2-todas.png', 1280, 800], ['store/screenshot-3-formatos.png', 1280, 800],
     ['store/promo-small-440x280.png', 440, 280], ['extension/icons/icon-128.png', 128, 128],
     ['extension/icons/icon-48.png', 48, 48], ['extension/icons/icon-32.png', 32, 32], ['extension/icons/icon-16.png', 16, 16],
   ])('%s is %ix%i', (path, w, h) => {

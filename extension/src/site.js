@@ -125,3 +125,71 @@ export function isRestoreDefaults(el) {
   const button = el.closest('button');
   return !!button && button.textContent?.trim() === RESTORE_DEFAULTS;
 }
+
+// ── Chord diagrams and the "Variar" picker (remember-chord-shapes, design Context) ──────────────────────────
+
+const CHORD_LIST = '[data-chords-list] ul[data-instrument]';
+const PICKER_ROOT = '#chord-modal-root';
+const PICKER_OPEN = `${PICKER_ROOT} [data-variant-open="true"]`;
+
+/** @param {Element | null | undefined} el */
+const mountOf = (el) => el?.querySelector('[data-mount]')?.getAttribute('data-mount') ?? null;
+/** @param {Element} root @param {string} text */
+const buttonWithText = (root, text) =>
+  /** @type {HTMLButtonElement | null} */ ([...root.querySelectorAll('button')].find((b) => b.textContent?.trim() === text) ?? null);
+
+/** The instrument the diagrams are drawn for ("guitar", "ukulele", ...). @param {Document} doc */
+export const instrument = (doc) => doc.querySelector(CHORD_LIST)?.getAttribute('data-instrument') ?? null;
+
+/** @param {Document} doc @returns {string[]} */
+export const chordNames = (doc) =>
+  [...doc.querySelectorAll(`${CHORD_LIST} > li[data-chord-name]`)].map((li) => /** @type {string} */ (li.getAttribute('data-chord-name')));
+
+/** @param {Document} doc @param {string} chord @returns {HTMLElement | null} */
+export const chordDiagram = (doc, chord) =>
+  [...doc.querySelectorAll(`${CHORD_LIST} > li[data-chord-name]`)].find((li) => li.getAttribute('data-chord-name') === chord)
+    ?? /** @type {any} */ (null);
+
+/** The shape a diagram shows, e.g. "X 2 4 4 3 2". @param {Document} doc @param {string} chord */
+export const diagramMount = (doc, chord) => mountOf(chordDiagram(doc, chord));
+
+/** What to hover to open a diagram's "Variar" bubble (its shape). @param {Document} doc @param {string} chord */
+export const diagramTarget = (doc, chord) =>
+  /** @type {HTMLElement | null} */ (chordDiagram(doc, chord)?.querySelector('[data-mount]') ?? null);
+
+/** The "Variar" button of an open diagram bubble. @param {Document} doc */
+export const variarButton = (doc) => {
+  const root = doc.querySelector(PICKER_ROOT);
+  return root ? buttonWithText(root, 'Variar') : null;
+};
+
+/** @param {Document} doc */
+export const isPickerOpen = (doc) => !!doc.querySelector(`${PICKER_OPEN} li [data-mount]`);
+
+/** @param {Document} doc @returns {{ el: HTMLElement, mount: string, chord: string | null, selected: boolean }[]} */
+export const pickerOptions = (doc) =>
+  [...doc.querySelectorAll(`${PICKER_OPEN} li`)].filter((li) => li.querySelector('[data-mount]')).map((li) => ({
+    el: /** @type {HTMLElement} */ (li),
+    mount: /** @type {string} */ (mountOf(li)),
+    chord: li.querySelector('[data-chord-label]')?.textContent?.trim() ?? null,
+    selected: li.getAttribute('data-selected') === 'true',
+  }));
+
+/** @param {Document} doc */
+export const selectedOption = (doc) => pickerOptions(doc).find((o) => o.selected) ?? null;
+
+/** What to click to select an option: its label (its middle is a "Tocar acorde" play button). @param {{ el: HTMLElement } | null | undefined} option */
+export const selectTarget = (option) =>
+  /** @type {HTMLElement | null} */ (option?.el.querySelector('[data-chord-label]') ?? option?.el.querySelector('[data-mount]') ?? null);
+
+/** @param {Document} doc */
+export const applyButton = (doc) => {
+  const root = doc.querySelector(PICKER_OPEN);
+  return root ? buttonWithText(root, 'Aplicar') : null;
+};
+
+/** @param {Element} el */
+export function isApplyButton(el) {
+  const button = el.closest(`${PICKER_ROOT} button`);
+  return !!button && button.textContent?.trim() === 'Aplicar';
+}

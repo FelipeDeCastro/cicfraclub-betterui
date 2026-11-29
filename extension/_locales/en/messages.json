@@ -3,7 +3,7 @@
     "message": "Cifra Club Better UI"
   },
   "extDescription": {
-    "message": "Remembers the column split you pick on Cifra Club and applies it to every song. Unofficial extension."
+    "message": "Remembers the column split and chord shapes you pick on Cifra Club and applies them every time. Unofficial extension."
   },
   "popupOn": {
     "message": "On"
@@ -85,5 +85,162 @@
   },
   "noticeClose": {
     "message": "Close"
+  },
+  "noticeShapeSaved": {
+    "message": "$CHORD$ shape saved for this song.",
+    "placeholders": {
+      "chord": {
+        "content": "$1",
+        "example": "Bm"
+      }
+    }
+  },
+  "noticeShapeReset": {
+    "message": "$CHORD$ back to its default shape.",
+    "placeholders": {
+      "chord": {
+        "content": "$1",
+        "example": "Bm"
+      }
+    }
+  },
+  "popupShapesTitle": {
+    "message": "Chord shapes"
+  },
+  "popupShapesOne": {
+    "message": "Remembered on 1 song"
+  },
+  "popupShapesMany": {
+    "message": "Remembered on $COUNT$ songs",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "popupShapesCap": {
+    "message": "Keeps up to 400 songs in your Chrome profile; the ones used longest ago are forgotten first."
+  },
+  "popupShapesNone": {
+    "message": "None remembered. On any song, tap a chord, Variar, pick a shape and Aplicar."
+  },
+  "popupShapesForget": {
+    "message": "Forget shapes"
+  },
+  "popupShapesForgotten": {
+    "message": "Shapes forgotten."
+  },
+  "newsBadge": {
+    "message": "New",
+    "description": "Toolbar badge while there is unseen news (keep it to 4 characters)"
+  },
+  "newsTitle": {
+    "message": "What's new in $VERSION$",
+    "description": "Title of the news card and page",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "2.1"
+      }
+    }
+  },
+  "newsFeatureColumns": {
+    "message": "Your column split, remembered on every song.",
+    "description": "News line: the column split memory"
+  },
+  "newsFeatureShapes": {
+    "message": "Your chord shapes, remembered per song.",
+    "description": "News line: chord shapes per song"
+  },
+  "newsSeeAll": {
+    "message": "See all",
+    "description": "Opens the Novidades page"
+  },
+  "newsGotIt": {
+    "message": "Got it",
+    "description": "Dismisses the news card for good"
+  },
+  "newsTryNow": {
+    "message": "Try it now",
+    "description": "Page card: opens the site's Dividir em colunas menu"
+  },
+  "whatsNewColumnsTitle": {
+    "message": "Columns on every song",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsText": {
+    "message": "Pick the column split once and every song opens the same way: fresh pages, links inside the site, and your list's buttons.",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsStep1": {
+    "message": "On any song, press \"Dividir em colunas\".",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsStep2": {
+    "message": "Pick \"Dividir na tela normal\" or \"Dividir em tela cheia\", and adjust the column height and width if you like.",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsStep3": {
+    "message": "That's it: the next songs open split. \"Não dividir\" turns it off.",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsAlt": {
+    "message": "A Cifra Club song split into two columns.",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesTitle": {
+    "message": "Your chord shapes, per song",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesText": {
+    "message": "The shape you pick in \"Variar\" is kept for that song and comes back whenever you open it, also in its Simplificada version.",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesStep1": {
+    "message": "Hover or tap a chord and press \"Variar\".",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesStep2": {
+    "message": "Pick the shape and press \"Aplicar\".",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesStep3": {
+    "message": "To go back to the default, apply the first shape again.",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesAlt": {
+    "message": "Cifra Club's \"Variar\" picker open on a Bm chord, with the \"Aplicar\" button.",
+    "description": "Novidades page"
+  },
+  "whatsNewTip": {
+    "message": "Everything the extension remembers shows in its button on Chrome's toolbar.",
+    "description": "Novidades page"
+  },
+  "whatsNewRate": {
+    "message": "Like it? Rate it in the Chrome Web Store",
+    "description": "Novidades page"
+  },
+  "whatsNewUnofficial": {
+    "message": "Unofficial extension, not affiliated with Cifra Club",
+    "description": "Novidades page"
+  },
+  "whatsNewSource": {
+    "message": "Open source",
+    "description": "Novidades page"
+  },
+  "newsByExtension": {
+    "message": "$NAME$ extension",
+    "description": "Page card: says the news comes from this extension, not from Cifra Club",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Cifra Club Better UI"
+      }
+    }
+  },
+  "madeBy": {
+    "message": "Made by",
+    "description": "Before the author's name (a link to LinkedIn) on the news card and the Novidades page"
   }
 }

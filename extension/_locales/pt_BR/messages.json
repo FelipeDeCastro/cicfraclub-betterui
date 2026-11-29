@@ -4,7 +4,7 @@
     "description": "Extension name"
   },
   "extDescription": {
-    "message": "Lembra a divisão em colunas que você escolhe no Cifra Club e aplica em todas as músicas. Extensão não oficial.",
+    "message": "Lembra a divisão em colunas e os formatos de acordes que você escolhe no Cifra Club e aplica sempre. Extensão não oficial.",
     "description": "Store and chrome://extensions description, max 132 chars"
   },
   "popupOn": {
@@ -108,5 +108,171 @@
   "noticeClose": {
     "message": "Fechar",
     "description": "Accessible name of the notice close button"
+  },
+  "noticeShapeSaved": {
+    "message": "Formato de $CHORD$ salvo nesta cifra.",
+    "description": "Notice after the user applies a chord shape; CHORD is its name, e.g. Bm",
+    "placeholders": {
+      "chord": {
+        "content": "$1",
+        "example": "Bm"
+      }
+    }
+  },
+  "noticeShapeReset": {
+    "message": "$CHORD$ voltou ao formato padrão.",
+    "description": "Notice after the user applies a chord's default shape again",
+    "placeholders": {
+      "chord": {
+        "content": "$1",
+        "example": "Bm"
+      }
+    }
+  },
+  "popupShapesTitle": {
+    "message": "Formatos de acordes",
+    "description": "Section heading"
+  },
+  "popupShapesOne": {
+    "message": "Lembrado em 1 música",
+    "description": "One song has remembered chord shapes"
+  },
+  "popupShapesMany": {
+    "message": "Lembrados em $COUNT$ músicas",
+    "description": "COUNT songs have remembered chord shapes",
+    "placeholders": {
+      "count": {
+        "content": "$1",
+        "example": "12"
+      }
+    }
+  },
+  "popupShapesCap": {
+    "message": "Guarda até 400 músicas no seu perfil do Chrome; as usadas há mais tempo são esquecidas primeiro.",
+    "description": "Explains the cap"
+  },
+  "popupShapesNone": {
+    "message": "Nenhum lembrado. Em qualquer cifra, toque num acorde, em Variar, escolha o formato e Aplicar.",
+    "description": "Empty state, how to remember a shape"
+  },
+  "popupShapesForget": {
+    "message": "Esquecer formatos",
+    "description": "Button that forgets all chord shapes"
+  },
+  "popupShapesForgotten": {
+    "message": "Formatos esquecidos.",
+    "description": "Status after forgetting shapes"
+  },
+  "newsBadge": {
+    "message": "Novo",
+    "description": "Toolbar badge while there is unseen news (keep it to 4 characters)"
+  },
+  "newsTitle": {
+    "message": "Novidades da $VERSION$",
+    "description": "Title of the news card and page",
+    "placeholders": {
+      "version": {
+        "content": "$1",
+        "example": "2.1"
+      }
+    }
+  },
+  "newsFeatureColumns": {
+    "message": "Suas colunas lembradas em todas as músicas.",
+    "description": "News line: the column split memory"
+  },
+  "newsFeatureShapes": {
+    "message": "Seus formatos de acordes, lembrados por música.",
+    "description": "News line: chord shapes per song"
+  },
+  "newsSeeAll": {
+    "message": "Ver tudo",
+    "description": "Opens the Novidades page"
+  },
+  "newsGotIt": {
+    "message": "Entendi",
+    "description": "Dismisses the news card for good"
+  },
+  "newsTryNow": {
+    "message": "Experimentar agora",
+    "description": "Page card: opens the site's Dividir em colunas menu"
+  },
+  "whatsNewColumnsTitle": {
+    "message": "Colunas em todas as músicas",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsText": {
+    "message": "Escolha a divisão em colunas uma vez e toda música abre do mesmo jeito: em páginas novas, pelos links do site e pelos botões da sua lista.",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsStep1": {
+    "message": "Em qualquer música, toque em \"Dividir em colunas\".",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsStep2": {
+    "message": "Escolha \"Dividir na tela normal\" ou \"Dividir em tela cheia\" e ajuste a altura e a largura da coluna, se quiser.",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsStep3": {
+    "message": "Pronto: as próximas músicas já abrem divididas. \"Não dividir\" volta ao normal.",
+    "description": "Novidades page"
+  },
+  "whatsNewColumnsAlt": {
+    "message": "Uma cifra do Cifra Club dividida em duas colunas.",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesTitle": {
+    "message": "Seus formatos de acordes, por música",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesText": {
+    "message": "O formato que você escolhe em \"Variar\" fica guardado para aquela música e volta sempre que você a abre, também na versão Simplificada.",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesStep1": {
+    "message": "Passe o mouse ou toque num acorde e escolha \"Variar\".",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesStep2": {
+    "message": "Escolha o formato e toque em \"Aplicar\".",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesStep3": {
+    "message": "Para voltar ao padrão, aplique o primeiro formato de novo.",
+    "description": "Novidades page"
+  },
+  "whatsNewShapesAlt": {
+    "message": "O seletor \"Variar\" do Cifra Club aberto em um acorde de Bm, com o botão \"Aplicar\".",
+    "description": "Novidades page"
+  },
+  "whatsNewTip": {
+    "message": "Tudo o que a extensão lembra aparece no botão dela, na barra do Chrome.",
+    "description": "Novidades page"
+  },
+  "whatsNewRate": {
+    "message": "Gostou? Avalie na Chrome Web Store",
+    "description": "Novidades page"
+  },
+  "whatsNewUnofficial": {
+    "message": "Extensão não oficial, sem ligação com o Cifra Club",
+    "description": "Novidades page"
+  },
+  "whatsNewSource": {
+    "message": "Código aberto",
+    "description": "Novidades page"
+  },
+  "newsByExtension": {
+    "message": "Extensão $NAME$",
+    "description": "Page card: says the news comes from this extension, not from Cifra Club",
+    "placeholders": {
+      "name": {
+        "content": "$1",
+        "example": "Cifra Club Better UI"
+      }
+    }
+  },
+  "madeBy": {
+    "message": "Feito por",
+    "description": "Before the author's name (a link to LinkedIn) on the news card and the Novidades page"
   }
 }

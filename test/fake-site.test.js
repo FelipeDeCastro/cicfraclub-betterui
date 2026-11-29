@@ -66,3 +66,26 @@ describe('fake Cifra Club song page', () => {
     expect(site.isMenuOpen(document)).toBe(true);
   });
 });
+
+describe('fake chord diagrams and "Variar" picker', () => {
+  it('applies a picked shape to the diagram a moment later, saves nothing, and forgets it on a song change', async () => {
+    const fake = createFakeSite(document);
+    expect(document.querySelector('[data-chord-name="Bm"] [data-mount]')?.getAttribute('data-mount')).toBe('X 2 4 4 3 2');
+    fake.chords.userPick('Bm', 'X 2 4 2 3 2');
+    expect(document.querySelector('[data-chord-name="Bm"] [data-mount]')?.getAttribute('data-mount')).toBe('X 2 4 4 3 2');
+    await new Promise((r) => setTimeout(r, 0));
+    expect(document.querySelector('[data-chord-name="Bm"] [data-mount]')?.getAttribute('data-mount')).toBe('X 2 4 2 3 2');
+    expect(document.getElementById('chord-modal-root')?.children).toHaveLength(0);
+    fake.goToSong('/djavan/samurai/');
+    expect(document.querySelector('[data-chord-name="Bm"] [data-mount]')?.getAttribute('data-mount')).toBe('X 2 4 4 3 2');
+  });
+
+  it('plays rather than selects when the play button over an option is clicked', () => {
+    const fake = createFakeSite(document);
+    document.querySelector('[data-chord-name="Bm"] [data-chord-label]')?.dispatchEvent(new MouseEvent('mouseover', { bubbles: true }));
+    [...document.querySelectorAll("#chord-modal-root button")].map((b) => /** @type {HTMLButtonElement} */ (b)).find((b) => b.textContent?.trim() === 'Variar')?.click();
+    /** @type {HTMLButtonElement | null} */ (document.querySelector('#chord-modal-root li[data-option="1"] [data-chord-play-button]'))?.click();
+    expect(fake.chords.state.plays).toBe(1);
+    expect(document.querySelector('#chord-modal-root li[data-option="0"]')?.hasAttribute('data-selected')).toBe(true);
+  });
+});

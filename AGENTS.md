@@ -1,10 +1,10 @@
 # Agent Guidelines: Cifra Club Better UI
 
-A Chrome extension (Manifest V3) for [cifraclub.com.br](https://www.cifraclub.com.br) and [cifraclub.com](https://www.cifraclub.com). It remembers the song-page display settings the site forgets between songs (starting with "Dividir em colunas") and applies them to every song.
+A Chrome extension (Manifest V3) for [cifraclub.com.br](https://www.cifraclub.com.br) and [cifraclub.com](https://www.cifraclub.com). It remembers the song-page display settings the site forgets between songs ("Dividir em colunas", and chord shapes chosen per song in "Variar") and applies them every time.
 
 ## Core Principles
 - **Zero running cost.** No servers, no paid services, no analytics. Everything runs in the browser; GitHub Actions stays on the free tier.
-- **Nothing leaves the browser.** Preferences live in `chrome.storage.sync`. The extension never reads or sends account data, and asks for no permission beyond `storage` and the two Cifra Club hosts.
+- **Nothing leaves the browser.** Preferences and chord shapes live in `chrome.storage.sync` (shapes capped at 400 songs, least recently used forgotten first); whether the release news was seen lives in `chrome.storage.local`. The extension never reads or sends account data, and asks for no permission beyond `storage` and the two Cifra Club hosts.
 - **Follow the site, never fight it.** Apply the user's choice through the site's own controls and state, so the site's UI stays the single place where settings are shown. Never restyle or hide parts of the site the user did not ask about.
 - **Fail quietly.** When Cifra Club changes its markup and a setting can't be applied, leave the page as the site rendered it. Never break the page.
 
@@ -62,7 +62,7 @@ Rules for any change to AI instructions, skills, commands, rules or MCP config:
 
 ## Technology Stack & Architecture
 - **Extension**: Chrome Manifest V3, plain JavaScript (ES modules where Chrome allows them) type-checked with `// @ts-check` and `tsc --noEmit`. No bundler and no runtime dependencies.
-- **Layout**: `extension/` is exactly what ships (manifest, content script, popup, icons). `scripts/build.mjs` copies it to `dist/<env>/`, writes the version and the environment's name into the manifest, and zips production builds.
+- **Layout**: `extension/` is exactly what ships (manifest, background service worker, content script, popup, "Novidades" page, icons). What's new in a release is `extension/src/release-notes.js` (`NEWS`), its messages and `extension/whats-new/` media; the next release with news replaces them. `scripts/build.mjs` copies it to `dist/<env>/`, writes the version and the environment's name into the manifest, and zips production builds.
 - **Storage**: `chrome.storage.sync` (follows the user's Chrome profile across devices).
 - **Tests**: Vitest + jsdom for all logic and DOM code, against fixtures captured from the live site (`test/fixtures/`). Every change ships with tests.
 - **Store listing**: copy, screenshots and promo images live in `store/`; the README and the listing are rewritten together.
