@@ -10,9 +10,9 @@
 
 ## 3. Never cause the prompt
 
-- [ ] 3.1 Failing controller tests (spec "Apply only when the site lets the split through"): free account and signed out → no menu opened, no prompt, song never hidden; pass → applied on load and on in-site change; pass expiring between songs → next song left alone; subscriber → applied. Then the access check in `controller.js`; verify green
+- [ ] 3.1 Failing controller tests (spec "Apply only when the site lets the split through"): free account and signed out → no menu opened, no prompt, song never hidden; pass → applied on load and on in-site change; pass expiring between songs → next song left alone; subscriber → applied; remembered key settings and chord shapes still applied when the split is locked (design D8). Then the access check in `controller.js`; verify green
 - [ ] 3.2 Failing tests (spec "Wait for the site to know a subscriber", design D2): with `subscriberCheckMs` the fake would prompt an early pick; the controller applies only after the `data-sponsor` re-set, never prompts, never hides the song while waiting, applies after `subscriberCheckMs` when no confirmation comes, and in-site changes after confirmation keep the no-jump path. Then the fix; verify green
-- [ ] 3.3 Failing tests (spec "Stop when the site asks for an ad", design D4): when the fake prompts anyway, `applySplit` returns `"gated"`, the controller makes no further pick on that document (`promptsShown` stays 1), reveals the song, closes the menu, and leaves `#modal-root` untouched; after `watchAd()` the next song is applied. `content.css` never hides `#modal-root` (test in `content-css.test.js`). Then the fix in `apply.js` and `controller.js`; verify green
+- [ ] 3.3 Failing tests (spec "Stop when the site asks for an ad", design D4): when the fake prompts anyway, `applySplit` returns `"gated"`, the controller makes no further pick on that document (`promptsShown` stays 1), reveals the song, closes the menu, and leaves `#modal-root` untouched; after `watchAd()` the next song is applied; remembered key settings and shapes are still applied on the gated page (design D8). `content.css` never hides `#modal-root` (test in `content-css.test.js`). Then the fix in `apply.js` and `controller.js`; verify green
 
 ## 4. Notice and popup
 
@@ -30,5 +30,4 @@
 
 ## Workflow follow-up
 
-- Archive `remember-column-split` before this change, so the `song-display-memory` requirements merge into its main spec.
 - Follow-ups outside this change: the column steppers' new values (height 50/80/100, width 80/90/100) in `test/fake-site.js`; whether to use the site's own list-bar memory (`sessionStorage["cifraclub:fullscreen-navigation"]`).

@@ -91,6 +91,9 @@ The content script answers a runtime message `{ type: "cbu:split-status" }` with
 - *Alternative: write the state to `chrome.storage.local`.* Rejected: it would be stale across tabs and adds stored data.
 - Words, in the site's own vocabulary (pt_BR; en translated): "O Cifra Club pede um anúncio ou a assinatura para dividir em colunas. Toque em Dividir em colunas e em "Ativar de graça — ver 1 anúncio": fica liberado por 24 horas, e a extensão aplica em todas as músicas."
 
+### D8. Key settings and chord shapes don't depend on the split
+`remember-song-key` (merged after this proposal) applies key, capo, tuning and chord shapes after the split in the same pass, and a split that isn't `"applied"` skipped them (seen in its live check: the ad prompt left the key unapplied). Now a locked split (D1), a split waiting for the subscription check (D2) and a gated split (D4) are all "nothing to do for the split" for that pass: key settings and shapes still apply and the song is revealed. Only a split that is still being worked on (`"not-ready"`, `"failed"` with retries left) holds them back.
+
 ### D7. Test support
 - `test/fixtures/song-page.html` gains `#modal-root`; `test/fixtures/ad-gate.html` holds the captured prompt, reduced to its stable hooks (no illustration, no hashed classes beyond those kept for reading).
 - `test/fake-site.js` options: `subscriber` (default `true`: `data-sponsor` set and known at once, so existing tests keep their behaviour), `subscriberCheckMs` (subscriber known only after this delay, then `data-sponsor` re-set), `pass`, `signedIn`. Picking a gated split renders the prompt (or the sign-in stand-in) into `#modal-root` and changes nothing else; helpers `closePrompt()`, `watchAd()` (sets the pass cookie and applies the split) and counters `promptsShown`.
