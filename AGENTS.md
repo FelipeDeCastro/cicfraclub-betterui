@@ -4,7 +4,7 @@ A Chrome extension (Manifest V3) for [cifraclub.com.br](https://www.cifraclub.co
 
 ## Core Principles
 - **Zero running cost.** No servers, no paid services, no analytics. Everything runs in the browser; GitHub Actions stays on the free tier.
-- **Nothing leaves the browser.** Preferences and per-song settings (key, capo, tuning, chord shapes) live in `chrome.storage.sync` (capped at 400 songs, least recently used forgotten first); whether the release news was seen lives in `chrome.storage.local`. The extension never reads or sends account data, and asks for no permission beyond `storage` and the two Cifra Club hosts.
+- **Nothing leaves the browser.** Preferences and per-song settings (key, capo, tuning, chord shapes) live in `chrome.storage.sync` (capped at 400 songs, least recently used forgotten first); whether the release news was seen lives in `chrome.storage.local`. The extension never sends anything and never reads account data. The one exception: to decide whether Cifra Club will let "Dividir em colunas" through, it checks the page's subscriber flag (`html[data-sponsor]`) and the ad-pass cookie, and stores neither. It asks for no permission beyond `storage` and the two Cifra Club hosts.
 - **Follow the site, never fight it.** Apply the user's choice through the site's own controls and state, so the site's UI stays the single place where settings are shown. Never restyle or hide parts of the site the user did not ask about.
 - **Fail quietly.** When Cifra Club changes its markup and a setting can't be applied, leave the page as the site rendered it. Never break the page.
 

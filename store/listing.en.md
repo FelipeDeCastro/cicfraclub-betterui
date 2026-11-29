@@ -36,11 +36,14 @@ IN THE TOOLBAR BUTTON
 WORKS ON
 cifraclub.com.br and cifraclub.com, with the same choice on both. Your choice follows your Chrome profile to other computers when Chrome sync is on.
 
+CIFRA CLUB'S AD FOR COLUMNS
+Without a subscription, Cifra Club asks for a short ad before it splits a song into columns; after one ad it is unlocked for 24 hours. The extension never brings that prompt up itself: it applies columns when Cifra Club lets them through (for subscribers and during those 24 hours). Otherwise songs open in one column, and the toolbar button explains why. It never skips or hides the ad.
+
 FULL SCREEN
 Browsers only go full screen on your own click. So when "Dividir em tela cheia" is remembered, the extension splits the song in the normal window; one click in the site's menu takes it full screen.
 
 PRIVACY
-The extension stores only your column choice, the key, capo, tuning and chord shapes you picked per song, whether it is on, and whether you have seen what's new. It collects no data, sends nothing anywhere and runs only on Cifra Club pages.
+The extension stores only your column choice, the key, capo, tuning and chord shapes you picked per song, whether it is on, and whether you have seen what's new. It collects no data, sends nothing anywhere and runs only on Cifra Club pages. To know whether Cifra Club will let columns through, it checks the site's subscriber flag and its 24-hour ad-pass cookie on the page, and keeps neither.
 
 Made by Felipe Castro: https://www.linkedin.com/in/felipepvc/
 

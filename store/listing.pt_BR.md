@@ -36,11 +36,14 @@ NO BOTÃO DA EXTENSÃO
 FUNCIONA EM
 cifraclub.com.br e cifraclub.com, com a mesma escolha nos dois. Sua escolha acompanha o seu perfil do Chrome em outros computadores quando a sincronização está ligada.
 
+ANÚNCIO DAS COLUNAS
+Sem assinatura, o Cifra Club pede um anúncio rápido antes de dividir em colunas; depois de um anúncio, fica liberado por 24 horas. A extensão nunca abre esse pedido sozinha: ela aplica as colunas quando o Cifra Club libera (para assinantes e nessas 24 horas). Fora disso as músicas abrem numa coluna só, e o botão da extensão explica o porquê. Ela não pula nem esconde o anúncio.
+
 TELA CHEIA
 O navegador só entra em tela cheia com um clique seu. Por isso, quando "Dividir em tela cheia" está lembrado, a extensão divide a música na tela normal; um clique no menu do site leva para a tela cheia.
 
 PRIVACIDADE
-A extensão só guarda a sua escolha de colunas, o tom, o capotraste, a afinação e os formatos de acordes que você escolheu por música, se ela está ligada e se você já viu as novidades. Não coleta dados, não envia nada para lugar nenhum e só roda nas páginas do Cifra Club.
+A extensão só guarda a sua escolha de colunas, o tom, o capotraste, a afinação e os formatos de acordes que você escolheu por música, se ela está ligada e se você já viu as novidades. Não coleta dados, não envia nada para lugar nenhum e só roda nas páginas do Cifra Club. Para saber se o Cifra Club libera as colunas, ela confere na página o aviso de assinante do site e o cookie do anúncio de 24 horas, sem guardar nenhum dos dois.
 
 Feito por Felipe Castro: https://www.linkedin.com/in/felipepvc/
 
