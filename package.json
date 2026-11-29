@@ -1,13 +1,37 @@
 {
-  "name": "cicfraclub-betterui",
-  "version": "1.0.0",
-  "description": "Enhance your CifraClub experience with **CifraClub Better UI**, a Chrome extension designed to improve the layout and usability of CifraClub song pages.",
-  "main": "content-script.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "build-zip": "./build-zip.sh"
+  "name": "cifraclub-betterui",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Chrome extension that remembers your Cifra Club song display settings across songs and sessions.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Felipe Castro",
+  "repository": "github:FelipeDeCastro/cicfraclub-betterui",
+  "engines": {
+    "node": ">=22"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC"
+  "scripts": {
+    "setup": "bash scripts/setup-hooks.sh",
+    "dev": "node scripts/build.mjs dev --watch",
+    "build:dev": "node scripts/build.mjs dev",
+    "build:test": "node scripts/build.mjs test",
+    "build": "node scripts/build.mjs prod",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "npm run lint && npm run typecheck && npm test && npm run build",
+    "check:ai": "node scripts/check-ai-config.mjs"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/chrome": "^0.3.9",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "globals": "^17.14.0",
+    "jsdom": "^29.1.1",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.12",
+    "yaml": "^2.9.1"
+  }
 }

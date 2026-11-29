@@ -1,0 +1,89 @@
+{
+  "extName": {
+    "message": "Cifra Club Better UI"
+  },
+  "extDescription": {
+    "message": "Remembers the column split you pick on Cifra Club and applies it to every song. Unofficial extension."
+  },
+  "popupOn": {
+    "message": "On"
+  },
+  "popupOff": {
+    "message": "Paused"
+  },
+  "popupSwitchLabel": {
+    "message": "Remember and apply the column split"
+  },
+  "popupRemembered": {
+    "message": "Remembered"
+  },
+  "popupSplitLabel": {
+    "message": "Dividir em colunas"
+  },
+  "popupSplitNone": {
+    "message": "Não dividir"
+  },
+  "popupSplitNormal": {
+    "message": "Dividir na tela normal"
+  },
+  "popupSplitFullscreen": {
+    "message": "Dividir em tela cheia"
+  },
+  "popupHeight": {
+    "message": "Height $VALUE$",
+    "placeholders": {
+      "VALUE": {
+        "content": "$1",
+        "example": "100%"
+      }
+    }
+  },
+  "popupWidth": {
+    "message": "Width $VALUE$",
+    "placeholders": {
+      "VALUE": {
+        "content": "$1",
+        "example": "80%"
+      }
+    }
+  },
+  "popupSiteDefault": {
+    "message": "site default"
+  },
+  "popupFullscreenNote": {
+    "message": "Applied in the normal window: the browser only goes full screen on your own click."
+  },
+  "popupNoneNote": {
+    "message": "Songs open without columns."
+  },
+  "popupEmpty": {
+    "message": "Nothing remembered yet."
+  },
+  "popupHowTo": {
+    "message": "Open a song, tap Dividir em colunas and pick how you like it. The extension remembers it and applies it to every song, on cifraclub.com.br and cifraclub.com."
+  },
+  "popupChangeHint": {
+    "message": "To change it, use the Dividir em colunas menu on any song."
+  },
+  "popupPausedNote": {
+    "message": "Paused: songs open as Cifra Club shows them and nothing new is remembered."
+  },
+  "popupForget": {
+    "message": "Forget"
+  },
+  "popupForgotten": {
+    "message": "Forgotten. The next song opens as Cifra Club shows it."
+  },
+  "noticeSplitSaved": {
+    "message": "Columns saved for all songs."
+  },
+  "noticeNoSplitSaved": {
+    "message": "No columns for all songs."
+  },
+  "noticeSizeSaved": {
+    "message": "Column size saved."
+  },
+  "noticeClose": {
+    "message": "Close"
+  }
+}

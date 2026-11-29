@@ -1,0 +1,29 @@
+name: PR Guard
+
+# Enforces the dev -> test -> main promotion flow and the AI config single source of truth.
+# GitHub branch protection is unavailable on this private free-tier repo, so this check is
+# the server-side signal; never merge a PR with a failing "PR Guard" check.
+on:
+  pull_request:
+    branches: [main, test, dev]
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate PR base/head
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+        run: |
+          case "$BASE" in
+            main) [ "$HEAD" = "test" ] || { echo "::error::PRs into main must come from test (got $HEAD)"; exit 1; } ;;
+            test) [ "$HEAD" = "dev" ] || { echo "::error::PRs into test must come from dev (got $HEAD)"; exit 1; } ;;
+            dev)  case "$HEAD" in feature/*) ;; *) echo "::error::PRs into dev must come from feature/* (got $HEAD)"; exit 1 ;; esac ;;
+          esac
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: AI config single source of truth
+        run: node scripts/check-ai-config.mjs

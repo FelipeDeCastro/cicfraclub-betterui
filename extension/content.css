@@ -1,0 +1,48 @@
+/* While the extension works the site's menu, the menu stays out of sight (design D3). */
+html[data-cbu-applying] #chord-tools-root {
+  visibility: hidden !important;
+}
+
+/* Moving between songs is one fade out and one fade in of the song card (title, version tabs, diagrams, chords),
+   whose background is the page's. Pages without a song card fall back to the chords alone (design D15, D16).
+   - leaving: after a click to another song, the card fades out while the site loads the next one;
+   - arriving: the next song's card is hidden from its first frame (instantly) until its split is in place;
+   - pending: on a fresh page load, only the chords are hidden while the split is applied;
+   - then it fades in. */
+[data-song-card],
+body:not(:has([data-song-card])) pre[data-chord-content],
+html:not([data-cbu-arriving]) pre[data-chord-content] {
+  transition: opacity 0.2s cubic-bezier(0.2, 0, 0, 1);
+}
+html[data-cbu-leaving] [data-song-card],
+html[data-cbu-leaving] body:not(:has([data-song-card])) pre[data-chord-content] {
+  opacity: 0 !important;
+  transition: opacity 0.16s cubic-bezier(0.4, 0, 1, 1) !important;
+}
+html[data-cbu-arriving] [data-song-card],
+html[data-cbu-arriving] body:not(:has([data-song-card])) pre[data-chord-content],
+html[data-cbu-pending]:not([data-cbu-arriving]) pre[data-chord-content] {
+  opacity: 0 !important;
+  transition: none !important;
+}
+
+/* The sidebar stays visible (its panels have their own background, so fading them blinks). While the next song
+   arrives, the site's brief one-column layout would center it; the controller measures that and holds it where
+   it was. */
+html[data-cbu-arriving] aside:has(#full-screen) {
+  translate: var(--cbu-sidebar-x, 0px) var(--cbu-sidebar-y, 0px) !important;
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-song-card],
+  pre[data-chord-content],
+  html[data-cbu-leaving] [data-song-card],
+  html[data-cbu-leaving] body:not(:has([data-song-card])) pre[data-chord-content] {
+    transition: none !important;
+  }
+  html[data-cbu-leaving] [data-song-card],
+  html[data-cbu-leaving] body:not(:has([data-song-card])) pre[data-chord-content] {
+    opacity: 1 !important;
+  }
+}

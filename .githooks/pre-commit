@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Tracked hook (core.hooksPath=.githooks). No commits on main/test; keep AI config single-sourced.
+root="$(git rev-parse --show-toplevel)"
+"$root/scripts/enforce-branch.sh" || exit 1
+node "$root/scripts/check-ai-config.mjs" || exit 1

@@ -1,0 +1,181 @@
+// Emulates the behavior of Cifra Club's song page observed on 2026-11-28 (see test/fixtures/song-page.html):
+// - #full-screen toggles the "Dividir em colunas" menu, rendered into #chord-tools-root while open or closing.
+// - Closing plays an exit animation (~185 ms, exitMs): the menu stays in the DOM with data-visible="false".
+//   Here a click on #full-screen while closing reopens it (worst case; the extension must never do that).
+// - Picking a radio applies the split (data-fullscreen="true" on .mainContainer) at once and starts closing
+//   the menu ~160 ms later (closeDelayMs). The site acts on the radio's `click`; a real click fires no `change`.
+// - Steppers "Altura da coluna" (80%) and "Largura da coluna" (90%) step by uneven amounts on the live site
+//   (height went 100 -> 80 -> 50); here height steps by 20 and width by 10. Both clamp at their limits and are disabled while the split is "none".
+// - A song change (client-side, same document) replaces the chords and resets the split, height and width. On the
+//   live site the new song is first drawn with the old split for ~30 ms before the reset (staleMs).
+// - Links and the list bar's previous/next buttons start a client-side navigation (links are prevented, like
+//   Next.js does); the new song arrives later through goToSong.
+// - "Restaurar padrões" resets everything.
+// - The sidebar sits at the left edge in the split layout and is centered in the one-column layout (live: x 24 vs
+//   634 px). jsdom has no layout, so the aside reports those positions, plus any `translate` set on it.
+// - Right after a song change the site is still mounting the new page: a click on #full-screen within
+//   lostClicksMs is lost (seen live: the extension's first click 13 ms after the new song came to nothing).
+// Clicks before hydrate() are ignored, like React before hydration.
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+const fixture = readFileSync(join(import.meta.dirname, 'fixtures', 'song-page.html'), 'utf8');
+const LIMITS = { height: { min: 40, max: 100, step: 20, initial: 80 }, width: { min: 50, max: 100, step: 10, initial: 90 } };
+const LABELS = { height: 'Altura da coluna', width: 'Largura da coluna' };
+const MODES = [['none', 'Não dividir'], ['normal', 'Dividir na tela normal'], ['fullscreen', 'Dividir em tela cheia']];
+
+/** Marks an event as the user's own (stands in for event.isTrusted, which jsdom can't produce). */
+export const USER = Symbol('user');
+/** @param {Event} event */
+export const isUserEvent = (event) => /** @type {any} */ (event)[USER] === true;
+
+/**
+ * @param {Document} doc
+ * @param {{ hydrated?: boolean, path?: string, closeDelayMs?: number, exitMs?: number, stepDelayMs?: number }} [options]
+ */
+export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-caroco/', closeDelayMs = 30, exitMs = 20, stepDelayMs = 0 } = {}) {
+  doc.body.innerHTML = fixture;
+  doc.defaultView?.history.replaceState(null, '', path);
+  const state = { mode: 'none', height: LIMITS.height.initial, width: LIMITS.width.initial, open: false, closing: false, hydrated, fullscreenRequests: 0, clicksWhileClosing: 0, mountingUntil: 0, lostClicks: 0 };
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let exitTimer;
+  const main = /** @type {HTMLElement} */ (doc.querySelector('.mainContainer'));
+  const aside = /** @type {HTMLElement} */ (doc.querySelector('aside'));
+  aside.getBoundingClientRect = () => {
+    const left = state.mode === 'none' ? 634 : 24;
+    const top = state.mode === 'none' ? 96 : 64;
+    const [tx = 0, ty = 0] = sidebarTranslate();
+    return /** @type {DOMRect} */ ({ left: left + tx, top: top + ty, width: 330, height: 900, right: left + tx + 330, bottom: top + ty + 900, x: left + tx, y: top + ty, toJSON() {} });
+  };
+  /** The translate the page's CSS would give the aside: content.css reads --cbu-sidebar-x/y while arriving. */
+  const sidebarTranslate = () => {
+    const root = doc.documentElement;
+    if (!root.hasAttribute('data-cbu-arriving')) return [0, 0];
+    return ['--cbu-sidebar-x', '--cbu-sidebar-y'].map((v) => parseFloat(root.style.getPropertyValue(v)) || 0);
+  };
+  const root = /** @type {HTMLElement} */ (doc.getElementById('chord-tools-root'));
+
+  function render() {
+    if (state.mode === 'none') main.removeAttribute('data-fullscreen');
+    else main.setAttribute('data-fullscreen', 'true');
+    if (!state.open && !state.closing) { root.innerHTML = ''; return; }
+    const off = state.mode === 'none' ? ' disabled' : '';
+    root.innerHTML = `<div class="TpvSU" data-visible="${state.closing ? 'false' : 'true'}"><div class="zieZ0"><div class="GxDW2"><ul>${MODES.map(([value, label]) =>
+      `<li><label class="ZOQ"><span>${label}</span><input type="radio" name="fullscreen-columns-mode" value="${value}"${state.mode === value ? ' checked' : ''}></label></li>`).join('')}</ul>
+      ${['height', 'width'].map((k) => `<div class="_UZn" data-row="${k}"><span class="_5QAC">${LABELS[/** @type {'height'|'width'} */ (k)]}</span><div class="N0qCA">
+        <button aria-label="Diminuir tom"${off}></button><p class="_5QAC">${state[/** @type {'height'|'width'} */ (k)]}%</p><button aria-label="Aumentar tom"${off}></button></div></div>`).join('')}
+      </div></div></div>`;
+  }
+
+  function close() {
+    if (!state.open) return;
+    state.open = false;
+    state.closing = true;
+    render();
+    clearTimeout(exitTimer);
+    exitTimer = setTimeout(() => { state.closing = false; render(); }, exitMs);
+  }
+  function open() {
+    clearTimeout(exitTimer);
+    state.open = true;
+    state.closing = false;
+    render();
+  }
+
+  doc.addEventListener('click', (event) => {
+    if (!state.hydrated) return;
+    const target = /** @type {HTMLElement} */ (event.target);
+    if (target.closest('#full-screen')) {
+      if (Date.now() < state.mountingUntil) { state.lostClicks += 1; return; }
+      if (state.closing) state.clicksWhileClosing += 1;
+      if (state.open) close(); else open();
+      return;
+    }
+    const step = target.closest('button[aria-label]');
+    const row = step?.closest('[data-row]');
+    if (step && row && !(/** @type {HTMLButtonElement} */ (step)).disabled) {
+      const key = /** @type {'height'|'width'} */ (row.getAttribute('data-row'));
+      const { min, max, step: size } = LIMITS[key];
+      const sign = step.getAttribute('aria-label') === 'Aumentar tom' ? 1 : -1;
+      const next = Math.min(max, Math.max(min, state[key] + sign * size));
+      if (stepDelayMs) setTimeout(() => { state[key] = next; render(); }, stepDelayMs);
+      else { state[key] = next; render(); }
+      return;
+    }
+    const link = target.closest('a[href]');
+    if (link && !link.getAttribute('target')) { event.preventDefault(); return; }
+    if (target.closest('button.restore')) { Object.assign(state, { mode: 'none', height: LIMITS.height.initial, width: LIMITS.width.initial, open: false, closing: false }); render(); }
+  });
+  // Like React on the live site: the split radios act on `click` (a real click on an option fires no `change`
+  // event that the page could rely on), and the new split is rendered at once.
+  doc.addEventListener('click', (event) => {
+    const input = /** @type {HTMLInputElement} */ (event.target);
+    if (!state.hydrated || !(input instanceof HTMLInputElement) || input.name !== 'fullscreen-columns-mode') return;
+    state.mode = input.value;
+    if (input.value === 'fullscreen') state.fullscreenRequests += 1;
+    render();
+    setTimeout(close, closeDelayMs);
+  });
+  render();
+
+  /** @param {Element | null} el @param {string} type */
+  const userEvent = (el, type) => {
+    if (!el) throw new Error(`no element for user ${type}`);
+    const event = type === 'click' ? new MouseEvent('click', { bubbles: true, cancelable: true }) : new Event(type, { bubbles: true });
+    Object.defineProperty(event, USER, { value: true });
+    el.dispatchEvent(event);
+  };
+  const radio = (/** @type {string} */ mode) => /** @type {HTMLInputElement | null} */ (root.querySelector(`input[value="${mode}"]`));
+  const stepButton = (/** @type {'height'|'width'} */ key, /** @type {'up'|'down'} */ dir) =>
+    root.querySelector(`[data-row="${key}"] button[aria-label="${dir === 'up' ? 'Aumentar tom' : 'Diminuir tom'}"]`);
+
+  return {
+    state,
+    /** Where the sidebar is drawn now (left, top), shift included. */
+    sidebarAt() { const r = aside.getBoundingClientRect(); return [r.left, r.top]; },
+    hydrate() { state.hydrated = true; },
+    /** The user opens the menu (if closed) and picks a split. */
+    pickSplit(/** @type {string} */ mode) {
+      if (!state.open) userEvent(doc.getElementById('full-screen'), 'click');
+      const r = radio(mode); if (!r) throw new Error('menu not open');
+      userEvent(r, 'click'); // a real click on an option: `click` only (see above)
+    },
+    /** The user presses a stepper button (opening the menu if needed). */
+    step(/** @type {'height'|'width'} */ key, /** @type {'up'|'down'} */ dir) {
+      if (!state.open) userEvent(doc.getElementById('full-screen'), 'click');
+      userEvent(stepButton(key, dir), 'click');
+    },
+    restoreDefaults() { userEvent(doc.querySelector('button.restore span'), 'click'); },
+    /** Client-side move to another song: same document, new URL, new chords, split reset. */
+    /**
+     * The new song arrives. With staleMs, it is first drawn with the old split, then reset (live site: ~30 ms).
+     * With keepSplit, the site keeps the split (in case Cifra Club ever remembers it itself).
+     */
+    goToSong(/** @type {string} */ songPath, { staleMs = 0, keepSplit = false, lostClicksMs = 0 } = {}) {
+      doc.defaultView?.history.pushState(null, '', songPath);
+      state.mountingUntil = Date.now() + lostClicksMs;
+      clearTimeout(exitTimer);
+      Object.assign(state, { open: false, closing: false });
+      const article = doc.querySelector('[data-chord-container]');
+      if (article) article.innerHTML = `<pre data-chord-content="true">${songPath}</pre>`;
+      const reset = () => { Object.assign(state, { mode: 'none', height: LIMITS.height.initial, width: LIMITS.width.initial }); render(); };
+      if (keepSplit) render();
+      else if (staleMs) { render(); setTimeout(reset, staleMs); }
+      else reset();
+    },
+    /** The user clicks a link to another song (the site navigates later, through goToSong). */
+    clickLink(/** @type {{ modifier?: boolean, newTab?: boolean }} */ { modifier = false, newTab = false } = {}) {
+      const el = doc.querySelector(newTab ? 'a.artist-link' : 'a.song-link');
+      if (!el) throw new Error('no link');
+      const event = new MouseEvent('click', { bubbles: true, cancelable: true, metaKey: modifier, ctrlKey: modifier });
+      Object.defineProperty(event, USER, { value: true });
+      el.dispatchEvent(event);
+    },
+    /** The user presses the list bar's next (or previous) song button. */
+    clickListButton(/** @type {'next' | 'prev'} */ which) { userEvent(doc.querySelector(`nav[data-list-mode] button[aria-labelledby="${which}Song"] span`), 'click'); },
+    /** The user presses the list bar's "Lista" button, which opens the list without leaving the song. */
+    clickListMenu() { userEvent(doc.querySelector('nav[data-list-mode] button[data-variant]'), 'click'); },
+    /** The site's markup changed: the split button is gone. */
+    removeSplitButton() { doc.getElementById('full-screen')?.remove(); },
+  };
+}

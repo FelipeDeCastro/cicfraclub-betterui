@@ -1,0 +1,12 @@
+html, body { margin: 0; width: 1280px; height: 800px; overflow: hidden; }
+body { font-family: -apple-system, "SF Pro Display", system-ui, sans-serif; color: #fff; background: #0f0f10; position: relative; }
+.band { position: absolute; inset: 0 0 auto 0; height: 132px; display: flex; align-items: center; gap: 22px; padding: 0 56px;
+  background: linear-gradient(100deg, #f06414 0%, #ff8a2a 100%); }
+.band img { width: 64px; height: 64px; filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.25)); }
+.band h1 { margin: 0; font-size: 40px; line-height: 1.1; font-weight: 750; letter-spacing: -0.02em; }
+.band p { margin: 6px 0 0; font-size: 20px; font-weight: 500; opacity: 0.92; }
+.shot { position: absolute; left: 0; top: 132px; width: 1280px; height: 668px; object-fit: cover; object-position: left top; }
+.popup { position: absolute; right: 48px; top: 168px; width: 320px; border-radius: 14px; overflow: hidden;
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.12); }
+.popup img { display: block; width: 320px; }
+.ring { position: absolute; border: 3px solid #ff8a2a; border-radius: 16px; box-shadow: 0 0 0 6px rgb(255 138 42 / 0.25); }
