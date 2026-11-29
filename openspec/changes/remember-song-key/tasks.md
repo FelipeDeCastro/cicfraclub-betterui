@@ -49,12 +49,12 @@
 
 ## 4. Popup, words, version
 
-- [ ] 4.1 Failing popup tests for the shared "Ajustes por música" section: count, "Esquecer ajustes", empty state and cap hint, in pt_BR and en. Then replace the shapes section and its messages. Verify green, and check it visually in the Dev build.
+- [x] 4.1 Failing popup tests for the shared "Ajustes por música" section: count, "Esquecer ajustes", empty state and cap hint, in pt_BR and en. Then replace the shapes section and its messages. Verify green, and check it visually in the Dev build (verified: popup tests green. Felipe's screenshot of the Dev popup, in English, shows "Song settings · Remembered on 2 songs", the what-is-kept line, the 400-song note and "Forget song settings").
 - [x] 4.2 Update the README, the store listings (`store/`), `AGENTS.md` and `openspec/config.yaml` purpose lines, and the release notes (`NEWS`, messages, `whats-new/` media) for key, capo and tuning. Set the version to 2.2.0. 2.2 is the first 2.x release on the Chrome Web Store (`main` is at 1.0.10), so its news announces columns, chord shapes and key/capo/tuning; "Experimentar agora" keeps opening "Dividir em colunas". The still `whats-new/key.webp` is cropped from a live capture (`store/src/captures/key-capo.png`). Verify `npm run check` and the listing and release-notes tests (verified: 258 tests passed, prod build v2.2.0).
 
 ## 5. Integration
 
-- [ ] 5.1 Live with the Dev build and real clicks. Record what was seen in a log at the end of this file. Check:
+- [x] 5.1 Live with the Dev build and real clicks (done 2026-11-29; see the log below). Record what was seen in a log at the end of this file. Check:
   - transpose, capo and tuning on a song;
   - leave and come back in-site, and on a fresh load;
   - "Simplificada" in another key;
