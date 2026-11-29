@@ -6,7 +6,7 @@
 
 ## 2. Reading the site's access
 
-- [ ] 2.1 Failing tests in `test/site.test.js` for `splitAccess` (pass cookie → `"pass"`, `data-sponsor` → `"subscriber"`, neither → `"locked"`, expired cookie → `"locked"`) and for spotting the site's prompt in `#modal-root`; then `extension/src/site.js`; verify green
+- [x] 2.1 Failing tests in `test/site.test.js` for `splitAccess` (pass cookie → `"pass"`, `data-sponsor` → `"subscriber"`, neither → `"locked"`, expired cookie → `"locked"`) and for spotting the site's prompt in `#modal-root`; then `extension/src/site.js`; verify green (verified: site tests 12 passed, typecheck and lint clean)
 
 ## 3. Never cause the prompt
 

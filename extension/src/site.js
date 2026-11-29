@@ -299,3 +299,24 @@ export function shapeKeyText(doc) {
   const tone = toneText(doc);
   return tone?.match(/com forma de ([^)\s]+)/)?.[1] ?? tone;
 }
+
+// ── Access to "Dividir em colunas" (respect-split-ad-gate, design Context and D1) ──────────────────────────────
+
+/** @typedef {'pass' | 'subscriber' | 'locked'} SplitAccess */
+
+/** Set for 24 hours (host-only) when the user watches the site's ad to the end. */
+const PASS_COOKIE = 'cifraclub:fullscreen-rewarded-unlock';
+
+/**
+ * Whether the site will let a split through: the 24-hour pass from a watched ad, a subscriber (html[data-sponsor],
+ * which the site sets and uses itself), or neither. Read on the page to decide whether to act; never stored.
+ * @param {Document} doc @returns {SplitAccess}
+ */
+export function splitAccess(doc) {
+  if (doc.cookie.split(/;\s*/).includes(`${PASS_COOKIE}=true`)) return 'pass';
+  if (doc.documentElement.hasAttribute('data-sponsor')) return 'subscriber';
+  return 'locked';
+}
+
+/** The site's ad or sign-in prompt, when it is showing. @param {Document} doc */
+export const splitPrompt = (doc) => doc.querySelector('#modal-root [aria-modal="true"]');
