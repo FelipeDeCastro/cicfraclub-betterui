@@ -22,7 +22,14 @@
 ## 5. Words and checks
 
 - [x] 5.1 README note on the badge, cards and page (store listing: privacy lines only; the news itself is not advertised, per Felipe 2026-11-28); `build:dev -- --version` for testing updates; verify `npm run check`
-- [ ] 5.2 Live with the Dev build built as 1.0.10 then 2.1.0: badge, popup card, page card on the first song, "Experimentar agora", "Ver tudo", nothing on the second song, no tab opened by itself; record what was seen
+- [x] 5.2 Live with the Dev build built as 1.0.10 then 2.1.0: badge, popup card, page card on the first song, "Experimentar agora", "Ver tudo", nothing on the second song, no tab opened by itself; record what was seen
+  - 2026-11-28/29, three update runs (1.0.10 → 2.1.0), Chrome in English:
+    - The "New" badge showed after each update; no tab opened by itself.
+    - No card on a list page. On the first song (from a list, and directly) the card appeared once, after the song was shown, without taking focus.
+    - "Try it now" closed the card and opened the site's menu; the click itself saved nothing. With no split remembered, Felipe's own pick from that menu was saved ("Columns saved for all songs.").
+    - The next song (list bar "next", and a fresh load) opened split, with no card.
+    - Popup: the badge cleared on opening, the card showed, "See all" opened the Novidades page.
+  - Fixed after the live check: the card now names the extension; it sat flush on the floating list bar (now 16 px above its top, 16 px measured live); in a split song it covered the last column, so it moved over the sidebar (live geometry: sidebar 24–354 px, song from 360 px).
 
 ## Workflow follow-up
 

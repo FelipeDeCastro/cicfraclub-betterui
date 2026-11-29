@@ -3,11 +3,12 @@
 // Looks like the notice (site's snackbar), in a shadow root; never takes focus from the song.
 import { ARRIVING_ATTR, LEAVING_ATTR, PENDING_ATTR } from './controller.js';
 import { FEATURE_LINE, NEWS, displayVersion } from './release-notes.js';
-import { isSongPage, splitButton } from './site.js';
+import { isSongPage, sidebar, splitButton } from './site.js';
 
 const HOST_ID = 'cbu-news';
 const EDGE_PX = 24;
 const BAR_GAP_PX = 16;
+const CARD_WIDTH_PX = 360;
 const EXIT_MS = 300;
 const LIST_BAR = 'nav[data-list-mode]';
 
@@ -15,7 +16,7 @@ const CSS = `
 :host { all: initial; }
 [data-card] {
   position: fixed; right: ${EDGE_PX}px; bottom: ${EDGE_PX}px; z-index: 16;
-  width: 360px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 16px;
+  width: ${CARD_WIDTH_PX}px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 16px;
   border-radius: 16px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
   font: 14px/20px Roboto, "Helvetica Neue", Arial, sans-serif;
   transform: translateY(16px); opacity: 0; transition: transform 0.3s, opacity 0.3s;
@@ -74,6 +75,16 @@ export function startNewsCard({ doc, store, t, openPage, delayMs = 600 }) {
     const bar = doc.querySelector(LIST_BAR)?.getBoundingClientRect();
     const above = bar && bar.height > 0 && win ? Math.round(win.innerHeight - bar.top) + BAR_GAP_PX : 0;
     cardEl.style.bottom = `${Math.max(EDGE_PX, above)}px`;
+    // Over the bottom of the sidebar, so it never covers the song, split or not (design D4).
+    // Without a visible sidebar, the bottom-right corner.
+    const aside = sidebar(doc)?.getBoundingClientRect();
+    if (aside && aside.width > 0) {
+      cardEl.style.left = `${Math.round(aside.left)}px`;
+      cardEl.style.right = 'auto';
+      cardEl.style.width = `${Math.round(Math.min(CARD_WIDTH_PX, aside.width))}px`;
+    } else {
+      for (const prop of ['left', 'right', 'width']) cardEl.style.removeProperty(prop);
+    }
   };
 
   const observer = new MutationObserver(() => (shown ? place() : check()));

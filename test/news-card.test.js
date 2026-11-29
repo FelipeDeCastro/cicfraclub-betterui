@@ -92,6 +92,33 @@ describe('news card on the first song page', () => {
     expect(style.bottom).toBe('96px'); // 16 px above the bar's top
   });
 
+  it('sits over the bottom of the sidebar, never over the song', async () => {
+    start();
+    await eventually(() => !!card());
+    const style = /** @type {HTMLElement} */ (card()).style;
+    const aside = /** @type {HTMLElement} */ (document.querySelector('aside')).getBoundingClientRect();
+    expect(style.left).toBe(`${aside.left}px`);
+    expect(style.width).toBe(`${Math.min(360, aside.width)}px`);
+    expect(style.right).toBe('auto');
+  });
+
+  it('follows the sidebar when the split moves it', async () => {
+    start();
+    await eventually(() => !!card());
+    fake.pickSplit('normal'); // split: the sidebar moves to the left edge
+    expect(await eventually(() => /** @type {HTMLElement} */ (card()).style.left === '24px')).toBe(true);
+  });
+
+  it('falls back to the bottom-right corner when the sidebar is hidden', async () => {
+    const aside = /** @type {HTMLElement} */ (document.querySelector('aside'));
+    aside.getBoundingClientRect = () => /** @type {DOMRect} */ ({ left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0, x: 0, y: 0, toJSON() {} });
+    start();
+    await eventually(() => !!card());
+    const style = /** @type {HTMLElement} */ (card()).style;
+    expect(style.left).toBe('');
+    expect(style.right).toBe('');
+  });
+
   it('sits 24 px from the bottom when there is no list bar', async () => {
     document.querySelector('nav[data-list-mode]')?.remove();
     start();
