@@ -223,9 +223,18 @@ export const isKeyMenuOpen = (doc, row) => !!doc.querySelector(row === 'key' ? K
 export const keyOption = (doc, row, value) =>
   /** @type {HTMLInputElement[]} */ ([...doc.querySelectorAll(KEY_MENU(row))]).find((input) => input.value === value) ?? null;
 
-/** The controls this instrument's sidebar shows (capo on guitar only; tuning on guitar and viola). @param {Document} doc @returns {KeyControl[]} */
+/**
+ * The controls this page offers: the key (with the sidebar's buttons, or the header's key when the sidebar is
+ * collapsed), capo on guitar only, tuning on guitar and viola.
+ * @param {Document} doc @returns {KeyControl[]}
+ */
 export const offeredKeyControls = (doc) =>
-  /** @type {KeyControl[]} */ ([keyButtons(doc) && 'key', keyRow(doc, 'capo') && 'capo', keyRow(doc, 'tuning') && 'tuning'].filter(Boolean));
+  /** @type {KeyControl[]} */ ([(keyButtons(doc) || toneText(doc) !== null) && 'key', keyRow(doc, 'capo') && 'capo', keyRow(doc, 'tuning') && 'tuning'].filter(Boolean));
+
+/** Asks page-bridge.js (in the page's world) to set the key through the site's router, as its key menu does. */
+export const KEY_SHAPE_EVENT = 'cbu:set-key-shape';
+/** @param {Document} doc @param {number} steps half steps from the version's original key */
+export const requestKeyShape = (doc, steps) => doc.dispatchEvent(new CustomEvent(KEY_SHAPE_EVENT, { detail: steps }));
 
 /** Half steps normalised to -5..6. @param {number} n */
 const halfSteps = (n) => { const m = ((Math.trunc(n) % 12) + 12) % 12; return m > 6 ? m - 12 : m; };

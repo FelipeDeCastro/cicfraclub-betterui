@@ -32,10 +32,11 @@ export const transpose = (chord, n) => {
  *   isHydrated: () => boolean,
  *   chords: { state: { instrument: string }, reset(o?: { chords?: string[], instrument?: string }): void },
  *   baseChords: string[],
- *   songKey?: string, defaultCapo?: string,
+ *   songKey?: string, defaultCapo?: string, collapsed?: boolean,
  * }} options
+ * collapsed: the sidebar is collapsed ("Ocultar menu"): #key is one button, no "Tom" buttons.
  */
-export function installFakeKey(doc, { isHydrated, chords, baseChords, songKey = 'A', defaultCapo = 'none' }) {
+export function installFakeKey(doc, { isHydrated, chords, baseChords, songKey = 'A', defaultCapo = 'none', collapsed = false }) {
   let base = [...baseChords];
   const win = /** @type {Window} */ (doc.defaultView);
   const rows = /** @type {HTMLElement} */ (doc.querySelector('[data-fake="key-tools"]'));
@@ -65,7 +66,9 @@ export function installFakeKey(doc, { isHydrated, chords, baseChords, songKey = 
   function render() {
     const tone = shapeKey() === soundingKey() ? FLATS[shapeKey()] : `${FLATS[soundingKey()]} (com forma de ${FLATS[shapeKey()]})`;
     // Nested like the live markup: each label and value sits in its own wrapper.
-    rows.innerHTML = `<li><div id="key" data-anchor="--key"><div><p>Tom</p></div><div><button aria-label="Diminuir tom"></button><p>${FLATS[soundingKey()]}</p><button aria-label="Aumentar tom"></button></div></div></li>`
+    rows.innerHTML = (collapsed
+      ? '<li><button id="key" data-anchor="--key"><div><p>Tom</p></div></button></li>'
+      : `<li><div id="key" data-anchor="--key"><div><p>Tom</p></div><div><button aria-label="Diminuir tom"></button><p>${FLATS[soundingKey()]}</p><button aria-label="Aumentar tom"></button></div></div></li>`)
       + (has('capo') ? `<li><button id="capo" data-anchor="--capo"><div><p>Capotraste</p></div><span><p>${capoLabel()}</p></span></button></li>` : '')
       + (has('tuning') ? `<li><button id="tuning" data-anchor="--tuning"><div><p>Afinação</p></div><span><p>${tuningLabel()}</p></span></button></li>` : '');
     header.innerHTML = `<span>Tom :</span><button type="button" data-anchor="--chord-tone">${tone}</button>`
@@ -136,6 +139,8 @@ export function installFakeKey(doc, { isHydrated, chords, baseChords, songKey = 
     render();
   }
   load();
+  // Next.js's router, as the live site exposes it: replace() updates the URL and the page re-renders from it.
+  /** @type {any} */ (win).next = { router: { replace: (/** @type {string} */ url) => { win.history.replaceState(null, '', url); const menu = state.menu; load(); state.menu = menu; render(); } } };
 
   return {
     state,

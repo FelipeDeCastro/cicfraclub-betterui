@@ -33,9 +33,9 @@ export const isUserEvent = (event) => /** @type {any} */ (event)[USER] === true;
 
 /**
  * @param {Document} doc
- * @param {{ hydrated?: boolean, path?: string, closeDelayMs?: number, exitMs?: number, stepDelayMs?: number, chords?: string[], instrument?: 'guitar' | 'ukulele', songKey?: string, defaultCapo?: string }} [options]
+ * @param {{ hydrated?: boolean, path?: string, closeDelayMs?: number, exitMs?: number, stepDelayMs?: number, chords?: string[], instrument?: 'guitar' | 'ukulele', songKey?: string, defaultCapo?: string, collapsed?: boolean }} [options]
  */
-export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-caroco/', closeDelayMs = 30, exitMs = 20, stepDelayMs = 0, songKey = 'A', defaultCapo = 'none', ...chordOptions } = {}) {
+export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-caroco/', closeDelayMs = 30, exitMs = 20, stepDelayMs = 0, songKey = 'A', defaultCapo = 'none', collapsed = false, ...chordOptions } = {}) {
   doc.body.innerHTML = fixture;
   doc.defaultView?.history.replaceState(null, '', path);
   const state = { mode: 'none', height: LIMITS.height.initial, width: LIMITS.width.initial, open: false, closing: false, hydrated, fullscreenRequests: 0, clicksWhileClosing: 0, mountingUntil: 0, lostClicks: 0 };
@@ -129,7 +129,7 @@ export function createFakeSite(doc, { hydrated = true, path = '/seu-jorge/ze-do-
     el.dispatchEvent(event);
   };
   const chords = installFakeChords(doc, { isHydrated: () => state.hydrated, userEvent, ...chordOptions });
-  const key = installFakeKey(doc, { isHydrated: () => state.hydrated, chords, baseChords: [...chords.state.chords], songKey, defaultCapo });
+  const key = installFakeKey(doc, { isHydrated: () => state.hydrated, chords, baseChords: [...chords.state.chords], songKey, defaultCapo, collapsed });
   const radio = (/** @type {string} */ mode) => /** @type {HTMLInputElement | null} */ (root.querySelector(`input[value="${mode}"]`));
   const stepButton = (/** @type {'height'|'width'} */ key, /** @type {'up'|'down'} */ dir) =>
     root.querySelector(`[data-row="${key}"] button[aria-label="${dir === 'up' ? 'Aumentar tom' : 'Diminuir tom'}"]`);

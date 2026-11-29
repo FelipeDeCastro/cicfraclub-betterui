@@ -5,7 +5,7 @@ import { APPLYING_ATTR } from './apply.js';
 import { songKeyOf } from './shapes-store.js';
 import {
   instrument, isKeyMenuOpen, keyButtons, keyControlOf, keyOption, keyRow, keyRowValue, keySettingsAt, offeredKeyControls,
-  shapeKeyText, versionOf,
+  requestKeyShape, shapeKeyText, versionOf,
 } from './site.js';
 
 /** @typedef {import('./site.js').KeyControl} KeyControl */
@@ -128,6 +128,13 @@ export async function applyKeySteps(doc, steps, { pollMs, menuTimeoutMs }, skipp
   root.setAttribute(APPLYING_ATTR, '');
   try {
     for (const { control, value } of steps) {
+      if (control === 'key' && !keyButtons(doc)) {
+        // A collapsed sidebar has no "Tom" buttons and its key menu opens only on a real click: set the key the way
+        // that menu does, through the site's router (page-bridge.js), without opening anything.
+        requestKeyShape(doc, /** @type {number} */ (value));
+        if (!(await until(() => now().key === value, menuTimeoutMs, pollMs))) skipped.add('key');
+        continue;
+      }
       if (control === 'key') {
         for (let presses = 0; now().key !== value && presses < MAX_KEY_PRESSES; presses++) {
           const buttons = keyButtons(doc);

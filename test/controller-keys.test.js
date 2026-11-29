@@ -5,6 +5,9 @@ import { createPrefs, STORAGE_KEY } from '../extension/src/prefs.js';
 import { createShapesStore, SHAPES_PREFIX } from '../extension/src/shapes-store.js';
 import { startController } from '../extension/src/controller.js';
 import * as site from '../extension/src/site.js';
+import { loadPageBridge } from './load-page-bridge.js';
+
+loadPageBridge(); // the page-world bridge, listening on this document
 
 const FAST = { pollMs: 2, menuTimeoutMs: 60, stepTimeoutMs: 60, retryDelayMs: 20, maxAttempts: 5, settleMs: 40, leaveTimeoutMs: 80, noticeBurstMs: 40 };
 const SONG = '/bob-marley/three-little-birds/';
@@ -144,6 +147,17 @@ describe('applying remembered key, capo and tuning (remember-song-key)', () => {
     expect(params()).toEqual({ keyShape: '3' });
     expect(ownClicks).toEqual([]);
     expect(area.data[SHAPES_PREFIX + SONG].k[''].guitar.key).toBe(3);
+  });
+
+  it('applies the key through the site\'s router when the sidebar is collapsed (no "Tom" buttons), without opening anything', async () => {
+    fake = createFakeSite(document, { path: SONG, songKey: 'A', collapsed: true });
+    expect(site.keyButtons(document)).toBeNull();
+    const { controller: c } = await start({ [SHAPES_PREFIX + SONG]: item({ '': { guitar: { key: 2, capo: '3' } } }) });
+    await c.idle();
+    expect(params()).toEqual({ keyShape: '2', capo: '3' });
+    expect(site.toneText(document)).toBe('D (com forma de B)');
+    expect(ownClicks.map((o) => o.target)).not.toContain('Aumentar tom');
+    expect(site.isKeyMenuOpen(document, 'key')).toBe(false);
   });
 
   it('does nothing while paused', async () => {
