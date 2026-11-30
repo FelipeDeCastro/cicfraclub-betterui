@@ -144,8 +144,8 @@ bash store/src/render.sh
 
 Until this is done, releases are still created and the store upload is skipped with a warning.
 
-1. In [Google Cloud](https://console.cloud.google.com/), create a project (or reuse one) and enable the **Chrome Web Store API**.
-2. Create a service account in that project, with no roles, and add a JSON key for it.
+1. In [Google Cloud](https://console.cloud.google.com/), create a project (or reuse one) and enable the **Chrome Web Store API** and the **IAM Service Account Credentials API**.
+2. Create a service account in that project and add a JSON key for it. Give it no project roles, but grant the service account itself the **Service Account Token Creator** role on itself (IAM → Service accounts → the account → Permissions → Grant access → its own email). The release job uses the key to ask Google for a short-lived access token in the account's name, and without that role Google answers `iam.serviceAccounts.getAccessToken` denied.
 3. In the [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole), open **Account** and add the service account's email. Note your **publisher ID** there, and the extension's **item ID** from its page.
 4. Add them to the GitHub repository. The key is a secret; the IDs are variables:
 
