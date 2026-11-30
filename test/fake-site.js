@@ -4,8 +4,8 @@
 //   Here a click on #full-screen while closing reopens it (worst case; the extension must never do that).
 // - Picking a radio applies the split (data-fullscreen="true" on .mainContainer) at once and starts closing
 //   the menu ~160 ms later (closeDelayMs). The site acts on the radio's `click`; a real click fires no `change`.
-// - Steppers "Altura da coluna" (80%) and "Largura da coluna" (90%) step by uneven amounts on the live site
-//   (height went 100 -> 80 -> 50); here height steps by 20 and width by 10. Both clamp at their limits and are disabled while the split is "none".
+// - Steppers "Altura da coluna" (80%, steps 50 / 80 / 100) and "Largura da coluna" (90%, steps 80 / 90 / 100)
+//   clamp at their limits and are disabled while the split is "none".
 // - A song change (client-side, same document) replaces the chords and resets the split, height and width. On the
 //   live site the new song is first drawn with the old split for ~30 ms before the reset (staleMs).
 // - Links and the list bar's previous/next buttons start a client-side navigation (links are prevented, like
@@ -36,7 +36,8 @@ const SIGN_IN = '<div class="portal"><div class="modalContainer" data-visible="t
   + '<button title="Fechar"><span>Fechar</span></button><h2>Entre na sua conta</h2></div></div></div>';
 /** The site's 24-hour pass after a watched ad (js-cookie-like helper, host-only, path /). */
 export const PASS_COOKIE = 'cifraclub:fullscreen-rewarded-unlock';
-const LIMITS = { height: { min: 40, max: 100, step: 20, initial: 80 }, width: { min: 50, max: 100, step: 10, initial: 90 } };
+const STEPS = { height: [50, 80, 100], width: [80, 90, 100] };
+const INITIAL = { height: 80, width: 90 };
 const LABELS = { height: 'Altura da coluna', width: 'Largura da coluna' };
 const MODES = [['none', 'Não dividir'], ['normal', 'Dividir na tela normal'], ['fullscreen', 'Dividir em tela cheia']];
 
@@ -64,7 +65,7 @@ export function createFakeSite(doc, {
   doc.body.innerHTML = fixture;
   doc.defaultView?.history.replaceState(null, '', path);
   const state = {
-    mode: 'none', height: LIMITS.height.initial, width: LIMITS.width.initial, open: false, closing: false, hydrated,
+    mode: 'none', height: INITIAL.height, width: INITIAL.width, open: false, closing: false, hydrated,
     fullscreenRequests: 0, clicksWhileClosing: 0, mountingUntil: 0, lostClicks: 0, toLose: 0, resets: 0,
     subscriberKnown: subscriber && !subscriberCheckMs, promptsShown: 0,
   };
@@ -142,16 +143,16 @@ export function createFakeSite(doc, {
     const row = step?.closest('[data-row]');
     if (step && row && !(/** @type {HTMLButtonElement} */ (step)).disabled) {
       const key = /** @type {'height'|'width'} */ (row.getAttribute('data-row'));
-      const { min, max, step: size } = LIMITS[key];
-      const sign = step.getAttribute('aria-label') === 'Aumentar tom' ? 1 : -1;
-      const next = Math.min(max, Math.max(min, state[key] + sign * size));
+      const steps = STEPS[key];
+      const delta = step.getAttribute('aria-label') === 'Aumentar tom' ? 1 : -1;
+      const next = steps[Math.min(steps.length - 1, Math.max(0, steps.indexOf(state[key]) + delta))];
       if (stepDelayMs) setTimeout(() => { state[key] = next; render(); }, stepDelayMs);
       else { state[key] = next; render(); }
       return;
     }
     const link = target.closest('a[href]');
     if (link && !link.getAttribute('target')) { event.preventDefault(); return; }
-    if (target.closest('button.restore')) { Object.assign(state, { mode: 'none', height: LIMITS.height.initial, width: LIMITS.width.initial, open: false, closing: false }); render(); }
+    if (target.closest('button.restore')) { Object.assign(state, { mode: 'none', height: INITIAL.height, width: INITIAL.width, open: false, closing: false }); render(); }
   });
   // Like React on the live site: the split radios act on `click` (a real click on an option fires no `change`
   // event that the page could rely on), and the new split is rendered at once.
@@ -247,7 +248,7 @@ export function createFakeSite(doc, {
       Object.assign(state, { open: false, closing: false });
       const article = doc.querySelector('[data-chord-container]');
       if (article) article.innerHTML = `<pre data-chord-content="true">${songPath}</pre>`;
-      const reset = () => { state.resets += 1; Object.assign(state, { mode: 'none', height: LIMITS.height.initial, width: LIMITS.width.initial }); render(); };
+      const reset = () => { state.resets += 1; Object.assign(state, { mode: 'none', height: INITIAL.height, width: INITIAL.width }); render(); };
       if (keepSplit) render();
       else if (staleMs) { render(); setTimeout(reset, staleMs); }
       else reset();
