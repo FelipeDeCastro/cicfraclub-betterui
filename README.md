@@ -171,6 +171,18 @@ The extension collects nothing. Installs, uninstalls, weekly users (with retenti
 
 Made by [Felipe Castro](https://www.linkedin.com/in/felipepvc/).
 
+## Support (PIX)
+
+This extension is completely free, open source, and collects nothing. If it helps you play, you can optionally buy me a coffee via **PIX** (Brazil) — scan the QR code below (any amount) or use the Copia e Cola / random key:
+
+<img src="store/pix-qr.svg" alt="PIX QR Code" width="180" />
+
+- **PIX key (random):** `d042103a-2c2b-47b9-9b04-71749695f391`
+- **PIX Copia e Cola (any amount):**
+  ```text
+  00020126580014br.gov.bcb.pix0136d042103a-2c2b-47b9-9b04-71749695f3915204000053039865802BR5913Felipe Castro6006Brasil62070503***63045497
+  ```
+
 ## License
 
 [MIT](LICENSE)
