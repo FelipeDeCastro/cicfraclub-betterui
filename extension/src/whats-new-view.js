@@ -2,6 +2,7 @@
 // The "Novidades" page (release-notes, design D5): a section per new feature, with a still and up to three steps.
 import { NEWS, displayVersion } from './release-notes.js';
 import { credit } from './author.js';
+import { createPixSupport } from './pix-widget.js';
 
 export const REVIEWS_URL = 'https://chromewebstore.google.com/detail/cifraclub-better-ui/odmhdbeejmcijacbhgpnjcgomdiclcmb/reviews';
 export const SOURCE_URL = 'https://github.com/FelipeDeCastro/cicfraclub-betterui';
@@ -61,6 +62,7 @@ export function renderWhatsNew({ root, t, store, iconUrl }) {
   const footer = h('footer', { class: 'footer' }, [
     h('p', { class: 'tip' }, [t('whatsNewTip')]),
     external(REVIEWS_URL, t('whatsNewRate'), 'rate'),
+    createPixSupport(document, t),
     h('p', { class: 'small' }, [t('whatsNewUnofficial'), ' · ', external(SOURCE_URL, t('whatsNewSource'))]),
   ]);
 

@@ -45,6 +45,9 @@ Browsers only go full screen on your own click. So when "Dividir em tela cheia" 
 PRIVACY
 The extension stores only your column choice, the key, capo, tuning and chord shapes you picked per song, whether it is on, and whether you have seen what's new. It collects no data, sends nothing anywhere and runs only on Cifra Club pages. To know whether Cifra Club will let columns through, it checks the site's subscriber flag and its 24-hour ad-pass cookie on the page, and keeps neither.
 
+SUPPORT
+This extension is 100% free. If it helps you play, you can optionally buy the author a coffee via PIX (Brazil) right from the extension's toolbar button (QR code and copy-paste code, open or suggested amounts).
+
 Made by Felipe Castro: https://www.linkedin.com/in/felipepvc/
 
 Unofficial extension, not affiliated with Cifra Club. Open source: https://github.com/FelipeDeCastro/cicfraclub-betterui
