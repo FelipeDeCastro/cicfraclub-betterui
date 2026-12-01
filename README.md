@@ -144,8 +144,8 @@ bash store/src/render.sh
 
 Until this is done, releases are still created and the store upload is skipped with a warning.
 
-1. In [Google Cloud](https://console.cloud.google.com/), create a project (or reuse one) and enable the **Chrome Web Store API**.
-2. Create a service account in that project, with no roles, and add a JSON key for it.
+1. In [Google Cloud](https://console.cloud.google.com/), create a project (or reuse one) and enable the **Chrome Web Store API** and the **IAM Service Account Credentials API**.
+2. Create a service account in that project and add a JSON key for it. Give it no project roles, but grant the service account itself the **Service Account Token Creator** role on itself (IAM → Service accounts → the account → Permissions → Grant access → its own email). The release job uses the key to ask Google for a short-lived access token in the account's name, and without that role Google answers `iam.serviceAccounts.getAccessToken` denied.
 3. In the [Chrome Web Store developer dashboard](https://chrome.google.com/webstore/devconsole), open **Account** and add the service account's email. Note your **publisher ID** there, and the extension's **item ID** from its page.
 4. Add them to the GitHub repository. The key is a secret; the IDs are variables:
 
@@ -170,6 +170,18 @@ The extension collects nothing. Installs, uninstalls, weekly users (with retenti
 ## Author
 
 Made by [Felipe Castro](https://www.linkedin.com/in/felipepvc/).
+
+## Support (PIX)
+
+This extension is completely free, open source, and collects nothing. If it helps you play, you can optionally buy me a coffee via **PIX** (Brazil) — scan the QR code below (any amount) or use the Copia e Cola / random key:
+
+<img src="store/pix-qr.svg" alt="PIX QR Code" width="180" />
+
+- **PIX key (random):** `d042103a-2c2b-47b9-9b04-71749695f391`
+- **PIX Copia e Cola (any amount):**
+  ```text
+  00020126580014br.gov.bcb.pix0136d042103a-2c2b-47b9-9b04-71749695f3915204000053039865802BR5913Felipe Castro6006Brasil62070503***63045497
+  ```
 
 ## License
 

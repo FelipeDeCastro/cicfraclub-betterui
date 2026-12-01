@@ -72,3 +72,19 @@ main { padding: 16px; display: grid; gap: 12px; }
 [data-credit] { margin: 4px 0 0; color: var(--muted); font-size: 12px; text-align: center; }
 [data-credit] a { color: inherit; text-underline-offset: 2px; }
 [data-credit] a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+
+/* Optional PIX support (author-support) */
+.pix { display: grid; gap: 10px; justify-items: center; }
+.pix__trigger { border: 0; background: none; color: var(--muted); font: inherit; font-size: 12px; padding: 2px 6px; border-radius: 999px; cursor: pointer; text-decoration: underline; text-underline-offset: 2px; }
+.pix__trigger:hover { color: var(--text); }
+.pix__trigger:focus-visible, .pix__pill:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pix__panel { width: 100%; background: var(--surface); border-radius: 12px; padding: 12px; display: grid; gap: 10px; justify-items: center; text-align: center; }
+.pix__panel[hidden] { display: none; }
+.pix__note { margin: 0; color: var(--muted); font-size: 12px; }
+.pix__amounts { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.pix__pill { font: inherit; font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer; }
+.pix__pill[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.pix__qr { width: 148px; height: 148px; padding: 6px; background: #ffffff; border-radius: 10px; border: 1px solid var(--line); }
+.pix__qr svg { display: block; width: 100%; height: 100%; }
+.pix__copy { width: 100%; font-size: 13px; }
+.pix__copy[data-copied] { border-color: var(--accent); color: var(--accent); }

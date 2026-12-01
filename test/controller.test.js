@@ -52,16 +52,23 @@ describe('applying the remembered split', () => {
 
   it('applies split, height and width when a song page loads', async () => {
     fake = createFakeSite(document);
-    await start(await prefsWith({ split: 'normal', height: 100, width: 70 })).idle();
-    expect(fake.state).toMatchObject({ mode: 'normal', height: 100, width: 70, open: false });
+    await start(await prefsWith({ split: 'normal', height: 100, width: 80 })).idle();
+    expect(fake.state).toMatchObject({ mode: 'normal', height: 100, width: 80, open: false });
     expect(site.isSplitApplied(document)).toBe(true);
+  });
+
+  it('lands on a valid step without looping when a remembered size is not on the live steps', async () => {
+    fake = createFakeSite(document);
+    await start(await prefsWith({ split: 'normal', height: 60, width: 70 })).idle();
+    expect(fake.state).toMatchObject({ mode: 'normal', height: 80, width: 80, open: false });
+    expect(document.documentElement.hasAttribute('data-cbu-pending')).toBe(false);
   });
 
   it('waits for the menu to close after the pick before setting height and width', async () => {
     // Live site: the split applies at once, the menu closes ~350 ms later, and each step takes a moment.
     fake = createFakeSite(document, { closeDelayMs: 30, stepDelayMs: 15 });
-    await start(await prefsWith({ split: 'normal', height: 40, width: 60 })).idle();
-    expect(fake.state).toMatchObject({ mode: 'normal', height: 40, width: 60, open: false });
+    await start(await prefsWith({ split: 'normal', height: 50, width: 80 })).idle();
+    expect(fake.state).toMatchObject({ mode: 'normal', height: 50, width: 80, open: false });
   });
 
   it('applies again after an in-site move to another song', async () => {
@@ -95,17 +102,17 @@ describe('applying the remembered split', () => {
 
   it('sets height and width without closing and reopening the menu', async () => {
     fake = createFakeSite(document, { closeDelayMs: 40, exitMs: 30 });
-    await start(await prefsWith({ split: 'normal', height: 40, width: 60 })).idle();
-    expect(fake.state).toMatchObject({ mode: 'normal', height: 40, width: 60 });
+    await start(await prefsWith({ split: 'normal', height: 50, width: 80 })).idle();
+    expect(fake.state).toMatchObject({ mode: 'normal', height: 50, width: 80 });
     expect(ownClicks.filter(Boolean).length).toBeGreaterThan(0);
   });
 
   it('never clicks the menu button while the menu fades out, and hides the menu until it is gone', async () => {
     fake = createFakeSite(document, { closeDelayMs: 5, exitMs: 40, stepDelayMs: 10 }); // the menu closes mid-stepping
     const watch = watchRoot('data-cbu-applying', () => ({ menuGone: site.isMenuGone(document) }));
-    await start(await prefsWith({ split: 'normal', height: 40, width: 60 })).idle();
+    await start(await prefsWith({ split: 'normal', height: 50, width: 80 })).idle();
     watch.stop();
-    expect(fake.state).toMatchObject({ mode: 'normal', height: 40, width: 60, open: false, closing: false });
+    expect(fake.state).toMatchObject({ mode: 'normal', height: 50, width: 80, open: false, closing: false });
     expect(fake.state.clicksWhileClosing).toBe(0);
     expect(watch.changes.at(-1)).toEqual({ set: false, menuGone: true });
   });

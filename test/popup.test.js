@@ -173,3 +173,17 @@ describe('popup: a split the site holds back (respect-split-ad-gate, design D6)'
     expect(text()).toContain('Cifra Club asks for an ad or a subscription to split into columns.');
   });
 });
+
+describe('popup: optional PIX support (author-support)', () => {
+  it('stays collapsed by default and expands inline when clicked', async () => {
+    const { root } = await popupWith({ split: 'normal' });
+    const trigger = /** @type {HTMLButtonElement | null} */ (root.querySelector('[data-pix-trigger]'));
+    expect(trigger).not.toBeNull();
+    expect(trigger?.getAttribute('aria-expanded')).toBe('false');
+    expect(root.querySelector('[data-pix-panel]')?.hasAttribute('hidden')).toBe(true);
+
+    trigger?.click();
+    expect(trigger?.getAttribute('aria-expanded')).toBe('true');
+    expect(root.querySelector('[data-pix-qr] svg')).not.toBeNull();
+  });
+});

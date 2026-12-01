@@ -101,6 +101,16 @@ describe('Novidades page', () => {
     const { local } = await page();
     expect(local.data[NEWS_KEY].seen).toBe(true);
   });
+
+  it('offers optional PIX support in the footer, collapsed by default', async () => {
+    const { root } = await page();
+    const trigger = /** @type {HTMLButtonElement | null} */ (root.querySelector('footer [data-pix-trigger]'));
+    expect(trigger).not.toBeNull();
+    expect(trigger?.getAttribute('aria-expanded')).toBe('false');
+    trigger?.click();
+    expect(trigger?.getAttribute('aria-expanded')).toBe('true');
+    expect(root.querySelector('footer [data-pix-qr] svg')).not.toBeNull();
+  });
 });
 
 describe('Novidades page files', () => {
