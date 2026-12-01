@@ -42,6 +42,23 @@ h2::before { content: ""; display: inline-block; width: 10px; height: 10px; bord
 .small a { color: inherit; }
 a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
+/* Optional PIX support (author-support) */
+.pix { display: grid; gap: 12px; justify-items: center; width: 100%; max-width: 340px; }
+.pix__trigger { border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 999px; cursor: pointer; }
+.pix__trigger:hover { border-color: var(--muted); }
+.pix__trigger:focus-visible, .pix__pill:focus-visible, .pix__copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pix__panel { width: 100%; background: var(--surface); border-radius: 16px; padding: 18px; display: grid; gap: 12px; justify-items: center; text-align: center; }
+.pix__panel[hidden] { display: none; }
+.pix__note { margin: 0; color: var(--muted); font-size: 14px; }
+.pix__amounts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.pix__pill { font: inherit; font-size: 13px; font-weight: 600; padding: 5px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer; }
+.pix__pill[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.pix__qr { width: 176px; height: 176px; padding: 8px; background: #ffffff; border-radius: 12px; border: 1px solid var(--line); }
+.pix__qr svg { display: block; width: 100%; height: 100%; }
+.pix__copy { font: inherit; font-size: 14px; font-weight: 600; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--text); cursor: pointer; }
+.pix__copy:hover { border-color: var(--muted); }
+.pix__copy[data-copied] { border-color: var(--accent); color: var(--accent); }
+
 @media (max-width: 760px) {
   .feature { grid-template-columns: 1fr; padding: 20px; }
   .feature:nth-of-type(even) .feature__text { order: 0; }

@@ -352,5 +352,29 @@
   "madeBy": {
     "message": "Feito por",
     "description": "Before the author's name (a link to LinkedIn) on the news card and the Novidades page"
+  },
+  "pixTrigger": {
+    "message": "Pagar um café (PIX)",
+    "description": "Subtle toggle button to show the optional PIX support panel"
+  },
+  "pixNote": {
+    "message": "A extensão é gratuita. Se ela ajuda a tocar, um café via PIX é sempre bem-vindo.",
+    "description": "Short explanation inside the expanded PIX support panel"
+  },
+  "pixAmountFree": {
+    "message": "Livre",
+    "description": "Open-amount PIX preset label"
+  },
+  "pixCopy": {
+    "message": "Copiar PIX Copia e Cola",
+    "description": "Button that copies the PIX BR Code string"
+  },
+  "pixCopied": {
+    "message": "PIX copiado!",
+    "description": "Temporary confirmation after copying the PIX BR Code"
+  },
+  "pixQrAlt": {
+    "message": "QR Code PIX para apoiar o autor",
+    "description": "Accessible label for the PIX QR Code SVG"
   }
 }

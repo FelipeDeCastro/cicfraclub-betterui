@@ -311,5 +311,29 @@
   "madeBy": {
     "message": "Made by",
     "description": "Before the author's name (a link to LinkedIn) on the news card and the Novidades page"
+  },
+  "pixTrigger": {
+    "message": "Buy me a coffee (PIX)",
+    "description": "Subtle toggle button to show the optional PIX support panel"
+  },
+  "pixNote": {
+    "message": "This extension is free. If it helps you play, a coffee via PIX (Brazil) is always welcome.",
+    "description": "Short explanation inside the expanded PIX support panel"
+  },
+  "pixAmountFree": {
+    "message": "Any amount",
+    "description": "Open-amount PIX preset label"
+  },
+  "pixCopy": {
+    "message": "Copy PIX code",
+    "description": "Button that copies the PIX BR Code string"
+  },
+  "pixCopied": {
+    "message": "PIX code copied!",
+    "description": "Temporary confirmation after copying the PIX BR Code"
+  },
+  "pixQrAlt": {
+    "message": "PIX QR Code to support the author",
+    "description": "Accessible label for the PIX QR Code SVG"
   }
 }

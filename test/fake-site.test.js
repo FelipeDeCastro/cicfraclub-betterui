@@ -39,12 +39,22 @@ describe('fake Cifra Club song page', () => {
     expect(site.isMenuGone(document)).toBe(true);
   });
 
-  it('steps and clamps the column height and width', async () => {
+  it('steps and clamps the column height and width to the live values', async () => {
     const fake = createFakeSite(document);
     fake.pickSplit('normal'); await new Promise((r) => setTimeout(r, 40));
-    fake.step('height', 'up'); fake.step('height', 'up');
+    fake.step('height', 'up');
+    expect(fake.state.height).toBe(100);
+    fake.step('height', 'up'); // clamps at 100
+    expect(fake.state.height).toBe(100);
+    fake.step('height', 'down');
+    expect(fake.state.height).toBe(80);
+    fake.step('height', 'down');
+    expect(fake.state.height).toBe(50);
+    fake.step('height', 'down'); // clamps at 50
+    expect(fake.state.height).toBe(50);
     fake.step('width', 'down');
-    expect(fake.state).toMatchObject({ height: 100, width: 80 });
+    fake.step('width', 'down'); // clamps at 80
+    expect(fake.state.width).toBe(80);
   });
 
   it('resets the split, height and width on a client-side song change', async () => {

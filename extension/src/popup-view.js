@@ -3,6 +3,7 @@
 // While news is unseen, a card at the top says what's new (release-notes, spec "Card in the popup").
 import { FEATURE_LINE, NEWS, displayVersion } from './release-notes.js';
 import { credit } from './author.js';
+import { createPixSupport } from './pix-widget.js';
 
 /** @typedef {(key: string, subs?: string | string[]) => string} Translate */
 
@@ -32,6 +33,7 @@ function h(tag, attrs = {}, children = []) {
 export function mountPopup({ root, prefs, t, iconUrl, shapes, news, splitStatus }) {
   let justForgot = false;
   let heldBack = false;
+  const pixSupport = createPixSupport(document, t);
   const loadSplitStatus = async () => {
     try {
       heldBack = (await splitStatus?.()) === 'held-back';
@@ -152,6 +154,7 @@ export function mountPopup({ root, prefs, t, iconUrl, shapes, news, splitStatus 
     }
 
     body.push(shapesSection());
+    body.push(pixSupport);
     body.push(credit(document, t));
     root.replaceChildren(header, ...body.filter((n) => n !== null));
   }

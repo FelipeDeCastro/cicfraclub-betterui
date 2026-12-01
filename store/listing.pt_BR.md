@@ -45,6 +45,9 @@ O navegador só entra em tela cheia com um clique seu. Por isso, quando "Dividir
 PRIVACIDADE
 A extensão só guarda a sua escolha de colunas, o tom, o capotraste, a afinação e os formatos de acordes que você escolheu por música, se ela está ligada e se você já viu as novidades. Não coleta dados, não envia nada para lugar nenhum e só roda nas páginas do Cifra Club. Para saber se o Cifra Club libera as colunas, ela confere na página o aviso de assinante do site e o cookie do anúncio de 24 horas, sem guardar nenhum dos dois.
 
+APOIE
+A extensão é 100% gratuita. Se ela ajuda a tocar, você pode pagar um café opcional via PIX direto pelo botão da extensão (QR Code e Copia e Cola, valor livre ou sugerido).
+
 Feito por Felipe Castro: https://www.linkedin.com/in/felipepvc/
 
 Extensão não oficial, sem ligação com o Cifra Club. Código aberto: https://github.com/FelipeDeCastro/cicfraclub-betterui

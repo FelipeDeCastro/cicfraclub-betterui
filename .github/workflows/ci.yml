@@ -77,31 +77,41 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Create the release (once per version)
+      - name: Create or reuse draft release (once per version)
         id: release
         run: |
           version="v$(node -p "require('./package.json').version")"
-          echo "zip=dist/cifraclub-betterui-$version.zip" >> "$GITHUB_OUTPUT"
-          if gh release view "$version" >/dev/null 2>&1; then
-            echo "Release $version already exists; bump package.json version to release again."
-            echo "created=false" >> "$GITHUB_OUTPUT"
-            exit 0
+          zip="dist/cifraclub-betterui-$version.zip"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "zip=$zip" >> "$GITHUB_OUTPUT"
+          if is_draft=$(gh release view "$version" --json isDraft --jq '.isDraft' 2>/dev/null); then
+            if [ "$is_draft" != "true" ]; then
+              echo "Release $version already exists; bump package.json version to release again."
+              echo "pending=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "Draft release $version exists from an earlier attempt; refreshing zip and retrying."
+            gh release upload "$version" "$zip" --clobber
+          else
+            gh release create "$version" "$zip" \
+              --draft --target "$GITHUB_SHA" --title "$version" \
+              --notes "Uploaded to the Chrome Web Store and submitted for review by this run."
           fi
-          gh release create "$version" "dist/cifraclub-betterui-$version.zip" \
-            --target "$GITHUB_SHA" --title "$version" \
-            --notes "Uploaded to the Chrome Web Store and submitted for review by this run."
-          echo "created=true" >> "$GITHUB_OUTPUT"
+          echo "pending=true" >> "$GITHUB_OUTPUT"
       # Service account key -> short-lived access token for the Chrome Web Store API (design D13).
       - name: Sign in to Google as the publishing service account
         id: google
-        if: steps.release.outputs.created == 'true' && env.HAS_CWS_KEY == 'true'
+        if: steps.release.outputs.pending == 'true' && env.HAS_CWS_KEY == 'true'
         uses: google-github-actions/auth@v3
         with:
           credentials_json: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
           token_format: access_token
           access_token_scopes: https://www.googleapis.com/auth/chromewebstore
       - name: Upload to the Chrome Web Store and submit for review
-        if: steps.release.outputs.created == 'true'
+        if: steps.release.outputs.pending == 'true'
         run: node scripts/cws-publish.mjs "${{ steps.release.outputs.zip }}"
         env:
           CWS_ACCESS_TOKEN: ${{ steps.google.outputs.access_token }}
+      - name: Publish the release
+        if: steps.release.outputs.pending == 'true'
+        run: gh release edit "${{ steps.release.outputs.version }}" --draft=false
