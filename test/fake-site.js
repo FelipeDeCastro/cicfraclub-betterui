@@ -50,15 +50,18 @@ export const isUserEvent = (event) => /** @type {any} */ (event)[USER] === true;
  * @param {Document} doc
  * @param {{
  *   hydrated?: boolean, path?: string, closeDelayMs?: number, exitMs?: number, stepDelayMs?: number,
+ *   loseCloseClicks?: number,
  *   subscriber?: boolean, subscriberCheckMs?: number, pass?: boolean, signedIn?: boolean, promptDelayMs?: number,
  *   chords?: string[], instrument?: 'guitar' | 'ukulele', songKey?: string, defaultCapo?: string, collapsed?: boolean,
  * }} [options]
  * subscriber: the account has a subscription (default: yes, so the gate never shows).
  * subscriberCheckMs: the site knows the subscription only after this delay (0: at once).
  * pass: the 24-hour pass cookie is set. signedIn: the user is signed in (default: yes).
+ * loseCloseClicks: ignore this many clicks that would close the open split menu (live: transition after split).
  */
 export function createFakeSite(doc, {
   hydrated = true, path = '/seu-jorge/ze-do-caroco/', closeDelayMs = 30, exitMs = 20, stepDelayMs = 0,
+  loseCloseClicks = 0,
   subscriber = true, subscriberCheckMs = 0, pass = false, signedIn = true, promptDelayMs = 0,
   songKey = 'A', defaultCapo = 'none', collapsed = false, ...chordOptions
 } = {}) {
@@ -66,7 +69,8 @@ export function createFakeSite(doc, {
   doc.defaultView?.history.replaceState(null, '', path);
   const state = {
     mode: 'none', height: INITIAL.height, width: INITIAL.width, open: false, closing: false, hydrated,
-    fullscreenRequests: 0, clicksWhileClosing: 0, mountingUntil: 0, lostClicks: 0, toLose: 0, resets: 0,
+    fullscreenRequests: 0, clicksWhileClosing: 0, mountingUntil: 0, lostClicks: 0, toLose: 0,
+    toLoseClose: loseCloseClicks, lostCloseClicks: 0, resets: 0,
     subscriberKnown: subscriber && !subscriberCheckMs, promptsShown: 0,
   };
   doc.cookie = pass ? `${PASS_COOKIE}=true;path=/` : `${PASS_COOKIE}=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/`;
@@ -136,7 +140,10 @@ export function createFakeSite(doc, {
     if (target.closest('#full-screen')) {
       if (state.toLose > 0 || Date.now() < state.mountingUntil) { state.toLose -= 1; state.lostClicks += 1; return; }
       if (state.closing) state.clicksWhileClosing += 1;
-      if (state.open) close(); else open();
+      if (state.open) {
+        if (state.toLoseClose > 0) { state.toLoseClose -= 1; state.lostCloseClicks += 1; return; }
+        close();
+      } else open();
       return;
     }
     const step = target.closest('button[aria-label]');
@@ -153,6 +160,15 @@ export function createFakeSite(doc, {
     const link = target.closest('a[href]');
     if (link && !link.getAttribute('target')) { event.preventDefault(); return; }
     if (target.closest('button.restore')) { Object.assign(state, { mode: 'none', height: INITIAL.height, width: INITIAL.width, open: false, closing: false }); render(); }
+  });
+  // A click outside the menu closes it on mousedown (like the site's popover, so a click that opens the menu
+  // from elsewhere doesn't bubble up and close it on the same event).
+  doc.addEventListener('mousedown', (event) => {
+    if (!state.hydrated || !state.open) return;
+    const target = /** @type {HTMLElement} */ (event.target);
+    if (target.closest('#chord-tools-root, #full-screen')) return;
+    if (state.toLoseClose > 0) { state.toLoseClose -= 1; state.lostCloseClicks += 1; return; }
+    close();
   });
   // Like React on the live site: the split radios act on `click` (a real click on an option fires no `change`
   // event that the page could rely on), and the new split is rendered at once.
@@ -238,10 +254,11 @@ export function createFakeSite(doc, {
      * The new song arrives. With staleMs, it is first drawn with the old split, then reset (live site: ~30 ms).
      * With keepSplit, the site keeps the split (in case Cifra Club ever remembers it itself).
      */
-    goToSong(/** @type {string} */ songPath, /** @type {{ staleMs?: number, keepSplit?: boolean, lostClicksMs?: number, loseClicks?: number, chords?: string[], instrument?: 'guitar' | 'ukulele', songKey?: string, defaultCapo?: string }} */ { staleMs = 0, keepSplit = false, lostClicksMs = 0, loseClicks = 0, chords: nextChords = undefined, instrument = undefined, songKey: nextKey = undefined, defaultCapo: nextCapo = undefined } = {}) {
+    goToSong(/** @type {string} */ songPath, /** @type {{ staleMs?: number, keepSplit?: boolean, lostClicksMs?: number, loseClicks?: number, loseCloseClicks?: number, chords?: string[], instrument?: 'guitar' | 'ukulele', songKey?: string, defaultCapo?: string }} */ { staleMs = 0, keepSplit = false, lostClicksMs = 0, loseClicks = 0, loseCloseClicks = 0, chords: nextChords = undefined, instrument = undefined, songKey: nextKey = undefined, defaultCapo: nextCapo = undefined } = {}) {
       doc.defaultView?.history.pushState(null, '', songPath);
       state.mountingUntil = Date.now() + lostClicksMs;
       state.toLose = loseClicks;
+      state.toLoseClose = loseCloseClicks;
       chords.reset({ chords: nextChords, instrument });
       key.reset({ songKey: nextKey, defaultCapo: nextCapo, baseChords: nextChords });
       clearTimeout(exitTimer);

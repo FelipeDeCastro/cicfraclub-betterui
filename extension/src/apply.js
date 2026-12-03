@@ -1,6 +1,6 @@
 // @ts-check
 // Applies the remembered split through the site's own menu, out of sight (design D1, D3, D5, D6).
-import { checkedSplit, isMenuGone, isMenuOpen, isSplitApplied, splitButton, splitPrompt, splitRadio, stepper } from './site.js';
+import { checkedSplit, clickElsewhere, isMenuGone, isMenuOpen, isSplitApplied, splitButton, splitPrompt, splitRadio, stepper } from './site.js';
 
 /** On <html> while the extension works the site's menu: the menu is hidden. */
 export const APPLYING_ATTR = 'data-cbu-applying';
@@ -65,6 +65,22 @@ export async function applySplit(doc, prefs, timing = APPLY_TIMING, { onReady } 
     return false;
   };
 
+  const closeMenu = async () => {
+    const deadline = Date.now() + menuTimeoutMs;
+    while (!isMenuGone(doc) && Date.now() < deadline) {
+      if (isMenuOpen(doc)) {
+        // Click outside rather than toggling #full-screen: clicking outside never reopens a closing menu,
+        // and retrying recovers if a click is lost during the site's split transition.
+        clickElsewhere(doc);
+        const wait = Math.min(openRetryMs, Math.max(0, deadline - Date.now()));
+        await until(() => !isMenuOpen(doc), wait, pollMs);
+      } else {
+        // Fading out: wait until it's gone, or stop waiting early if the site flips it back open.
+        await until(() => isMenuGone(doc) || isMenuOpen(doc), Math.max(0, deadline - Date.now()), pollMs);
+      }
+    }
+  };
+
   root.setAttribute(APPLYING_ATTR, '');
   try {
     if (!(await openMenu())) return 'not-ready';
@@ -86,8 +102,7 @@ export async function applySplit(doc, prefs, timing = APPLY_TIMING, { onReady } 
     onReady?.();
     return 'applied';
   } finally {
-    if (isMenuOpen(doc)) splitButton(doc)?.click();
-    await until(() => isMenuGone(doc), menuTimeoutMs, pollMs);
+    await closeMenu();
     scroller.scrollTop = scrollTop;
     scroller.scrollLeft = scrollLeft;
     if (focused && focused !== doc.activeElement && typeof focused.focus === 'function') focused.focus({ preventScroll: true });
