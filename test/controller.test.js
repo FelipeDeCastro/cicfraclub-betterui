@@ -337,6 +337,40 @@ describe('applying the remembered split', () => {
     expect(fake.state.clicksWhileClosing).toBe(0);
   });
 
+  it('retries closing the menu when the first close click is lost after applying the split', async () => {
+    fake = createFakeSite(document, { closeDelayMs: 5000, exitMs: 15 });
+    const timing = { ...FAST, menuTimeoutMs: 400, openRetryMs: 25 };
+    notify = vi.fn();
+    controller = startController({ doc: document, prefs: await prefsWith({ split: 'normal', width: 100 }), isUserEvent, timing, notify });
+    await controller.idle();
+    const watch = watchRoot('data-cbu-applying', () => ({ menuGone: site.isMenuGone(document) }));
+    fake.goToSong('/djavan/samurai/', { staleMs: 5, loseCloseClicks: 1 });
+    expect(await eventually(() => fake.state.resets === 1 && fake.state.mode === 'normal' && fake.state.width === 100 && !document.documentElement.hasAttribute('data-cbu-applying'), 2000)).toBe(true);
+    await controller.idle();
+    watch.stop();
+    expect(fake.state.lostCloseClicks).toBe(1);
+    expect(fake.state).toMatchObject({ open: false, closing: false });
+    expect(site.isMenuGone(document)).toBe(true);
+    expect(fake.state.clicksWhileClosing).toBe(0);
+    expect(watch.changes.at(-1)).toEqual({ set: false, menuGone: true });
+  });
+
+  it('closes the menu by clicking outside rather than toggling #full-screen', async () => {
+    fake = createFakeSite(document, { closeDelayMs: 5000, exitMs: 15 });
+    let splitButtonClicks = 0;
+    const count = (/** @type {Event} */ e) => {
+      if (!isUserEvent(e) && /** @type {Element} */ (e.target).closest('#full-screen')) splitButtonClicks += 1;
+    };
+    document.addEventListener('click', count, true);
+    try {
+      await start(await prefsWith({ split: 'normal', width: 100 })).idle();
+      expect(splitButtonClicks).toBe(1); // opened once; closed via clickElsewhere, never toggled #full-screen
+      expect(site.isMenuGone(document)).toBe(true);
+    } finally {
+      document.removeEventListener('click', count, true);
+    }
+  });
+
   it('applies a remembered full-screen split in the normal window and keeps remembering full screen', async () => {
     fake = createFakeSite(document);
     const prefs = await prefsWith({ split: 'fullscreen' });
