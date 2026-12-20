@@ -69,7 +69,7 @@
     "message": "To change it, use the Dividir em colunas menu on any song."
   },
   "popupPausedNote": {
-    "message": "Paused: songs open as Cifra Club shows them and nothing new is remembered."
+    "message": "Paused: songs open as Cifra Club shows them, nothing new is remembered and Spotify shows no icons."
   },
   "popupForget": {
     "message": "Forget"
@@ -178,6 +178,33 @@
   },
   "popupShapesForgotten": {
     "message": "Song settings forgotten."
+  },
+  "popupSpotifyTitle": {
+    "message": "Chords on Spotify"
+  },
+  "popupSpotifyWhat": {
+    "message": "Adds an icon next to every song in Spotify's lists (open.spotify.com). Tap it and the chords open beside it, in Chrome's side panel."
+  },
+  "popupSpotifySends": {
+    "message": "When you tap the icon, that song's title and artist go to Cifra Club's search, and only then."
+  },
+  "popupSpotifyTurnOn": {
+    "message": "Turn on"
+  },
+  "popupSpotifyPrompt": {
+    "message": "Chrome will ask for access to Spotify and to Cifra Club's search."
+  },
+  "popupSpotifyHowTo": {
+    "message": "Open a playlist, an album or the queue on Spotify and tap the chord icon next to a song."
+  },
+  "popupSpotifyMark": {
+    "message": "Show which songs have chords"
+  },
+  "popupSpotifyMarkNote": {
+    "message": "Sends Cifra Club's search the title and artist of every song that appears on screen, not just the ones you open."
+  },
+  "popupSpotifyTurnOff": {
+    "message": "Turn off"
   },
   "newsBadge": {
     "message": "New",

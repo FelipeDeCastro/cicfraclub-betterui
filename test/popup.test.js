@@ -187,3 +187,132 @@ describe('popup: optional PIX support (author-support)', () => {
     expect(root.querySelector('[data-pix-qr] svg')).not.toBeNull();
   });
 });
+
+describe('popup: chords on Spotify (spotify-song-lists D1, D9)', () => {
+  /** A stand-in for the access and the local settings, as popup.js wires them to Chrome. */
+  function fakeSpotify({ granted = false, mark = false, answer = true } = {}) {
+    /** @type {((on: boolean) => void)[]} */
+    const listeners = [];
+    const state = { granted, mark, requestedSync: false, removed: false };
+    const spotify = {
+      hasAccess: async () => state.granted,
+      request: () => {
+        state.requestedSync = true;
+        return Promise.resolve(answer);
+      },
+      remove: async () => { state.removed = true; return true; },
+      onAccessChange: (/** @type {(on: boolean) => void} */ l) => { listeners.push(l); },
+      getMark: async () => state.mark,
+      setMark: async (/** @type {boolean} */ v) => { state.mark = v; },
+    };
+    /** Chrome reporting a grant or a removal. @param {boolean} on */
+    const change = async (on) => { state.granted = on; listeners.forEach((l) => l(on)); await flush(); };
+    return { spotify, state, change };
+  }
+  const flush = () => new Promise((r) => setTimeout(r, 0));
+  /** @param {ReturnType<typeof fakeSpotify>} fake @param {Record<string, unknown>} [stored] @param {'pt_BR' | 'en'} [locale] */
+  async function popupWithSpotify(fake, stored = {}, locale = 'pt_BR') {
+    const area = createFakeStorageArea({ [STORAGE_KEY]: { schema: 1, enabled: true, split: null, height: null, width: null, ...stored } });
+    const prefs = await createPrefs(area);
+    const root = document.createElement('main');
+    document.body.replaceChildren(root);
+    mountPopup({ root, prefs, t: makeT(locale), spotify: fake.spotify });
+    await flush();
+    const card = () => /** @type {HTMLElement} */ (root.querySelector('[data-spotify]'));
+    const button = (/** @type {string} */ label) => /** @type {HTMLButtonElement | undefined} */ ([...card().querySelectorAll('button')].find((b) => b.textContent === label));
+    const markSwitch = () => /** @type {HTMLButtonElement | null} */ (card().querySelector('[role="switch"]'));
+    return { root, prefs, card, button, markSwitch, text: () => card().textContent?.replace(/\s+/g, ' ') ?? '' };
+  }
+
+  it('when off, says what it does and what is sent before offering to turn it on', async () => {
+    const { text, button, markSwitch } = await popupWithSpotify(fakeSpotify());
+    expect(text()).toContain('Cifras no Spotify');
+    expect(text()).toContain('Põe um ícone ao lado de cada música nas listas do Spotify (open.spotify.com).');
+    expect(text()).toContain('o título e o artista dessa música são enviados à busca do Cifra Club, e só então.');
+    expect(text()).toContain('O Chrome vai pedir acesso ao Spotify e à busca do Cifra Club.');
+    expect(button('Ativar')).toBeDefined();
+    expect(markSwitch()).toBeNull();
+  });
+
+  it('asks Chrome for access within the click itself, and turns on once access is granted', async () => {
+    const fake = fakeSpotify();
+    const { button, text } = await popupWithSpotify(fake);
+    button('Ativar')?.click();
+    expect(fake.state.requestedSync).toBe(true);
+    await fake.change(true);
+    expect(text()).toContain('Abra uma playlist, um álbum ou a fila no Spotify e toque no ícone de cifra ao lado de uma música.');
+    expect(button('Desativar')).toBeDefined();
+    expect(button('Ativar')).toBeUndefined();
+  });
+
+  it('stays off, without a message, when the user refuses Chrome\'s prompt', async () => {
+    const fake = fakeSpotify({ answer: false });
+    const { button, text } = await popupWithSpotify(fake);
+    const before = text();
+    button('Ativar')?.click();
+    await flush();
+    expect(text()).toBe(before);
+  });
+
+  it('when on, offers "show which songs have chords", off by default, with what it sends', async () => {
+    const fake = fakeSpotify({ granted: true });
+    const { markSwitch, text } = await popupWithSpotify(fake);
+    expect(markSwitch()?.getAttribute('aria-checked')).toBe('false');
+    expect(markSwitch()?.getAttribute('aria-label')).toBe('Mostrar quais músicas têm cifra');
+    expect(text()).toContain('Mostrar quais músicas têm cifra');
+    expect(text()).toContain('Envia à busca do Cifra Club o título e o artista de cada música que aparece na tela, não só das que você abre.');
+    markSwitch()?.click();
+    await flush();
+    expect(fake.state.mark).toBe(true);
+    expect(markSwitch()?.getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('shows a remembered "show which songs have chords"', async () => {
+    const { markSwitch } = await popupWithSpotify(fakeSpotify({ granted: true, mark: true }));
+    expect(markSwitch()?.getAttribute('aria-checked')).toBe('true');
+  });
+
+  it('gives the access back on "Desativar"', async () => {
+    const fake = fakeSpotify({ granted: true });
+    const { button } = await popupWithSpotify(fake);
+    button('Desativar')?.click();
+    await flush();
+    expect(fake.state.removed).toBe(true);
+    await fake.change(false);
+    expect(button('Ativar')).toBeDefined();
+  });
+
+  it('turns off when the access is removed in Chrome\'s settings', async () => {
+    const fake = fakeSpotify({ granted: true });
+    const { button, markSwitch } = await popupWithSpotify(fake);
+    await fake.change(false);
+    expect(button('Ativar')).toBeDefined();
+    expect(markSwitch()).toBeNull();
+  });
+
+  it('is muted while paused, and the paused note says Spotify shows no icons', async () => {
+    const { card, root } = await popupWithSpotify(fakeSpotify({ granted: true }), { enabled: false });
+    expect(card().classList.contains('is-muted')).toBe(true);
+    expect(root.textContent).toContain('o Spotify fica sem ícones');
+  });
+
+  it('keeps the pause switch first', async () => {
+    const { root } = await popupWithSpotify(fakeSpotify({ granted: true }));
+    expect(root.querySelector('[role="switch"]')?.getAttribute('aria-label')).toBe('Lembrar e aplicar a divisão em colunas');
+  });
+
+  it('reads the same in English', async () => {
+    const off = await popupWithSpotify(fakeSpotify(), {}, 'en');
+    expect(off.text()).toContain('Chords on Spotify');
+    expect(off.text()).toContain("that song's title and artist go to Cifra Club's search, and only then.");
+    expect(off.button('Turn on')).toBeDefined();
+    const on = await popupWithSpotify(fakeSpotify({ granted: true }), {}, 'en');
+    expect(on.text()).toContain('Show which songs have chords');
+    expect(on.button('Turn off')).toBeDefined();
+  });
+
+  it('shows no card when Spotify lists are not wired in', async () => {
+    const { root } = await popupWith({});
+    expect(root.querySelector('[data-spotify]')).toBeNull();
+  });
+});

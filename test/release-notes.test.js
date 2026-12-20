@@ -134,9 +134,26 @@ describe('manifest', () => {
   it('runs the background as a module service worker', () => {
     expect(manifest.background).toEqual({ service_worker: 'background.js', type: 'module' });
   });
-  it('asks for no permission beyond storage', () => {
-    expect(manifest.permissions).toEqual(['storage']);
+  it('asks for no permission that Chrome warns about beyond the two Cifra Club hosts (spotify-song-lists D1)', () => {
+    // sidePanel and scripting show no warning; hosts come only from the content scripts' matches.
+    expect(manifest.permissions).toEqual(['storage', 'sidePanel', 'scripting']);
     expect(manifest.host_permissions).toBeUndefined();
     expect(manifest.optional_permissions).toBeUndefined();
+    const required = new Set(manifest.content_scripts.flatMap((/** @type {any} */ c) => c.matches));
+    expect([...required]).toEqual(['https://www.cifraclub.com.br/*', 'https://www.cifraclub.com/*']);
+  });
+
+  it('asks for Spotify and the search only when the user turns them on', () => {
+    expect(manifest.optional_host_permissions).toEqual(['https://open.spotify.com/*', 'https://solr.sscdn.co/*']);
+  });
+
+  it('declares no side panel, so it is not offered before the feature is on (D5)', () => {
+    expect(manifest.side_panel).toBeUndefined();
+  });
+
+  it('lets the Spotify script load its modules (D2)', () => {
+    const [entry] = manifest.web_accessible_resources;
+    expect(entry.resources).toEqual(['src/*.js']);
+    expect(entry.matches).toEqual(['https://www.cifraclub.com.br/*', 'https://www.cifraclub.com/*', 'https://open.spotify.com/*']);
   });
 });

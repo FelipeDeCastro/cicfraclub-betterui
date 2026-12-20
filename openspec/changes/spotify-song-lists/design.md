@@ -90,6 +90,15 @@ Observed on the live sites (2026-12-20, signed out, desktop Chrome engine):
 - "Show which songs have chords" and "follow" go in `chrome.storage.local`, like the permission itself, which is also per computer. They are not added to the synced `prefs`.
 - The existing pause switch also hides the icons and stops searches.
 
+### D9. The popup's Spotify card (task 3.3, wording approved by Felipe 2026-12-20)
+- **One card, "Cifras no Spotify" / "Chords on Spotify",** below the per-song settings.
+- **Off:** what it does, what is sent and when, then an **Ativar** button with "O Chrome vai pedir acesso…" under it. A button, not a switch: the click opens Chrome's prompt, and a button names that action. The text is on screen before the click, which is what the spec's "say before the prompt" needs.
+- **On:** how to use it, the "Mostrar quais músicas têm cifra" switch with its own note on what it sends, and **Desativar**, which gives the access back (`permissions.remove`). The switch only exists while on: without access it can do nothing.
+- **Refused prompt:** no message; the card just stays off. It was the user's own choice.
+- **The card follows the permission, not the click:** it reads `permissions.contains` when the popup opens and listens to `permissions.onAdded` and `onRemoved`, so a grant from Chrome's prompt or a removal in Chrome's settings shows without reopening.
+- **Paused:** the card is muted like the others and still works; the paused note adds "o Spotify fica sem ícones".
+- Words follow the existing popup: "Toque", Cifra Club's own terms, no colour-only state.
+
 ## Risks / Trade-offs
 
 - **[Cifra Club changes or closes its search]** → Say the search couldn't be reached and leave Spotify untouched. All knowledge of it stays in one module.

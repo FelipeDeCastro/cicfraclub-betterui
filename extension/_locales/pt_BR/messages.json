@@ -87,7 +87,7 @@
     "description": "Hint under remembered settings"
   },
   "popupPausedNote": {
-    "message": "Pausada: as músicas abrem como o Cifra Club mostra e nada novo é lembrado."
+    "message": "Pausada: as músicas abrem como o Cifra Club mostra, nada novo é lembrado e o Spotify fica sem ícones."
   },
   "popupForget": {
     "message": "Esquecer",
@@ -212,6 +212,33 @@
   "popupShapesForgotten": {
     "message": "Ajustes esquecidos.",
     "description": "Status after forgetting song settings"
+  },
+  "popupSpotifyTitle": {
+    "message": "Cifras no Spotify"
+  },
+  "popupSpotifyWhat": {
+    "message": "Põe um ícone ao lado de cada música nas listas do Spotify (open.spotify.com). Toque nele e a cifra abre ao lado, no painel do Chrome."
+  },
+  "popupSpotifySends": {
+    "message": "Ao tocar no ícone, o título e o artista dessa música são enviados à busca do Cifra Club, e só então."
+  },
+  "popupSpotifyTurnOn": {
+    "message": "Ativar"
+  },
+  "popupSpotifyPrompt": {
+    "message": "O Chrome vai pedir acesso ao Spotify e à busca do Cifra Club."
+  },
+  "popupSpotifyHowTo": {
+    "message": "Abra uma playlist, um álbum ou a fila no Spotify e toque no ícone de cifra ao lado de uma música."
+  },
+  "popupSpotifyMark": {
+    "message": "Mostrar quais músicas têm cifra"
+  },
+  "popupSpotifyMarkNote": {
+    "message": "Envia à busca do Cifra Club o título e o artista de cada música que aparece na tela, não só das que você abre."
+  },
+  "popupSpotifyTurnOff": {
+    "message": "Desativar"
   },
   "newsBadge": {
     "message": "Novo",

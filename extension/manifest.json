@@ -23,7 +23,13 @@
     "type": "module"
   },
   "permissions": [
-    "storage"
+    "storage",
+    "sidePanel",
+    "scripting"
+  ],
+  "optional_host_permissions": [
+    "https://open.spotify.com/*",
+    "https://solr.sscdn.co/*"
   ],
   "content_scripts": [
     {
@@ -58,7 +64,8 @@
       ],
       "matches": [
         "https://www.cifraclub.com.br/*",
-        "https://www.cifraclub.com/*"
+        "https://www.cifraclub.com/*",
+        "https://open.spotify.com/*"
       ]
     }
   ]
