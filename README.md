@@ -181,7 +181,7 @@ One-time setup:
    gcloud auth application-default login --client-id-file="<path to the client JSON>" --scopes=https://www.googleapis.com/auth/chromewebstore.readonly,https://www.googleapis.com/auth/cloud-platform
    ```
 
-   Google warns that the app is not verified; that is expected for a Testing app only you use. Continue, after checking that the only store permission asked is to view your items.
+   Google warns that the app is not verified; that is expected for a Testing app only you use. Continue, after checking that the only store permission asked is to view your items. Google expires the login of a Testing app after 7 days, so repeat this command about once a week; publishing the app instead needs a homepage and privacy policy on a domain you own, which this project doesn't have.
 4. Set `STORE_PUBLISHER_ID` to the ID right after `/devconsole/` in the developer dashboard address (it is an identifier, not a secret, but keep it out of the repo).
 
 Then:
