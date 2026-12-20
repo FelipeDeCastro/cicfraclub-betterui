@@ -4,8 +4,8 @@
 import { APPLYING_ATTR } from './apply.js';
 import { songKeyOf } from './shapes-store.js';
 import {
-  applyButton, diagramMount, diagramTarget, instrument, isApplyButton, isPickerOpen, pickerOptions,
-  selectTarget, selectedOption, variarButton,
+  applyButton, chordLabel, closeSheet, diagramMount, diagramTarget, instrument, isApplyButton, isNarrowSongPage, isPickerOpen,
+  pickerOptions, selectTarget, selectedOption, shapeSheet, variarButton,
 } from './site.js';
 
 /** @param {Event} event */
@@ -18,10 +18,13 @@ const isTrusted = (event) => event.isTrusted;
  *   store: import('./shapes-store.js').ShapesStore,
  *   isUserEvent?: (event: Event) => boolean,
  *   onSaved?: (saved: { kind: 'shape', chord: string, mount: string, reset: boolean }) => void,
+ *   narrow?: boolean,
  * }} options
+ * narrow: also learn from the narrow layout's shape sheet (the side panel only; spotify-song-lists D6).
  * @returns {() => void} stops learning
  */
-export function startShapeLearning({ doc, prefs, store, isUserEvent = isTrusted, onSaved = () => {} }) {
+export function startShapeLearning({ doc, prefs, store, isUserEvent = isTrusted, onSaved = () => {}, narrow = false }) {
+  const stopNarrow = narrow ? startNarrowShapeLearning({ doc, prefs, store, isUserEvent, onSaved }) : () => {};
   /** @param {Event} event */
   const onClick = (event) => {
     if (!(event.target instanceof Element) || !isApplyButton(event.target)) return;
@@ -39,7 +42,49 @@ export function startShapeLearning({ doc, prefs, store, isUserEvent = isTrusted,
     onSaved({ kind: 'shape', chord, mount: selected.mount, reset });
   };
   doc.addEventListener('click', onClick, true);
-  return () => doc.removeEventListener('click', onClick, true);
+  return () => { doc.removeEventListener('click', onClick, true); stopNarrow(); };
+}
+
+/**
+ * The narrow layout's sheet has no "Aplicar": each step changes the diagram at once. After the user's own step,
+ * the shape is learned when the sheet closes (or moves to another chord): the first shape means "back to default".
+ * @param {{
+ *   doc: Document, prefs: import('./prefs.js').PrefsStore, store: import('./shapes-store.js').ShapesStore,
+ *   isUserEvent: (event: Event) => boolean,
+ *   onSaved: (saved: { kind: 'shape', chord: string, mount: string, reset: boolean }) => void,
+ * }} options
+ */
+function startNarrowShapeLearning({ doc, prefs, store, isUserEvent, onSaved }) {
+  /** @type {{ chord: string, index: number } | null} the sheet the user stepped in, as last seen */
+  let stepped = null;
+  const save = () => {
+    const seen = stepped;
+    stepped = null;
+    observer.disconnect();
+    const song = songKeyOf(doc.defaultView?.location.pathname ?? '');
+    const inst = instrument(doc);
+    const mount = seen && diagramMount(doc, seen.chord);
+    if (!seen || !song || !inst || !mount || !prefs.current.enabled) return;
+    const reset = seen.index === 1;
+    store.setShape(song, inst, seen.chord, reset ? null : mount);
+    onSaved({ kind: 'shape', chord: seen.chord, mount, reset });
+  };
+  const observer = new MutationObserver(() => {
+    const sheet = shapeSheet(doc);
+    if (sheet && stepped && sheet.chord === stepped.chord) stepped = { chord: sheet.chord, index: sheet.index };
+    else save();
+  });
+  /** @param {Event} event */
+  const onClick = (event) => {
+    const sheet = shapeSheet(doc);
+    if (!sheet || !(event.target instanceof Element) || !isUserEvent(event) || !prefs.current.enabled) return;
+    if (![sheet.next, sheet.prev, sheet.restore].some((b) => b.contains(/** @type {Node} */ (event.target)))) return;
+    if (stepped && stepped.chord !== sheet.chord) save();
+    stepped = { chord: sheet.chord, index: sheet.index };
+    observer.observe(doc.body, { childList: true, subtree: true, characterData: true, attributes: true });
+  };
+  doc.addEventListener('click', onClick, true);
+  return () => { doc.removeEventListener('click', onClick, true); observer.disconnect(); };
 }
 
 /** @param {number} ms */
@@ -89,6 +134,7 @@ export function pendingShapes(doc, shapes, skipped) {
  * @returns {Promise<'applied' | 'not-ready' | 'failed'>}
  */
 export async function applyShapes(doc, shapes, { pollMs, menuTimeoutMs }, skipped) {
+  if (isNarrowSongPage(doc)) return applyNarrowShapes(doc, shapes, { pollMs, menuTimeoutMs }, skipped);
   const root = doc.documentElement;
   const scroller = doc.scrollingElement ?? root;
   const { scrollTop, scrollLeft } = scroller;
@@ -110,6 +156,52 @@ export async function applyShapes(doc, shapes, { pollMs, menuTimeoutMs }, skippe
       }
       applyButton(doc)?.click();
       await until(() => !isPickerOpen(doc) && (!option || diagramMount(doc, chord) === mount), menuTimeoutMs, pollMs);
+    }
+    return 'applied';
+  } finally {
+    scroller.scrollTop = scrollTop;
+    scroller.scrollLeft = scrollLeft;
+    root.removeAttribute(APPLYING_ATTR);
+  }
+}
+
+/**
+ * The narrow layout (side panel): tap the chord's name, go back to the first shape, step forward until the diagram
+ * shows the remembered one, close the sheet (spotify-song-lists D6; checked live). Out of sight like the desktop
+ * picker. A shape the sheet doesn't offer leaves the first one and stays remembered.
+ * @param {Document} doc @param {[string, string][]} shapes chord, mount
+ * @param {{ pollMs: number, menuTimeoutMs: number }} timing @param {Set<string>} skipped
+ * @returns {Promise<'applied' | 'not-ready' | 'failed'>}
+ */
+async function applyNarrowShapes(doc, shapes, { pollMs, menuTimeoutMs }, skipped) {
+  const root = doc.documentElement;
+  const scroller = doc.scrollingElement ?? root;
+  const { scrollTop, scrollLeft } = scroller;
+  root.setAttribute(APPLYING_ATTR, '');
+  try {
+    for (const [chord, mount] of shapes) {
+      if (diagramMount(doc, chord) === mount) continue;
+      const label = chordLabel(doc, chord);
+      if (!label) return 'not-ready';
+      label.click();
+      if (!(await until(() => shapeSheet(doc)?.chord === chord, menuTimeoutMs, pollMs))) return 'failed';
+      const at = (/** @type {number} */ i) => shapeSheet(doc)?.index === i;
+      if (!at(1)) {
+        shapeSheet(doc)?.restore.click();
+        if (!(await until(() => at(1), menuTimeoutMs, pollMs))) return 'failed';
+      }
+      for (let sheet = shapeSheet(doc); sheet && diagramMount(doc, chord) !== mount && sheet.index < sheet.count; sheet = shapeSheet(doc)) {
+        const before = sheet.index;
+        sheet.next.click();
+        if (!(await until(() => !at(before), menuTimeoutMs, pollMs))) return 'failed';
+      }
+      if (diagramMount(doc, chord) !== mount) {
+        skipped.add(chord); // keep it remembered; leave the song's own shape
+        shapeSheet(doc)?.restore.click();
+        await until(() => at(1), menuTimeoutMs, pollMs);
+      }
+      closeSheet(doc);
+      if (!(await until(() => !shapeSheet(doc), menuTimeoutMs, pollMs))) return 'failed';
     }
     return 'applied';
   } finally {

@@ -11,7 +11,7 @@ const EXT = join(import.meta.dirname, '..', 'extension');
 
 /** @param {'pt_BR' | 'en'} [locale] */
 async function page(locale = 'pt_BR') {
-  const local = createFakeStorageArea({ [NEWS_KEY]: { version: '2.2.0', seen: false, cardShown: true } });
+  const local = createFakeStorageArea({ [NEWS_KEY]: { version: '2.3.0', seen: false, cardShown: true } });
   const root = document.createElement('main');
   document.body.replaceChildren(root);
   renderWhatsNew({ root, t: makeT(locale), store: createNewsStore(local), iconUrl: 'icon.png' });
@@ -24,7 +24,7 @@ describe('Novidades page', () => {
 
   it('has a title with the version', async () => {
     const { root } = await page();
-    expect(root.querySelector('h1')?.textContent).toBe('Novidades da 2.2');
+    expect(root.querySelector('h1')?.textContent).toBe('Novidades da 2.3');
   });
 
   it("credits the author, linking to LinkedIn", async () => {
@@ -40,11 +40,8 @@ describe('Novidades page', () => {
   it('has one section per new feature, in order', async () => {
     const { sections } = await page();
     expect(sections().map((s) => s.getAttribute('data-feature'))).toEqual(NEWS.features);
-    expect(sections().map((s) => s.querySelector('h2')?.textContent)).toEqual([
-      'Colunas em todas as músicas',
-      'Seus formatos de acordes, por música',
-      'Tom, capotraste e afinação, por cifra',
-    ]);
+    expect(sections().map((s) => s.querySelector('h2')?.textContent)).toEqual(['Cifras no Spotify']);
+    expect(sections().map((s) => s.id)).toEqual(['spotify']); // "Experimentar agora" opens whats-new.html#spotify
   });
 
   it('explains each feature with a sentence, an image and up to three steps', async () => {
@@ -60,23 +57,18 @@ describe('Novidades page', () => {
     }
   });
 
-  it('says Cifra Club lets columns through for subscribers, or 24 hours after an ad (respect-split-ad-gate)', async () => {
+  it('says it is off until turned on and nothing is sent before (spotify-song-lists)', async () => {
     const { sections } = await page();
-    const columns = sections().find((s) => s.getAttribute('data-feature') === 'columns')?.querySelector('.feature__text > p')?.textContent ?? '';
-    expect(columns).toContain('O Cifra Club libera as colunas para assinantes, ou por 24 horas depois de um anúncio.');
-    const others = sections().filter((s) => s.getAttribute('data-feature') !== 'columns').map((s) => s.textContent ?? '').join(' ');
-    expect(others).not.toContain('anúncio');
+    const text = sections()[0].querySelector('.feature__text > p')?.textContent ?? '';
+    expect(text).toContain('Vem desligado: nada é enviado até você ativar.');
   });
 
-  it("uses the site's own words in the steps", async () => {
+  it("uses the popup's own words in the steps", async () => {
     const { sections } = await page();
-    const [columns, shapes, key] = sections().map((s) => s.querySelector('ol')?.textContent ?? '');
-    expect(columns).toContain('Dividir em colunas');
-    expect(shapes).toContain('Variar');
-    expect(shapes).toContain('Aplicar');
-    expect(key).toContain('Tom');
-    expect(key).toContain('Capotraste');
-    expect(key).toContain('Afinação');
+    const steps = sections()[0].querySelector('ol')?.textContent ?? '';
+    expect(steps).toContain('"Cifras no Spotify"');
+    expect(steps).toContain('"Ativar"');
+    expect(steps).toContain('open.spotify.com');
   });
 
   it('links to the Chrome Web Store reviews in a new tab', async () => {
@@ -91,8 +83,9 @@ describe('Novidades page', () => {
 
   it('speaks English too', async () => {
     const { root, sections } = await page('en');
-    expect(root.querySelector('h1')?.textContent).toBe("What's new in 2.2");
-    expect(sections().map((s) => s.querySelector('h2')?.textContent)).toEqual(['Columns on every song', 'Your chord shapes, per song', 'Key, capo and tuning, per song']);
+    expect(root.querySelector('h1')?.textContent).toBe("What's new in 2.3");
+    expect(sections().map((s) => s.querySelector('h2')?.textContent)).toEqual(['Chords on Spotify']);
+    expect(sections()[0].querySelector('ol')?.textContent).toContain('"Turn on"');
     expect(root.textContent).toContain('Like it? Rate it in the Chrome Web Store');
     expect(root.querySelector('[data-credit]')?.textContent).toBe('Made by Felipe Castro');
   });

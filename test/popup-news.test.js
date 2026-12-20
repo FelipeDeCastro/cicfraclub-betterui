@@ -21,7 +21,7 @@ async function popupWithNews(news, locale = 'pt_BR') {
     [...(card()?.querySelectorAll('button') ?? [])].find((b) => b.textContent === label));
   return { root, local, openPage, card, button };
 }
-const unseen = { version: '2.2.0', seen: false, cardShown: false };
+const unseen = { version: '2.3.0', seen: false, cardShown: false };
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
 describe('popup: news card', () => {
@@ -30,17 +30,15 @@ describe('popup: news card', () => {
   it('opens with the card at the top, one line per new feature', async () => {
     const { root, card } = await popupWithNews(unseen);
     expect(root.children[1]).toBe(card()); // right after the header
-    expect(card()?.querySelector('h2')?.textContent).toBe('Novidades da 2.2');
+    expect(card()?.querySelector('h2')?.textContent).toBe('Novidades da 2.3');
     expect([...(card()?.querySelectorAll('li') ?? [])].map((li) => li.textContent)).toEqual([
-      'Suas colunas lembradas em todas as músicas.',
-      'Seus formatos de acordes, lembrados por música.',
-      'Tom, capotraste e afinação lembrados em cada cifra.',
+      'Abra a cifra de qualquer música das listas do Spotify, ao lado, no painel do Chrome.',
     ]);
   });
 
   it('speaks English too', async () => {
     const { card } = await popupWithNews(unseen, 'en');
-    expect(card()?.querySelector('h2')?.textContent).toBe("What's new in 2.2");
+    expect(card()?.querySelector('h2')?.textContent).toBe("What's new in 2.3");
     expect(card()?.textContent).toContain('See all');
     expect(card()?.textContent).toContain('Got it');
   });

@@ -21,3 +21,16 @@ describe('Spotify settings (spotify-song-lists D8)', () => {
     expect(await createSpotifySettings(area).get()).toEqual(SPOTIFY_DEFAULTS);
   });
 });
+
+describe('Spotify settings: changes from another page', () => {
+  it('tell listeners the new settings', async () => {
+    const area = createFakeStorageArea();
+    const settings = createSpotifySettings(area);
+    /** @type {any[]} */
+    const seen = [];
+    settings.onChange((s) => seen.push(s));
+    await area.externalSet({ [SPOTIFY_SETTINGS_KEY]: { mark: true, follow: false } });
+    await area.externalSet({ other: 1 });
+    expect(seen).toEqual([{ mark: true, follow: false }]);
+  });
+});

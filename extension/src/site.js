@@ -221,9 +221,15 @@ export const keyRow = (doc, row) => /** @type {HTMLElement | null} */ (doc.query
  */
 const hasHalfSteps = (el) => !!el && [...el.querySelectorAll('button')].some((b) => /^[-+]1\/2 tom$/.test(b.textContent?.trim() ?? ''));
 
-/** Whether the "Capotraste", "Afinação" or header key menu is open. @param {Document} doc @param {'capo' | 'tuning' | 'key'} row */
+/**
+ * Whether the "Capotraste", "Afinação" or key menu is open: the sidebar's and header's, or the narrow layout's (the
+ * floating bar's key menu, the capo and tuning lists in #song-sheet-root).
+ * @param {Document} doc @param {'capo' | 'tuning' | 'key'} row
+ */
 export const isKeyMenuOpen = (doc, row) =>
-  row === 'key' ? hasHalfSteps(doc.getElementById('chord-tools-root')) : !!doc.querySelector(KEY_MENU(row));
+  row === 'key'
+    ? hasHalfSteps(doc.getElementById('chord-tools-root')) || [...doc.querySelectorAll(NARROW_KEY_MENU)].some(hasHalfSteps)
+    : !!doc.querySelector(KEY_MENU(row)) || !!doc.querySelector(SHEET_RADIOS(row));
 
 /** @param {Document} doc @param {'capo' | 'tuning'} row @param {string} value @returns {HTMLInputElement | null} */
 export const keyOption = (doc, row, value) =>
@@ -235,7 +241,9 @@ export const keyOption = (doc, row, value) =>
  * @param {Document} doc @returns {KeyControl[]}
  */
 export const offeredKeyControls = (doc) =>
-  /** @type {KeyControl[]} */ ([(keyButtons(doc) || toneText(doc) !== null) && 'key', keyRow(doc, 'capo') && 'capo', keyRow(doc, 'tuning') && 'tuning'].filter(Boolean));
+  // The narrow layout keeps its rows in a sheet that is closed: settings are remembered per instrument, so a page
+  // gets only those its instrument offers.
+  isNarrowSongPage(doc) ? ['key', 'capo', 'tuning'] : /** @type {KeyControl[]} */ ([(keyButtons(doc) || toneText(doc) !== null) && 'key', keyRow(doc, 'capo') && 'capo', keyRow(doc, 'tuning') && 'tuning'].filter(Boolean));
 
 /**
  * The "Restaurar" chip a capo or tuning menu leaves when no pointer followed the pick (the extension's own click);
@@ -255,6 +263,14 @@ export function clickElsewhere(doc) {
 export const KEY_SHAPE_EVENT = 'cbu:set-key-shape';
 /** @param {Document} doc @param {number} steps half steps from the version's original key */
 export const requestKeyShape = (doc, steps) => doc.dispatchEvent(new CustomEvent(KEY_SHAPE_EVENT, { detail: steps }));
+
+/**
+ * Asks page-bridge.js to set key, capo and tuning through the site's router in one change (the narrow layout, where
+ * their controls sit in sheets; spotify-song-lists D6). Only the given ones change.
+ */
+export const KEY_SETTINGS_EVENT = 'cbu:set-key-settings';
+/** @param {Document} doc @param {{ key?: number, capo?: string, tuning?: string }} settings */
+export const requestKeySettings = (doc, settings) => doc.dispatchEvent(new CustomEvent(KEY_SETTINGS_EVENT, { detail: settings }));
 
 /** Half steps normalised to -5..6. @param {number} n */
 const halfSteps = (n) => { const m = ((Math.trunc(n) % 12) + 12) % 12; return m > 6 ? m - 12 : m; };
@@ -281,10 +297,21 @@ export function versionOf(pathname) {
 
 /**
  * The setting a click changes: a "Tom" button or a button of the header key's menu, or a capo/tuning option (the
- * radio or its label). Opening a menu changes nothing.
- * @param {Element} el @returns {KeyControl | null}
+ * radio or its label). Opening a menu changes nothing. `narrow` (the side panel only): also a button of the
+ * floating bar's key menu, or "Aplicar"/"Restaurar" in a capo or tuning list (a pick there changes nothing yet).
+ * @param {Element} el @param {{ narrow?: boolean }} [options] @returns {KeyControl | null}
  */
-export function keyControlOf(el) {
+export function keyControlOf(el, { narrow = false } = {}) {
+  if (narrow) {
+    const menu = el.closest(NARROW_KEY_MENU);
+    if (menu && el.closest('button') && hasHalfSteps(menu)) return 'key';
+    const button = el.closest('#song-sheet-root button');
+    const text = button?.textContent?.trim();
+    if (button && (text === 'Aplicar' || text === 'Restaurar')) {
+      const name = button.closest('#song-sheet-root')?.querySelector('input[type="radio"][name="capo"], input[type="radio"][name="tuning"]')?.getAttribute('name');
+      if (name === 'capo' || name === 'tuning') return name;
+    }
+  }
   if (el.closest(`${KEY_ROW} ${INCREASE}, ${KEY_ROW} ${DECREASE}`)) return 'key';
   if (!el.closest('#chord-tools-root')) return null;
   // Any button of the header key's menu: a key, "+1/2 tom", "-1/2 tom", "Restaurar" (seen live on 2026-11-29).
@@ -326,3 +353,50 @@ export function splitAccess(doc) {
 
 /** The site's ad or sign-in prompt, when it is showing. @param {Document} doc */
 export const splitPrompt = (doc) => doc.querySelector('#modal-root [aria-modal="true"]');
+
+// ── The narrow layout: below about 970 px, as in the side panel (spotify-song-lists Context, D6) ────────────────
+
+const NARROW_KEY_MENU = 'nav[data-chord-tools] [data-menu-tools]';
+const SHEET = '#song-sheet-root [data-open="true"]';
+const SHEET_RADIOS = (/** @type {'capo' | 'tuning'} */ row) => `#song-sheet-root input[type="radio"][name="${row}"]`;
+
+/**
+ * A song page in the narrow layout: chords and the header's key line, but no "Dividir em colunas" or sidebar rows.
+ * @param {Document} doc
+ */
+export const isNarrowSongPage = (doc) => !!doc.querySelector(CHORDS) && !splitButton(doc) && toneText(doc) !== null;
+
+/** @param {Element} root @param {string} text */
+const buttonNamed = (root, text) => /** @type {HTMLButtonElement | null} */ ([...root.querySelectorAll('button')].find((b) => b.textContent?.trim() === text) ?? null);
+
+/**
+ * The sheet a tap on a chord's name opens: "N de M", previous and next (no wrap-around), "Restaurar" (back to 1).
+ * Each step changes the page's diagram at once. With a capo its label reads "B*" for the chord "B".
+ * @param {Document} doc
+ */
+export function shapeSheet(doc) {
+  const sheet = doc.querySelector(SHEET);
+  if (!sheet) return null;
+  const counter = [...sheet.querySelectorAll('p')].map((p) => /^(\d+) de (\d+)$/.exec(p.textContent?.trim() ?? '')).find(Boolean);
+  const chord = sheet.querySelector('[data-chord-label]')?.textContent?.trim().replace(/\*+$/, '');
+  const next = buttonNamed(sheet, 'Avançar para a próxima montagem');
+  const prev = buttonNamed(sheet, 'Voltar na montagem anterior');
+  const restore = buttonNamed(sheet, 'Restaurar');
+  if (!counter || !chord || !next || !prev || !restore) return null;
+  return { el: sheet, chord, index: Number(counter[1]), count: Number(counter[2]), next, prev, restore };
+}
+
+/** What to tap to open a chord's shape sheet: its name on the diagram. @param {Document} doc @param {string} chord */
+export const chordLabel = (doc, chord) => /** @type {HTMLElement | null} */ (chordDiagram(doc, chord)?.querySelector('[data-chord-label]') ?? null);
+
+/** Closes the open sheet, as Escape does (checked live). @param {Document} doc */
+export const closeSheet = (doc) => doc.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }));
+
+/**
+ * "Continuar no site" in the "Mais praticidade no app do Cifra Club" sheet, which offers the phone app (captured in
+ * test/fixtures/app-sheet-narrow.html). @param {Document} doc
+ */
+export function appSheetButton(doc) {
+  const sheet = doc.querySelector(SHEET);
+  return sheet ? buttonNamed(sheet, 'Continuar no site') : null;
+}

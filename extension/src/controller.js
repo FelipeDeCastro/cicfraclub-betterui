@@ -7,7 +7,8 @@ import { applyKeySteps, KEY_NOTICES, pendingKeySteps, startKeyLearning } from '.
 import { applyShapes, pendingShapes, startShapeLearning } from './shapes.js';
 import { songKeyOf } from './shapes-store.js';
 import {
-  instrument, isKeyMenuOpen, isPickerOpen, isSongPage, isSplitApplied, leadsToAnotherPage, sidebar, splitAccess, versionOf,
+  instrument, isKeyMenuOpen, isNarrowSongPage, isPickerOpen, isSongPage, isSplitApplied, leadsToAnotherPage, shapeSheet, sidebar,
+  splitAccess, versionOf,
 } from './site.js';
 
 /** On <html> while a song waits for its split: the song's chords are hidden, then fade in (content.css). */
@@ -45,16 +46,22 @@ const isTrusted = (event) => event.isTrusted;
  *   isAlive?: () => boolean,
  *   shapes?: import('./shapes-store.js').ShapesStore,
  *   sinceNavigation?: () => number,
+ *   panel?: boolean,
  *   notify?: (messageKey: 'noticeSplitSaved' | 'noticeNoSplitSaved' | 'noticeSizeSaved' | 'noticeShapeSaved' | 'noticeShapeReset'
  *     | typeof KEY_NOTICES[keyof typeof KEY_NOTICES][keyof typeof KEY_NOTICES['key']], sub?: string) => void,
  * }} options
  * isAlive: false once the extension was reloaded, updated or removed under this tab; the controller then stops.
  * sinceNavigation: milliseconds since the page started loading (performance.now on the page).
+ * panel: the page is in the side panel (spotify-song-lists D6). In the desktop layout (a wide panel) everything works
+ *   as in a tab; in the narrow one, key, capo, tuning and shapes go through the narrow controls, and no split (the
+ *   site offers none there). The layout is checked on every change, so resizing the panel switches.
  */
 export function startController({
   doc, prefs, isUserEvent = isTrusted, timing = TIMING, isAlive = () => true, shapes, notify = () => {},
-  sinceNavigation = () => performance.now(),
+  sinceNavigation = () => performance.now(), panel = false,
 }) {
+  /** A song page the extension works on: in a tab the desktop layout only, in the panel the narrow one too. */
+  const songPage = () => isSongPage(doc) || (panel && isNarrowSongPage(doc));
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let sizeNotice;
   // Confirm what was saved, like the site's own notice (design D18); a burst of size presses gets one.
@@ -108,7 +115,7 @@ export function startController({
   shapes?.count().then((n) => { anyShapes = anyShapes || n > 0; });
   const stopShapeLearning = shapes
     ? startShapeLearning({
-      doc, prefs, store: shapes, isUserEvent,
+      doc, prefs, store: shapes, isUserEvent, narrow: panel,
       onSaved: ({ chord, mount, reset }) => {
         // Keep the cached shapes in step at once, so the site's re-render is never "corrected" back.
         const inst = instrument(doc);
@@ -130,7 +137,7 @@ export function startController({
   let keyBusy = false;
   const stopKeyLearning = shapes
     ? startKeyLearning({
-      doc, prefs, store: shapes, isUserEvent, timing,
+      doc, prefs, store: shapes, isUserEvent, timing, narrow: panel,
       onBusy: (busy) => { keyBusy = busy; if (!busy) schedule(); },
       onSaved: async ({ control, reset, value }) => {
         const found = song.key ? await shapes.getSong(song.key) : null;
@@ -159,7 +166,7 @@ export function startController({
   let applyingShapes = false;
   const pending = () => {
     if (!shapesOn() || !song.loaded) return [];
-    if (!applyingShapes && isPickerOpen(doc)) return [];
+    if (!applyingShapes && (isPickerOpen(doc) || shapeSheet(doc))) return [];
     return pendingShapes(doc, song.shapes, song.skipped);
   };
   /** The new song's shapes are still loading: keep it hidden a moment longer. */
@@ -257,21 +264,23 @@ export function startController({
     nextFrame().then(schedule); // React applies the subscription in the same task: act one frame later
   });
   sponsorWatch.observe(root, { attributes: true, attributeFilter: ['data-sponsor'] });
-  const splitWanted = () => splitOn() && !isSplitApplied(doc);
-  const wanted = () => isSongPage(doc) && (splitWanted() || pendingKeys().length > 0 || pending().length > 0);
+  /** A split is to be applied on this page: only the desktop layout offers it. */
+  const splitHere = () => splitOn() && isSongPage(doc);
+  const splitWanted = () => splitHere() && !isSplitApplied(doc);
+  const wanted = () => songPage() && (splitWanted() || pendingKeys().length > 0 || pending().length > 0);
   /** Song changes fade out and in when something is to be applied (a split, or shapes for some songs). */
-  const transitions = () => splitOn() || (shapesOn() && anyShapes);
+  const transitions = () => splitHere() || (shapesOn() && anyShapes);
 
   async function check() {
     scheduled = false;
     if (stopped || running) return;
     if (!isAlive()) { stop(); return; }
-    if (isSongPage(doc) && shapesUnknown()) return; // loading them schedules again
+    if (songPage() && shapesUnknown()) return; // loading them schedules again
     if (!wanted() || exhausted()) {
       // A new song may still show the old split for a moment before the site resets it: wait for that. Timers
       // can fire a little ahead of Date.now, so check again when the wait is really over.
       const left = settleUntil - Date.now();
-      if (left > 0 && !exhausted() && splitOn()) {
+      if (left > 0 && !exhausted() && splitHere()) {
         clearTimeout(settleTimer);
         settleTimer = setTimeout(schedule, left + 1);
         return;
@@ -334,12 +343,12 @@ export function startController({
   /** The site moved to another page: hide the new song from its first frame if a split is to be applied. */
   function onNewPage() {
     loadShapes();
-    if (transitions() && isSongPage(doc)) {
+    if (transitions() && songPage()) {
       if (!root.hasAttribute(ARRIVING_ATTR)) recordSidebar();
       root.setAttribute(ARRIVING_ATTR, '');
       holdSidebar();
       hide();
-      if (splitOn()) {
+      if (splitHere()) {
         settleUntil = Date.now() + timing.settleMs;
         clearTimeout(settleTimer);
         settleTimer = setTimeout(schedule, timing.settleMs);
@@ -365,7 +374,7 @@ export function startController({
   /** @param {MouseEvent} event */
   const onClick = (event) => {
     if (!isAlive()) { stop(); return; }
-    if (!isUserEvent(event) || !transitions() || !isSongPage(doc) || !leadsToAnotherPage(event, location)) return;
+    if (!isUserEvent(event) || !transitions() || !songPage() || !leadsToAnotherPage(event, location)) return;
     recordSidebar();
     root.setAttribute(LEAVING_ATTR, '');
     clearTimeout(leaveTimer);

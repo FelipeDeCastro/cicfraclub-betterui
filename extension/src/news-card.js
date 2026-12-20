@@ -3,7 +3,7 @@
 // Looks like the notice (site's snackbar), in a shadow root; never takes focus from the song.
 import { ARRIVING_ATTR, LEAVING_ATTR, PENDING_ATTR } from './controller.js';
 import { FEATURE_LINE, NEWS, displayVersion } from './release-notes.js';
-import { isSongPage, sidebar, splitButton } from './site.js';
+import { isSongPage, sidebar } from './site.js';
 import { credit } from './author.js';
 
 const HOST_ID = 'cbu-news';
@@ -57,7 +57,7 @@ const CLOSE_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="curr
  *   doc: Document,
  *   store: import('./news-store.js').NewsStore,
  *   t: (key: string, subs?: string | string[]) => string,
- *   openPage: () => void,
+ *   openPage: (section?: import('./release-notes.js').Feature) => void,
  *   delayMs?: number,
  * }} options
  * @returns {{ stop(): void }}
@@ -175,18 +175,13 @@ export function startNewsCard({ doc, store, t, openPage, delayMs = 600 }) {
 
     const actions = doc.createElement('div');
     actions.className = 'actions';
-    if (splitButton(doc)) {
-      const tryNow = doc.createElement('button');
-      tryNow.type = 'button';
-      tryNow.className = 'primary';
-      tryNow.textContent = t('newsTryNow');
-      tryNow.addEventListener('click', () => {
-        dismiss();
-        // The site's own menu opens for the user; a script click is never learned, their pick is.
-        /** @type {HTMLElement | null} */ (splitButton(doc))?.click();
-      });
-      actions.append(tryNow);
-    }
+    const tryNow = doc.createElement('button');
+    tryNow.type = 'button';
+    tryNow.className = 'primary';
+    tryNow.textContent = t('newsTryNow');
+    // The Novidades page at how to turn the first feature on; nothing is turned on from here.
+    tryNow.addEventListener('click', () => { dismiss(); openPage(NEWS.features[0]); });
+    actions.append(tryNow);
     const seeAll = doc.createElement('button');
     seeAll.type = 'button';
     seeAll.textContent = t('newsSeeAll');

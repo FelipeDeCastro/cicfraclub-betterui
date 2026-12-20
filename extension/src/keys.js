@@ -5,7 +5,7 @@ import { APPLYING_ATTR } from './apply.js';
 import { songKeyOf } from './shapes-store.js';
 import {
   instrument, isKeyMenuOpen, keyButtons, keyControlOf, keyOption, keyRow, keyRowValue, keySettingsAt, offeredKeyControls,
-  clickElsewhere, requestKeyShape, restoreChip, shapeKeyText, versionOf,
+  clickElsewhere, isNarrowSongPage, requestKeySettings, requestKeyShape, restoreChip, shapeKeyText, versionOf,
 } from './site.js';
 
 /** @typedef {import('./site.js').KeyControl} KeyControl */
@@ -35,11 +35,13 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  *   timing: { pollMs: number, menuTimeoutMs: number },
  *   onBusy?: (busy: boolean) => void,
  *   onSaved?: (saved: KeySaved) => unknown,
+ *   narrow?: boolean,
  * }} options
  * onBusy: true while the user's change is being learned (the controller then leaves the key settings alone).
+ * narrow: also learn from the narrow layout's controls (the side panel only; spotify-song-lists D6).
  * @returns {() => void} stops learning
  */
-export function startKeyLearning({ doc, prefs, store, isUserEvent = isTrusted, timing, onBusy = () => {}, onSaved = () => {} }) {
+export function startKeyLearning({ doc, prefs, store, isUserEvent = isTrusted, timing, onBusy = () => {}, onSaved = () => {}, narrow = false }) {
   const location = /** @type {Location} */ (doc.defaultView?.location);
   /** @type {Set<KeyControl>} controls being learned (a label click is followed by its radio's click) */
   const busy = new Set();
@@ -47,7 +49,7 @@ export function startKeyLearning({ doc, prefs, store, isUserEvent = isTrusted, t
   /** @param {MouseEvent} event */
   const onClick = async (event) => {
     if (!(event.target instanceof Element) || !isUserEvent(event) || !prefs.current.enabled) return;
-    const control = keyControlOf(event.target);
+    const control = keyControlOf(event.target, { narrow });
     if (!control || busy.has(control)) return;
     if (control === 'key' && keySettingsAt(location).listKey) return; // the list owns its key (design D6)
     const song = songKeyOf(location.pathname);
@@ -64,7 +66,7 @@ export function startKeyLearning({ doc, prefs, store, isUserEvent = isTrusted, t
       const now = keySettingsAt(location);
       const value = control === 'key' ? (now.key || null) : now[control];
       await store.setKeySetting(song, version, inst, control, value);
-      const shown = control === 'key' ? shapeKeyText(doc) : keyRowValue(doc, control);
+      const shown = control === 'key' ? shapeKeyText(doc) : keyRowValue(doc, control) ?? narrowValue(control, value);
       await onSaved({ control, reset: value === null, value: shown ?? '' });
     } finally {
       busy.delete(control);
@@ -73,6 +75,20 @@ export function startKeyLearning({ doc, prefs, store, isUserEvent = isTrusted, t
   };
   doc.addEventListener('click', onClick, true);
   return () => doc.removeEventListener('click', onClick, true);
+}
+
+/** The tuning rows' text, as the site shows them (remember-song-key, design Context). */
+const NARROW_TUNINGS = /** @type {Record<string, string>} */ ({
+  default: 'Padrão', '1/2': '1/2 tom abaixo', 1: '1 tom abaixo', '3/2': '1 tom e 1/2 abaixo', 2: '2 tons abaixo',
+});
+
+/**
+ * What the notice says for a capo or tuning learned in the narrow layout, whose rows sit in a closed sheet.
+ * @param {KeyControl} control @param {string | number | null} value
+ */
+function narrowValue(control, value) {
+  if (control === 'capo') return value === 'none' ? 'Sem capotraste' : `${value}ª casa`;
+  return NARROW_TUNINGS[String(value)] ?? String(value);
 }
 
 /** @typedef {{ control: KeyControl, value: number | string }} KeyStep */
@@ -127,6 +143,17 @@ export async function applyKeySteps(doc, steps, { pollMs, menuTimeoutMs }, skipp
   const { scrollTop, scrollLeft } = scroller;
   root.setAttribute(APPLYING_ATTR, '');
   try {
+    if (isNarrowSongPage(doc)) {
+      // The narrow layout keeps these controls in sheets: set them all through the site's router in one change.
+      /** @type {{ key?: number, capo?: string, tuning?: string }} */
+      const wanted = {};
+      for (const { control, value } of steps) /** @type {any} */ (wanted)[control] = value;
+      requestKeySettings(doc, wanted);
+      const done = (/** @type {KeyStep} */ s) => now()[s.control] === s.value;
+      await until(() => steps.every(done), menuTimeoutMs, pollMs);
+      for (const s of steps) if (!done(s)) skipped.add(s.control);
+      return 'applied';
+    }
     for (const { control, value } of steps) {
       if (control === 'key' && !keyButtons(doc)) {
         // A collapsed sidebar has no "Tom" buttons and its key menu opens only on a real click: set the key the way

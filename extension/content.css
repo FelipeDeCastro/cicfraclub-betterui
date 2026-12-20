@@ -1,6 +1,8 @@
-/* While the extension works the site's menu or chord picker, they stay out of sight (design D3; shapes D4). */
+/* While the extension works the site's menu or chord picker, they stay out of sight (design D3; shapes D4), and in
+   the side panel's narrow layout the sheets it steps through (spotify-song-lists D6). */
 html[data-cbu-applying] #chord-tools-root,
-html[data-cbu-applying] #chord-modal-root {
+html[data-cbu-applying] #chord-modal-root,
+html[data-cbu-applying] #song-sheet-root {
   visibility: hidden !important;
 }
 
