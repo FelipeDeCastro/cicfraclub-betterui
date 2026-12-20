@@ -1,0 +1,113 @@
+# Design
+
+## Context
+
+See `proposal.md` for why and `specs/` for behaviour. `reference/` holds the prototype, a file-by-file map, and captured data.
+
+Observed on the live sites (2026-12-20, signed out, desktop Chrome engine):
+
+- **Spotify song rows.** Playlist and artist pages both use `[data-testid="tracklist-row"]`. The title is `a[data-testid="internal-track-link"]`; artists are `a[href^="/artist/"]`; the title cell is `[aria-colindex="2"]`. Sample: `reference/fixtures/spotify-row.html`. Class names are hashed: never use them.
+- **Rows are virtualised.** Only rows near the viewport exist, and Spotify may reuse one for another song.
+- **Cifra Club addresses can't be guessed.** "Pais e Filhos" is `pais-filhos`, "Sweet Child O' Mine" is `sweet-child-omine`, "Here Comes The Sun" is `here-comes-the-sun-483`.
+- **Cifra Club's search.** `GET https://solr.sscdn.co/cc/h2/?q=<text>` answers JSON wrapped in parentheses, with title `m`, artist `a`, artist slug `d`, song slug `u`; songs have `t: "2"`. Sample: `reference/fixtures/search-response.txt`. Undocumented.
+- **Embedding.** Song pages send neither `X-Frame-Options` nor a CSP, and missing songs answer 404. At 400 px wide the site switches to its narrow layout: no sidebar, and a bottom bar with Tom, Rolagem, Mídia and Opções.
+- **Matching quality.** 22 songs, live: 19 went to the right artist's page, 1 was an invented song (correctly nothing), 1 offered another artist's song, and 1 was an artist known by another name ("Antônio Carlos Jobim" is "Tom Jobim"). See `reference/fixtures/matching-results.md`.
+
+- **Narrow layout** (task 1.2, 2026-12-20, desktop Chrome user agent, in a same-origin iframe 356–396 px wide and top-level at 400 px; both gave the same page; sample: `test/fixtures/song-page-narrow.html`):
+  - No `#full-screen` and no sidebar rows, so `isSongPage()` is false and today's controller does nothing at all.
+  - Key, capo and tuning still live in the URL (`keyShape`, `capo`, `tuning`). The site honours them when the page loads with them, and also when they change through its router (`next.router.replace`) without a reload, the way `page-bridge.js` already sets the key.
+  - The site's own controls move: "Tom" in the floating bar turns the bar into the key menu (`nav[data-chord-tools] [data-menu-tools]`, not `#chord-tools-root`); "Opções" opens a sheet in `#song-sheet-root` with `button#key` (no "Aumentar tom" buttons), `button#capo` and `button#tuning`; their option lists also go in `#song-sheet-root` and need "Aplicar" before anything changes. Both write the URL as on desktop.
+  - Chord shapes: same diagrams (`[data-chords-list] li[data-chord-name] [data-mount]`), but no "Variar". Tapping a chord's name opens a sheet in `#song-sheet-root` with "N de M" and previous/next buttons; each step changes the page's diagram at once, with no "Aplicar".
+
+**Not verified yet** (each has a task): Spotify's queue, history and now-playing bar (they need a login; the prototype's selectors for them are guesses), and whether a signed-in user stays signed in inside the panel.
+
+## Goals / Non-Goals
+
+**Goals:** every requirement in `specs/`, with no prompt for existing users on update and nothing sent unless the user asks.
+
+**Non-Goals:**
+- The Spotify desktop and phone apps, and the Spotify Web API (it needs a registered app and a login).
+- Copying chords out of Cifra Club, or hiding its ads.
+- Learning new artist names, on the device or from other users: see "Follow-up changes".
+
+## Decisions
+
+### D1. Optional access, requested from the popup
+- **Decision:** Spotify and search hosts go in `optional_host_permissions`. The popup's button calls `chrome.permissions.request` directly in its click handler (no `await` before it).
+- **Why:** a new required host can make Chrome disable the extension until each existing user accepts.
+- **The popup may close when Chrome's prompt opens,** so the popup must not do the follow-up work. The background reacts to `permissions.onAdded` and `permissions.onRemoved`, which also covers access removed from Chrome's own settings. The granted permission is the single source of truth for "on"; no separate flag.
+
+### D2. Registering the Spotify script
+- **Decision:** the background registers it with `chrome.scripting.registerContentScripts`, and injects it once into Spotify tabs already open.
+- **Chrome drops dynamically registered scripts when the extension updates.** Re-sync on every `onInstalled` and `onStartup`: registered if and only if access is granted. The sync must be idempotent.
+- **Loading:** same pattern as `content.js`, a small classic script that imports `src/` modules, so Spotify is added to `web_accessible_resources`.
+
+### D3. What is sent, and when
+- **Sent:** the song's title and artist names, as search text, without cookies (`credentials: 'omit'`). No Spotify ID, list name or account data.
+- **When:** icon click, panel arrows, and song changes while "follow" is on. With "show which songs have chords" on: also each song that stays on screen for a moment.
+- **The prototype does not do this:** it always searches every visible row. Do not carry that over.
+- **Cache:** results go in `chrome.storage.session`, which is emptied when Chrome closes. The prototype keeps them in `storage.local` for 30 days, which amounts to a listening history on disk.
+- **Load on Cifra Club:** at most two requests at a time, explicit requests first, 8 s timeout, failures not cached.
+- *Alternative: search every row by default.* More useful at a glance, but it would send what the user merely scrolls past.
+
+### D4. Matching
+- **Decision:** port `reference/match.js`: clean the title ("- Remastered 2009", "- Ao Vivo", "(feat. …)"), search "title + artist", then compare titles and artists by similarity. Same artist: a match. Same title by someone else: offered as an alternative and labelled as such, never passed off as the right one.
+- **Thresholds** (title 0.78, artist 0.7; 0.9 for another artist) come from the 22-song run. Any change must keep `matching-results.md` passing as a table test.
+- **Known names:** a small fixed alias map ships with the code, starting with Antônio Carlos Jobim = Tom Jobim.
+
+### D5. Side panel
+- **Decision:** an extension page with a header and an iframe of the real Cifra Club page.
+- **Opening:** `sidePanel.open` must run synchronously in the message handler for the click; any `await` before it loses the user gesture.
+- **Availability:** no `side_panel.default_path` in the manifest, so people who never turn the feature on don't find an empty panel in Chrome's menu. Set it with `sidePanel.setOptions` when access is granted.
+- **The toolbar button keeps opening the popup.** The prototype's `openPanelOnActionClick` must not be carried over.
+
+### D6. The extension inside the panel
+- **Decision:** `all_frames: true` for the Cifra Club scripts, plus a check at start:
+  - top-level page: as today;
+  - framed, with `location.ancestorOrigins[0]` equal to this extension's origin: panel mode;
+  - framed anywhere else: do nothing.
+- **Panel mode:** key, capo, tuning and shapes are learned and applied. The split is neither applied nor learned, and the news card never shows.
+- **Song page check:** panel mode can't use `isSongPage()` (it needs `#full-screen`). It recognises a song page by the chords and the header's key line.
+- **Applying key, capo and tuning (settled in task 1.2):** extend `page-bridge.js` to set all three through the site's router in one `replace`, as it already does for the key. No menu is opened, so nothing has to be hidden while it works. Building the address in the panel instead was ruled out: the settings are stored per instrument, and only the page knows its instrument.
+- **Learning key, capo and tuning:** from the URL change that follows a trusted click in the narrow controls: the key menu in `nav[data-chord-tools] [data-menu-tools]`, and "Aplicar" in a capo or tuning list in `#song-sheet-root`. `keyControlOf` and `isKeyMenuOpen` only know `#chord-tools-root` today, so they gain the narrow hooks.
+- **Chord shapes:** applied with the narrow picker: tap the chord's name, step until the sheet's `data-mount` is the remembered one (at most "M" steps), close the sheet; hidden while it works, like the desktop picker. Learned when the user closes that sheet on a shape other than the first. This is a second driver next to `shapes.js`'s desktop one, behind the same store.
+- **Fallback:** if any of these hooks is missing, that setting is left as the site renders it and stays remembered ("Fail quietly").
+
+### D7. Icon and list navigation
+- **Placement:** inside the title cell, at its end. Checked on live rows: it clears the title, play count and duration.
+- **Reused rows:** read the song from the row at click time, never from when the icon was added.
+- **Arrows:** the panel asks the Spotify tab for the neighbouring row. Scrolling that row to the centre also makes Spotify load the ones after it. At the end of the list, or if the user left it, the panel says so.
+
+### D8. Where settings live
+- "Show which songs have chords" and "follow" go in `chrome.storage.local`, like the permission itself, which is also per computer. They are not added to the synced `prefs`.
+- The existing pause switch also hides the icons and stops searches.
+
+## Risks / Trade-offs
+
+- **[Cifra Club changes or closes its search]** → Say the search couldn't be reached and leave Spotify untouched. All knowledge of it stays in one module.
+- **[Spotify changes its markup]** → Selectors in one module, like `site.js`; no icons appear and the page is left alone.
+- **[Trust: the extension's main promise changes]** → Off by default, the request explained before Chrome's prompt, and docs, listing and privacy form updated in the same release.
+- **[Store review: new hosts, single purpose]** → Describe it as another way to open Cifra Club songs. Expect a slower review.
+- **[Cookies in the iframe]** → Chrome may treat the panel as third-party, so a subscriber could appear signed out there. "Open in tab" is the way round it. Checked in task 1.3.
+- **[`all_frames` reaches pages that embed Cifra Club]** → D6's origin check; tested.
+
+## Migration Plan
+
+1. Ship as 2.3.0 with the feature off. No stored data changes.
+2. Update the store listing and privacy form by hand together with the release.
+3. Rollback: release without the feature; the background unregisters the script, and optional access that is no longer declared lapses.
+
+## Follow-up changes
+
+Agreed direction for improving matches without watching users; each is its own change:
+
+1. **Public artist names.** A build-time script checks MusicBrainz artist aliases against Cifra Club and ships an `aliases.json`. Confirm the data's licence first.
+2. **Learning on the device.** After the user picks another artist's version, ask "Is X the same artist as Y?", since the pick may just be a cover. Add "wrong song" and "paste the right link". Learn artist names before single songs: one name fixes a whole catalogue and says little about the user.
+3. **Sharing by choice.** "Suggest this fix" opens a prefilled GitHub issue with only the two artist names and the Spotify artist ID. CI checks it, Felipe approves, and it ships in the next release. Everyone gets the same full list, so nobody's lookups reveal anything.
+
+No automatic analytics, even anonymous: with around 115 users, a rare artist can point to one person.
+
+## Open Questions
+
+- ~~Which remembered settings can be applied in the narrow layout?~~ All four (task 1.2; see Context and D6).
+- Does Chrome sign a Cifra Club subscriber in inside the panel? (task 1.3)

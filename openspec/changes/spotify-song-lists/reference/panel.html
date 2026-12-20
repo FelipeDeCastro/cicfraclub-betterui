@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Chords</title>
+<link rel="stylesheet" href="panel.css">
+<header>
+  <div class="row">
+    <button id="prev" class="icon" aria-label="Previous song in list" title="Previous song in list"><svg viewBox="0 0 16 16"><path d="M10 3 5 8l5 5"/></svg></button>
+    <div class="song" aria-live="polite"><strong id="title">No song selected</strong><span id="artist"></span></div>
+    <button id="next" class="icon" aria-label="Next song in list" title="Next song in list"><svg viewBox="0 0 16 16"><path d="m6 3 5 5-5 5"/></svg></button>
+  </div>
+  <div class="row tools">
+    <label><input type="checkbox" id="follow"> Follow what’s playing</label>
+    <select id="versions" aria-label="Other results" hidden></select>
+    <a id="tab" target="_blank" rel="noopener" hidden>Open in tab</a>
+  </div>
+  <p id="note" role="status" hidden></p>
+</header>
+<main>
+  <p id="message">Click the chord icon next to any song in the Spotify web player.</p>
+  <iframe id="frame" title="Cifra Club chords" hidden></iframe>
+</main>
+<script src="panel.js"></script>
+</html>

@@ -1,0 +1,11 @@
+.cf-cell { position: relative; padding-inline-end: 40px !important; }
+.cf-btn {
+  position: absolute; inset-inline-end: 4px; top: 50%; transform: translateY(-50%);
+  display: grid; place-items: center; width: 32px; height: 32px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; color: #b3b3b3; cursor: pointer; z-index: 1;
+}
+.cf-btn:hover { background: rgb(255 255 255 / .1); color: #fff; }
+.cf-btn:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.cf-btn[data-state="yes"] { color: #ff8a33; }
+.cf-btn[data-state="no"] { opacity: .3; }
+.cf-btn.is-current { background: #ff8a33; color: #000; opacity: 1; }

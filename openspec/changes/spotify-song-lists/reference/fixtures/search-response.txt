@@ -1,0 +1,34 @@
+({
+  "response":{"numFound":3,"start":0,"maxScore":304.49252,"numFoundExact":true,"docs":[
+      {
+        "t":"2",
+        "s":304.49252,
+        "b":0,
+        "m":"Pais e Filhos",
+        "a":"Legião Urbana",
+        "i":"a/4/0/f/a40f9080a9b3f522eadef50cfc93aa05-tb.jpg",
+        "d":"legiao-urbana",
+        "u":"pais-filhos"},
+      {
+        "t":"2",
+        "s":128.50256,
+        "b":0,
+        "m":"Pais e Filhos / Stand By Me (pot-pourri)",
+        "a":"Legião Urbana",
+        "i":"a/4/0/f/a40f9080a9b3f522eadef50cfc93aa05-tb.jpg",
+        "d":"legiao-urbana",
+        "u":"pais-e-filhos-stand-by-me-pot-pourri"},
+      {
+        "t":"2",
+        "s":73.510895,
+        "b":0,
+        "m":"A Fonte",
+        "a":"Legião Urbana",
+        "i":"a/4/0/f/a40f9080a9b3f522eadef50cfc93aa05-tb.jpg",
+        "d":"legiao-urbana",
+        "u":"a-fonte"}]
+  },
+  "highlighting":{
+    "mus3342":{},
+    "mus505576":{},
+    "mus3274":{}}})
