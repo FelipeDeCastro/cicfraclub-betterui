@@ -37,7 +37,7 @@ GitHub branch protection is not used, so these rules are enforced by tracked loc
 - **Merge** only when `CI` and `PR Guard` pass and the user has approved. Never enable auto-merge unless asked. Promotions (`dev` → `test` → `main`) happen only when the user asks.
 - Use a merge commit for promotions so branches stay comparable; delete `feature/*` branches after merge.
 - PR titles use Conventional Commits.
-- Publishing to the Chrome Web Store happens only through the `release` job on `main` (a version bump promoted by the user). Agents never upload or publish by hand and never touch the store credentials (`CWS_SERVICE_ACCOUNT_JSON` secret, `CWS_PUBLISHER_ID`/`CWS_EXTENSION_ID` variables).
+- Publishing to the Chrome Web Store happens only through the `release` job on `main` (a version bump promoted by the user). Agents never upload or publish by hand and never touch the store credentials (`CWS_SERVICE_ACCOUNT_JSON` secret, `CWS_PUBLISHER_ID`/`CWS_EXTENSION_ID` variables). The one thing agents may do with the store is read its numbers with `npm run stats`, which uses the user's own read-only `gcloud` login (README, "Reading store stats"), never those credentials. Never store that login, its client JSON or the publisher ID in the repo.
 
 ### 4. AI Configuration: Single Source of Truth
 Every AI tool reads the same files. Never create a parallel copy.
