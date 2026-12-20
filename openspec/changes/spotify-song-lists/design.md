@@ -19,7 +19,9 @@ Observed on the live sites (2026-12-20, signed out, desktop Chrome engine):
   - The site's own controls move: "Tom" in the floating bar turns the bar into the key menu (`nav[data-chord-tools] [data-menu-tools]`, not `#chord-tools-root`); "Opções" opens a sheet in `#song-sheet-root` with `button#key` (no "Aumentar tom" buttons), `button#capo` and `button#tuning`; their option lists also go in `#song-sheet-root` and need "Aplicar" before anything changes. Both write the URL as on desktop.
   - Chord shapes: same diagrams (`[data-chords-list] li[data-chord-name] [data-mount]`), but no "Variar". Tapping a chord's name opens a sheet in `#song-sheet-root` with "N de M" and previous/next buttons; each step changes the page's diagram at once, with no "Aplicar".
 
-**Not verified yet** (each has a task): Spotify's queue, history and now-playing bar (they need a login; the prototype's selectors for them are guesses), and whether a signed-in user stays signed in inside the panel.
+- **Signed in inside the panel** (task 1.3, 2026-12-20, Felipe's Chrome on macOS, signed in as a subscriber): a throwaway extension with the same Cifra Club host access and `sidePanel` permission framed a song page in its side panel. The page showed Felipe signed in ("Entrar" absent, avatar shown) and as a subscriber (`html[data-sponsor]` set); it saw the login cookies (`jwt`, `login`, `verified`, `valid_session`) and `document.hasStorageAccess()` was `true`. The same with "Block third-party cookies" on. This fits Chrome treating a frame in an extension page as first-party when the extension has access to that site.
+
+**Not verified yet** (each has a task): Spotify's queue, history and now-playing bar (they need a login; the prototype's selectors for them are guesses).
 
 ## Goals / Non-Goals
 
@@ -88,7 +90,7 @@ Observed on the live sites (2026-12-20, signed out, desktop Chrome engine):
 - **[Spotify changes its markup]** → Selectors in one module, like `site.js`; no icons appear and the page is left alone.
 - **[Trust: the extension's main promise changes]** → Off by default, the request explained before Chrome's prompt, and docs, listing and privacy form updated in the same release.
 - **[Store review: new hosts, single purpose]** → Describe it as another way to open Cifra Club songs. Expect a slower review.
-- **[Cookies in the iframe]** → Chrome may treat the panel as third-party, so a subscriber could appear signed out there. "Open in tab" is the way round it. Checked in task 1.3.
+- **[Cookies in the iframe]** → Checked in task 1.3: a subscriber stays signed in inside the panel, also with third-party cookies blocked, as long as the extension holds access to the Cifra Club hosts (it always does: they are required). If Chrome changes this, "Open in tab" is the way round it.
 - **[`all_frames` reaches pages that embed Cifra Club]** → D6's origin check; tested.
 
 ## Migration Plan
@@ -110,4 +112,4 @@ No automatic analytics, even anonymous: with around 115 users, a rare artist can
 ## Open Questions
 
 - ~~Which remembered settings can be applied in the narrow layout?~~ All four (task 1.2; see Context and D6).
-- Does Chrome sign a Cifra Club subscriber in inside the panel? (task 1.3)
+- ~~Does Chrome sign a Cifra Club subscriber in inside the panel?~~ Yes, also with third-party cookies blocked (task 1.3; see Context).
