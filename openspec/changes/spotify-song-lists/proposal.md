@@ -2,7 +2,7 @@
 
 ## Why
 
-Spotify is where songs are found (radios, history, artist pages, playlists); Cifra Club is where they are played. Today, going from one to the other means searching for each song by hand. Letting the user open a song's chords straight from any Spotify list turns Spotify into a way to browse Cifra Club. Doing it inside this extension, rather than a separate one, means those songs can also open with the key, capo, tuning and chord shapes already remembered.
+Spotify is where songs are found (radios, the queue, artist pages, playlists); Cifra Club is where they are played. Today, going from one to the other means searching for each song by hand. Letting the user open a song's chords straight from any Spotify list turns Spotify into a way to browse Cifra Club. Doing it inside this extension, rather than a separate one, means those songs can also open with the key, capo, tuning and chord shapes already remembered.
 
 A working prototype exists (see `reference/README.md`). It proved the idea and the matching, and it exposed the privacy choices below.
 

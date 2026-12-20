@@ -1,0 +1,25 @@
+<!-- "Sua Biblioteca" sidebar, on every page, 2026-12-20, signed in. See README.md.
+     These listRow items are playlists (and other saved items), not songs: they must never get a chord icon.
+     The second item is a placeholder for a radio "Feito para" the user. -->
+<div role="grid" aria-label="Sua Biblioteca">
+  <div role="row">
+    <div data-encore-id="listRow" role="group" aria-labelledby="listrow-title-spotify:collection:tracks">
+      <div role="button" aria-disabled="false"></div>
+      <div><img aria-hidden="true" data-testid="entity-image" alt="Músicas Curtidas"><div role="div"><button data-testid="play-button" aria-label="Tocar Músicas Curtidas" data-encore-id="buttonTertiary"></button></div></div>
+      <div>
+        <p data-encore-id="listRowTitle" id="listrow-title-spotify:collection:tracks" aria-hidden="true" dir="auto"><span>Músicas Curtidas</span></p>
+        <p data-encore-id="listRowSubtitle" dir="auto"><span>Playlist • 289 músicas</span></p>
+      </div>
+    </div>
+  </div>
+  <div role="row">
+    <div data-encore-id="listRow" role="group" aria-labelledby="listrow-title-spotify:playlist:ID">
+      <div role="button" aria-disabled="false"></div>
+      <div><img aria-hidden="true" data-testid="entity-image" alt="Rádio de Artist Radio"></div>
+      <div>
+        <p data-encore-id="listRowTitle" id="listrow-title-spotify:playlist:ID" aria-hidden="true" dir="auto"><span>Rádio de Artist Radio</span></p>
+        <p data-encore-id="listRowSubtitle" dir="auto"><span>Playlist • Feito para User Name</span></p>
+      </div>
+    </div>
+  </div>
+</div>

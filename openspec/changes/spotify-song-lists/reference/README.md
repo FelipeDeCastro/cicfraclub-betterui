@@ -29,4 +29,6 @@ A working standalone extension ("Chords for Spotify", 0.1.0) built on 2026-12-20
 | Cifra Club in a 400 px frame | Live song page: loads, uses its narrow layout |
 | Click, arrows, follow, reused rows | The full extension in Chromium, against **mock** pages only |
 
-**Not checked:** anything that needs a Spotify login (queue, history, the now-playing bar), or the extension running on the live sites. In `content.js`, `[data-encore-id="listRow"]`, `listRowTitle`, `now-playing-widget` and `context-item-link` are guesses.
+**Not checked:** the extension running on the live sites.
+
+**Corrected by task 1.4** (signed in, see `test/fixtures/spotify/README.md`): in `content.js`, `[data-encore-id="listRow"]` also matches the library's playlists, so it must be limited to the queue panel; `now-playing-widget` is `now-playing-widget-v2`; `context-item-link` is right but links to the album, so read the artists from `now-playing-widget-v2-byline`; the artist-page fallback to `main h1` isn't needed (rows link their artist) and wouldn't work (the heading is empty); and the title must be read as the `/track/` link, since search rows have no `internal-track-link`.

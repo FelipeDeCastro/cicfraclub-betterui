@@ -1,0 +1,18 @@
+<!-- Now-playing bar, 2026-12-20, signed in, paused. See README.md.
+     The title link (context-item-link) goes to the album, not the track. Title and artist are placeholders. -->
+<aside aria-label="Barra Tocando agora" data-testid="now-playing-bar">
+  <div data-testid="now-playing-widget-v2" role="region" aria-label="Tocando agora: Song Playing de Artist Playing">
+    <div data-testid="cover-art-container">
+      <div><button data-testid="cover-art-button" aria-label="Tela Tocando agora"><img data-testid="cover-art-image" alt=""></button></div>
+    </div>
+    <div>
+      <a data-testid="context-item-link" href="/intl-pt/album/ID"><span data-encore-id="text">Song Playing</span></a>
+      <span data-encore-id="text" data-testid="now-playing-widget-v2-byline"><span><a href="/intl-pt/artist/ID"><span>Artist Playing</span></a></span></span>
+    </div>
+    <button aria-checked="false" aria-label="Adicionar a Músicas curtidas" data-encore-id="buttonTertiary"></button>
+  </div>
+  <div data-testid="player-controls">
+    <button data-testid="control-button-playpause" aria-label="Play"></button>
+  </div>
+  <button data-testid="control-button-queue" aria-label="Fila" aria-pressed="true"></button>
+</aside>

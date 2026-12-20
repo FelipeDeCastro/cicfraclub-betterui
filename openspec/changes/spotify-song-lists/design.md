@@ -6,8 +6,14 @@ See `proposal.md` for why and `specs/` for behaviour. `reference/` holds the pro
 
 Observed on the live sites (2026-12-20, signed out, desktop Chrome engine):
 
-- **Spotify song rows.** Playlist and artist pages both use `[data-testid="tracklist-row"]`. The title is `a[data-testid="internal-track-link"]`; artists are `a[href^="/artist/"]`; the title cell is `[aria-colindex="2"]`. Sample: `reference/fixtures/spotify-row.html`. Class names are hashed: never use them.
-- **Rows are virtualised.** Only rows near the viewport exist, and Spotify may reuse one for another song.
+- **Spotify song rows** (task 1.4, 2026-12-20, signed in; fixtures and notes in `test/fixtures/spotify/`). Class names are hashed: never use them.
+  - Playlists, radios, albums, artist pages and search results use `[data-testid="tracklist-row"]`. The title is the `/track/` link in `[aria-colindex="2"]`: `internal-track-link` is missing on search results. Artists are the `/artist/` links in the same cell, also on artist pages.
+  - Links carry a locale prefix (`/intl-pt/artist/…`): match `a[href*="/artist/"]`, never `a[href^="/artist/"]`.
+  - The queue is a side panel (`aside[aria-label="Fila"]`, opened by `[data-testid="control-button-queue"]`; `/queue` just redirects home). Its items are `[role="row"] > [data-encore-id="listRow"]`: title in `[data-encore-id="listRowTitle"]`, artists as `/artist/` links in `[data-encore-id="listRowSubtitle"]`, no track link.
+  - The library sidebar on every page also uses `[data-encore-id="listRow"]`, for playlists: the prototype's `listRow` selector would put icons on them. Only `listRow`s inside the queue panel are songs.
+  - Now-playing bar: `[data-testid="now-playing-widget-v2"]` (the prototype guessed `now-playing-widget`). Its title link `[data-testid="context-item-link"]` points to the album; the artists are the links in `[data-testid="now-playing-widget-v2-byline"]`.
+  - No song history in the web player: `/history` and `/recently-played` are "Página não encontrada", the queue panel has no "recently played" tab, and "Recentes" lists playlists and albums. History is dropped from this change.
+- **Rows are virtualised.** Only rows near the viewport exist (33 of 51 on a playlist), and Spotify may reuse one for another song. The grid has `aria-rowcount` and each row's parent `[role="row"]` has `aria-rowindex`, which gives a row's place in the whole list.
 - **Cifra Club addresses can't be guessed.** "Pais e Filhos" is `pais-filhos`, "Sweet Child O' Mine" is `sweet-child-omine`, "Here Comes The Sun" is `here-comes-the-sun-483`.
 - **Cifra Club's search.** `GET https://solr.sscdn.co/cc/h2/?q=<text>` answers JSON wrapped in parentheses, with title `m`, artist `a`, artist slug `d`, song slug `u`; songs have `t: "2"`. Sample: `reference/fixtures/search-response.txt`. Undocumented.
 - **Embedding.** Song pages send neither `X-Frame-Options` nor a CSP, and missing songs answer 404. At 400 px wide the site switches to its narrow layout: no sidebar, and a bottom bar with Tom, Rolagem, Mídia and Opções.
@@ -21,7 +27,7 @@ Observed on the live sites (2026-12-20, signed out, desktop Chrome engine):
 
 - **Signed in inside the panel** (task 1.3, 2026-12-20, Felipe's Chrome on macOS, signed in as a subscriber): a throwaway extension with the same Cifra Club host access and `sidePanel` permission framed a song page in its side panel. The page showed Felipe signed in ("Entrar" absent, avatar shown) and as a subscriber (`html[data-sponsor]` set); it saw the login cookies (`jwt`, `login`, `verified`, `valid_session`) and `document.hasStorageAccess()` was `true`. The same with "Block third-party cookies" on. This fits Chrome treating a frame in an extension page as first-party when the extension has access to that site.
 
-**Not verified yet** (each has a task): Spotify's queue, history and now-playing bar (they need a login; the prototype's selectors for them are guesses).
+**Not verified yet:** podcast episode rows (spec: no icon), and the extension itself on the live sites (task 7.3).
 
 ## Goals / Non-Goals
 
@@ -78,7 +84,7 @@ Observed on the live sites (2026-12-20, signed out, desktop Chrome engine):
 ### D7. Icon and list navigation
 - **Placement:** inside the title cell, at its end. Checked on live rows: it clears the title, play count and duration.
 - **Reused rows:** read the song from the row at click time, never from when the icon was added.
-- **Arrows:** the panel asks the Spotify tab for the neighbouring row. Scrolling that row to the centre also makes Spotify load the ones after it. At the end of the list, or if the user left it, the panel says so.
+- **Arrows:** the panel asks the Spotify tab for the neighbouring row, found by `aria-rowindex` (in the queue, by order in the panel). Scrolling that row to the centre also makes Spotify load the ones after it. At the end of the list, or if the user left it, the panel says so.
 
 ### D8. Where settings live
 - "Show which songs have chords" and "follow" go in `chrome.storage.local`, like the permission itself, which is also per computer. They are not added to the synced `prefs`.

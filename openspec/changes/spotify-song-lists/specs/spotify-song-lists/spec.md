@@ -36,7 +36,7 @@ The user SHALL be able to turn the feature off in the popup, which SHALL give up
 - **THEN** no icons show and nothing is searched until it is switched back on
 
 ### Requirement: Chord icon on every song in a list
-With the feature on, each song row in the Spotify web player's lists (playlists, radios, artist pages, albums, search results, history and queue) SHALL show one chord icon that can be used with the keyboard and is named with the song's title. It SHALL NOT cover Spotify's text or controls.
+With the feature on, each song row in the Spotify web player's lists (playlists, radios, artist pages, albums, search results and the queue) SHALL show one chord icon that can be used with the keyboard and is named with the song's title. It SHALL NOT cover Spotify's text or controls.
 
 #### Scenario: Opening a song's chords
 - **WHEN** the user activates the icon on a song row
