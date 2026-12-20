@@ -28,8 +28,7 @@
     "scripting"
   ],
   "optional_host_permissions": [
-    "https://open.spotify.com/*",
-    "https://solr.sscdn.co/*"
+    "https://open.spotify.com/*"
   ],
   "content_scripts": [
     {

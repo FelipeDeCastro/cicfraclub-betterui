@@ -29,7 +29,7 @@ FORMATOS DE ACORDES
 • Tom, capotraste, afinação e formatos guardam até 400 músicas no seu perfil do Chrome; as usadas há mais tempo são esquecidas primeiro.
 
 CIFRAS NO SPOTIFY (OPCIONAL)
-• No botão da extensão, "Cifras no Spotify" → "Ativar". O Chrome pede acesso ao Spotify e à busca do Cifra Club.
+• No botão da extensão, "Cifras no Spotify" → "Ativar". O Chrome pede acesso ao Spotify.
 • Nas listas do Spotify (open.spotify.com: playlists, álbuns, artistas, rádios, busca e fila), cada música ganha um ícone de cifra. Toque nele e a cifra abre ao lado, no painel do Chrome, sem tocar a música e com o seu tom, capotraste, afinação e formatos de acordes.
 • As setas do painel abrem a música anterior ou a próxima da lista. "Seguir o que está tocando" acompanha a música que o Spotify toca.
 • Quando o Cifra Club tem mais de uma versão, ou só a de outro artista, o painel avisa e deixa você escolher. "Abrir em nova aba" leva a cifra para uma aba.
@@ -81,12 +81,12 @@ Português (Brasil)
 - **Justificativa de `sidePanel`:** mostrar no painel lateral do Chrome a cifra da música escolhida no Spotify. O painel só existe para quem ativou "Cifras no Spotify".
 - **Justificativa de `scripting`:** pôr os ícones de cifra no open.spotify.com só depois que o usuário ativa "Cifras no Spotify" e concede o acesso, e tirá-los quando ele desativa.
 - **Justificativa de acesso aos sites (cifraclub.com.br, cifraclub.com):** ler as escolhas feitas nos controles do site ("Dividir em colunas", "Tom", "Capotraste", "Afinação", "Variar") e reaplicá-las em cada música, também dentro do painel lateral.
-- **Justificativa de acesso opcional (open.spotify.com, solr.sscdn.co):** pedido só quando o usuário ativa "Cifras no Spotify". open.spotify.com: pôr o ícone de cifra em cada música das listas. solr.sscdn.co: a busca do próprio Cifra Club, que recebe o título e o artista da música pedida.
+- **Justificativa de acesso opcional (open.spotify.com):** pedido só quando o usuário ativa "Cifras no Spotify", para pôr o ícone de cifra em cada música das listas. O título e o artista da música pedida vão para a busca do próprio Cifra Club, que não precisa de acesso ao site.
 - **Código remoto:** não usa.
 - **Coleta de dados:** nenhuma pelo desenvolvedor (não há servidor). Para marcar no formulário: com "Cifras no Spotify" ligado, o título e o artista das músicas pedidas vão à busca do Cifra Club (conteúdo do site, "Website content"), só para encontrar a cifra; nada é vendido, usado para publicidade ou guardado além da sessão.
 
 ### O que mudar à mão no painel na 2.3
-1. Aba "Privacidade": trocar a finalidade única e as justificativas pelas de cima; acrescentar `sidePanel`, `scripting` e o acesso opcional a open.spotify.com e solr.sscdn.co.
+1. Aba "Privacidade": trocar a finalidade única e as justificativas pelas de cima; acrescentar `sidePanel`, `scripting` e o acesso opcional a open.spotify.com.
 2. Na coleta de dados, marcar "Conteúdo do site" (título e artista enviados à busca do Cifra Club quando o usuário pede) e confirmar as três declarações (não vende, não usa para fins alheios à finalidade única, não usa para crédito).
 3. Ficha: colar a descrição nova (seções "Cifras no Spotify", "Privacidade" e "Novidades na 2.3") e enviar a captura nova.
 4. A política de privacidade, se houver link, precisa dizer o mesmo que a seção "Privacidade".

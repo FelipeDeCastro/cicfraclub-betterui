@@ -48,7 +48,7 @@ To change it, pick another option in the same menu. **Não dividir** or **Restau
 
 ## Chords from Spotify (optional)
 
-Off until you turn it on. In the toolbar button, **Cifras no Spotify** → **Ativar**; Chrome then asks for access to Spotify and to Cifra Club's search.
+Off until you turn it on. In the toolbar button, **Cifras no Spotify** → **Ativar**; Chrome then asks for access to Spotify.
 
 1. Open a playlist, album, artist, radio, search results or the queue on [open.spotify.com](https://open.spotify.com).
 2. Tap the chord icon next to a song. Its Cifra Club page opens in Chrome's side panel, without playing the song, with your remembered key, capo, tuning and chord shapes.

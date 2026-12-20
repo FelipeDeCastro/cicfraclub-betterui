@@ -367,58 +367,54 @@ describe('the app sheet in the panel', () => {
   });
 });
 
-describe('the panel narrowed from the desktop layout (Cifra Club crashes there)', () => {
+describe('the panel resized across one of Cifra Club\'s layouts (the site crashes there)', () => {
   /** @type {(() => void) | undefined} */ let stop;
   afterEach(() => { stop?.(); stop = undefined; vi.useRealTimers(); });
-  function media() {
-    /** @type {((e: { matches: boolean }) => void)[]} */
-    const listeners = [];
-    return {
-      query: /** @type {string[]} */ ([]),
-      matchMedia(/** @type {string} */ q) {
-        this.query.push(q);
-        return /** @type {any} */ ({ matches: true, addEventListener: (/** @type {string} */ _t, /** @type {any} */ l) => listeners.push(l), removeEventListener() {} });
-      },
-      change: (/** @type {boolean} */ matches) => listeners.forEach((l) => l({ matches })),
-    };
-  }
   const prefsOn = (/** @type {boolean} */ enabled) => /** @type {any} */ ({ current: { enabled } });
+  const ERROR_PAGE = '<main><h1>500</h1><p>Vish! Alguém pegou todas as nossas palhetas.</p></main>';
+  const settle = () => vi.advanceTimersByTimeAsync(1500);
 
-  it('reloads the song when narrowing leaves it without its chords (the site\'s error page)', async () => {
+  it('reloads the song when its chords give way to the site\'s error page, whatever the width', async () => {
     vi.useFakeTimers();
-    history.replaceState(null, '', SONG);
-    document.body.innerHTML = '<main><h1>500</h1><p>Vish! Alguém pegou todas as nossas palhetas.</p></main>';
-    const m = media();
+    createFakeNarrow(document);
     const reload = vi.fn();
-    stop = startPanelFrame({ doc: document, prefs: prefsOn(true), matchMedia: (q) => m.matchMedia(q), reload });
-    expect(m.query).toEqual(['(min-width: 969px)']);
-    m.change(false);
+    stop = startPanelFrame({ doc: document, prefs: prefsOn(true), reload });
+    document.body.innerHTML = ERROR_PAGE; // narrowing past 969 px, or past 640–700 px (both seen live on 2026-12-20)
+    await vi.advanceTimersByTimeAsync(0);
     expect(reload).not.toHaveBeenCalled(); // the site gets a moment first
-    await vi.advanceTimersByTimeAsync(1500);
+    await settle();
     expect(reload).toHaveBeenCalledTimes(1);
   });
 
-  it('leaves the page alone when the song survives, when widening, off song pages and while paused', async () => {
+  it('leaves the page alone when the chords come back, after moving to another page, on a page that never had chords, and while paused', async () => {
     vi.useFakeTimers();
     const reload = vi.fn();
+    // a re-render: the chords come back within the moment
     createFakeNarrow(document);
-    let m = media();
-    stop = startPanelFrame({ doc: document, prefs: prefsOn(true), matchMedia: (q) => m.matchMedia(q), reload });
-    m.change(false); m.change(true);
-    await vi.advanceTimersByTimeAsync(1500);
+    stop = startPanelFrame({ doc: document, prefs: prefsOn(true), reload });
+    const pre = /** @type {Element} */ (document.querySelector('pre[data-chord-content]'));
+    const parent = /** @type {Element} */ (pre.parentElement);
+    pre.remove();
+    await vi.advanceTimersByTimeAsync(300);
+    parent.append(pre);
+    await settle();
+    // the user went to another page of the site
+    pre.remove();
+    history.replaceState(null, '', '/legiao-urbana/');
+    await settle();
     stop();
-    document.body.innerHTML = '<p>Vish!</p>';
-    history.replaceState(null, '', '/');
-    m = media();
-    stop = startPanelFrame({ doc: document, prefs: prefsOn(true), matchMedia: (q) => m.matchMedia(q), reload });
-    m.change(false);
-    await vi.advanceTimersByTimeAsync(1500);
-    stop();
+    // a song shown without chords from the start (nothing to get back by reloading)
     history.replaceState(null, '', SONG);
-    m = media();
-    stop = startPanelFrame({ doc: document, prefs: prefsOn(false), matchMedia: (q) => m.matchMedia(q), reload });
-    m.change(false);
-    await vi.advanceTimersByTimeAsync(1500);
+    document.body.innerHTML = ERROR_PAGE;
+    stop = startPanelFrame({ doc: document, prefs: prefsOn(true), reload });
+    document.body.append(document.createElement('p'));
+    await settle();
+    stop();
+    // paused
+    createFakeNarrow(document);
+    stop = startPanelFrame({ doc: document, prefs: prefsOn(false), reload });
+    document.body.innerHTML = ERROR_PAGE;
+    await settle();
     expect(reload).not.toHaveBeenCalled();
   });
 });

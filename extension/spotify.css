@@ -16,3 +16,25 @@
 .cbu-chords[data-state="match"] { color: #ff8a33; }
 .cbu-chords[data-state="none"] { opacity: 0.5; }
 .cbu-chords[aria-current="true"] { background: #ff8a33; color: #000; opacity: 1; }
+/* In the now-playing bar, just before the lyrics button, styled like Spotify's own controls there (read live on
+   2026-12-20): 70% white, white on hover, no background or scale; the song open in the panel shows like an active
+   control, coloured with a 4 px dot under it (Spotify's green and the queue's dot; ours in orange). */
+.cbu-chords.cbu-chords--bar {
+  position: relative; inset: auto; transform: none; flex: 0 0 auto; border-radius: 9999px;
+  color: #ffffffb3; transition: color 0.15s cubic-bezier(0.3, 0, 0, 1);
+}
+.cbu-chords.cbu-chords--bar:hover, .cbu-chords.cbu-chords--bar:focus-visible {
+  color: #fff; background: transparent;
+}
+.cbu-chords.cbu-chords--bar:hover:active { color: #ffffffb3; }
+/* The glyph at the weight of Spotify's 16 px icons. */
+.cbu-chords.cbu-chords--bar svg { transform: scale(1.2); }
+.cbu-chords.cbu-chords--bar path { stroke-width: 1.25; }
+.cbu-chords.cbu-chords--bar[aria-current="true"] {
+  background: transparent; color: #ff8a33;
+}
+.cbu-chords.cbu-chords--bar[aria-current="true"]:hover { color: #ffa45c; }
+.cbu-chords.cbu-chords--bar[aria-current="true"]::after {
+  content: ""; position: absolute; width: 4px; height: 4px; bottom: 0; left: 50%; transform: translateX(-50%);
+  border-radius: 50%; background: currentColor;
+}

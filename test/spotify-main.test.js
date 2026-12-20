@@ -68,7 +68,7 @@ describe('the Spotify script (spotify-song-lists D1, D8)', () => {
     expect(icons()).toHaveLength(0);
     fake.ports[0].post({ type: 'state', on: true });
     await settle();
-    expect(icons()).toHaveLength(2);
+    expect(icons()).toHaveLength(3); // two list rows and the now-playing bar
     fake.ports[0].post({ type: 'state', on: false });
     await settle();
     expect(icons()).toHaveLength(0);
@@ -84,7 +84,7 @@ describe('the Spotify script (spotify-song-lists D1, D8)', () => {
     expect(icons()).toHaveLength(0);
     await fake.sync.externalSet({ [STORAGE_KEY]: { schema: 1, enabled: true, split: null, height: null, width: null } });
     await settle();
-    expect(icons()).toHaveLength(2);
+    expect(icons()).toHaveLength(3); // two list rows and the now-playing bar
   });
 
   it('starts paused when the extension is paused', async () => {
@@ -103,7 +103,7 @@ describe('the Spotify script (spotify-song-lists D1, D8)', () => {
     fake.ports[0].drop();
     await settle();
     expect(fake.chrome.runtime.connect).toHaveBeenCalledTimes(2);
-    expect(icons()).toHaveLength(2);
+    expect(icons()).toHaveLength(3); // two list rows and the now-playing bar
   });
 
   it('stops for good when the extension is gone (updated or removed under the page)', async () => {

@@ -229,7 +229,7 @@ describe('popup: chords on Spotify (spotify-song-lists D1, D9)', () => {
     expect(text()).toContain('Cifras no Spotify');
     expect(text()).toContain('Põe um ícone ao lado de cada música nas listas do Spotify (open.spotify.com).');
     expect(text()).toContain('o título e o artista dessa música são enviados à busca do Cifra Club, e só então.');
-    expect(text()).toContain('O Chrome vai pedir acesso ao Spotify e à busca do Cifra Club.');
+    expect(text()).toContain('O Chrome vai pedir acesso ao Spotify.'); // the search needs none
     expect(button('Ativar')).toBeDefined();
     expect(markSwitch()).toBeNull();
   });

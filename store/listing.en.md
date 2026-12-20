@@ -40,7 +40,7 @@ CIFRA CLUB'S AD FOR COLUMNS
 Without a subscription, Cifra Club asks for a short ad before it splits a song into columns; after one ad it is unlocked for 24 hours. The extension never brings that prompt up itself: it applies columns when Cifra Club lets them through (for subscribers and during those 24 hours). Otherwise songs open in one column, and the toolbar button explains why. It never skips or hides the ad.
 
 CHORDS ON SPOTIFY (OPTIONAL)
-• In the toolbar button, "Cifras no Spotify" (Chords on Spotify) → "Ativar" (Turn on). Chrome asks for access to Spotify and to Cifra Club's search.
+• In the toolbar button, "Cifras no Spotify" (Chords on Spotify) → "Ativar" (Turn on). Chrome asks for access to Spotify.
 • In Spotify's lists (open.spotify.com: playlists, albums, artists, radios, search and the queue), every song gets a chord icon. Tap it and the chords open beside it, in Chrome's side panel, without playing the song and with your key, capo, tuning and chord shapes.
 • The panel's arrows open the previous or next song of the list. "Seguir o que está tocando" (follow what's playing) keeps up with the song Spotify plays.
 • When Cifra Club has more than one version, or only another artist's, the panel says so and lets you pick. "Abrir em nova aba" opens the chords in a tab.
@@ -80,6 +80,6 @@ The dashboard's privacy tab is filled in once; the Portuguese listing has the sa
 - **`sidePanel` justification:** show the chords of the song picked on Spotify in Chrome's side panel. The panel exists only for users who turned "Chords on Spotify" on.
 - **`scripting` justification:** add the chord icons to open.spotify.com only after the user turns "Chords on Spotify" on and grants access, and remove them when they turn it off.
 - **Host access justification (cifraclub.com.br, cifraclub.com):** read the choices made in the site's controls ("Dividir em colunas", "Tom", "Capotraste", "Afinação", "Variar") and re-apply them on each song, also inside the side panel.
-- **Optional host access justification (open.spotify.com, solr.sscdn.co):** asked for only when the user turns "Chords on Spotify" on. open.spotify.com: add the chord icon to each song in its lists. solr.sscdn.co: Cifra Club's own search, which receives the title and artist of the song asked for.
+- **Optional host access justification (open.spotify.com):** asked for only when the user turns "Chords on Spotify" on, to add the chord icon to each song in its lists. The title and artist of the song asked for go to Cifra Club's own search, which needs no host access.
 - **Remote code:** none.
 - **Data collection:** none by the developer (there is no server). On the form: with "Chords on Spotify" on, the title and artist of the songs asked for go to Cifra Club's search (website content), only to find the chords; nothing is sold, used for ads or kept beyond the session.

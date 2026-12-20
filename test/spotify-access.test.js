@@ -135,7 +135,7 @@ describe('Spotify access sync (spotify-song-lists D1, D2, D5)', () => {
     await fake.settle();
     expect(tab.received).toEqual([{ type: 'state', on: true }]);
     fake.revoke();
-    await fake.fire('removed', { origins: ['https://solr.sscdn.co/*'] });
+    await fake.fire('removed', { origins: ['https://open.spotify.com/*'] });
     expect(fake.scripts.size).toBe(0);
     expect(fake.chrome.sidePanel?.setOptions).toHaveBeenLastCalledWith({ enabled: false });
     expect(tab.received).toEqual([{ type: 'state', on: true }, { type: 'state', on: false }]);
@@ -194,5 +194,11 @@ describe('Spotify access sync (spotify-song-lists D1, D2, D5)', () => {
     start(fake);
     await fake.fire('installed', { reason: 'update' });
     expect(fake.scripts.has(SPOTIFY_SCRIPT.id)).toBe(true);
+  });
+});
+
+describe('Spotify access origins', () => {
+  it('names only Spotify, so Chrome\'s prompt lists open.spotify.com alone', () => {
+    expect(SPOTIFY_ORIGINS).toEqual(['https://open.spotify.com/*']);
   });
 });

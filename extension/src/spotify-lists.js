@@ -3,10 +3,11 @@
 // button in its title cell. A click opens that song in the side panel; nothing is searched unless the user clicks,
 // or turns on "show which songs have chords", which searches only songs that stay on screen for a moment.
 // The song is always read from the row at the moment it is needed: Spotify reuses rows while scrolling.
-import { songRows, readTrack, iconCell, rowPlace, findRow, listPresent, nowPlaying, trackId } from './spotify-page.js';
+import { songRows, readTrack, iconCell, rowPlace, findRow, rowWithoutSong, listPresent, nowPlaying, barAnchor, trackId } from './spotify-page.js';
 import { OPEN, LOOKUP, PLAYING } from './spotify-messages.js';
 
 export const ICON_CLASS = 'cbu-chords';
+const BAR_CLASS = 'cbu-chords--bar';
 const CELL_CLASS = 'cbu-cell';
 const SCAN_MS = 150;
 /** How long a row stays on screen before it is searched, with "show which songs have chords" on. */
@@ -87,6 +88,8 @@ export function createSpotifyLists({ doc, send, t, IntersectionObserverImpl = gl
   /** @type {{ place: import('./spotify-page.js').RowPlace | null, id: string } | null} the song open in the panel */
   let current = null;
   let playingId = '';
+  /** @type {HTMLButtonElement | null} the icon in the now-playing bar */
+  let barButton = null;
 
   const icons = () => /** @type {HTMLButtonElement[]} */ ([...doc.querySelectorAll(`.${ICON_CLASS}`)]);
 
@@ -112,32 +115,55 @@ export function createSpotifyLists({ doc, send, t, IntersectionObserverImpl = gl
       const track = host && readTrack(host);
       if (track) paint(button, track);
     }
+    const playing = barButton && nowPlaying(doc);
+    if (barButton && playing) paint(barButton, playing);
   };
 
-  /** @param {Element} row */
-  function open(row) {
-    const track = readTrack(row);
+  /** @param {Track | null} track @param {import('./spotify-page.js').RowPlace | null} place */
+  function openTrack(track, place) {
     if (!track) return;
-    current = { place: rowPlace(row), id: trackId(track) };
+    current = { place, id: trackId(track) };
     send({ type: OPEN, track }).catch(() => {});
     repaint();
   }
 
   /** @param {Element} row */
+  const open = (row) => openTrack(readTrack(row), rowPlace(row));
+
+  /** @param {Element | null} row the row it belongs to; none for the now-playing bar's */
   function makeIcon(row) {
     const button = doc.createElement('button');
     button.type = 'button';
     button.className = ICON_CLASS;
-    hostOf.set(button, row);
+    if (row) hostOf.set(button, row);
     // Spotify plays a row on double click and selects it on click or mousedown: keep those to the icon.
     for (const type of ['mousedown', 'pointerdown', 'dblclick', 'contextmenu']) button.addEventListener(type, (e) => e.stopPropagation());
     button.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') e.stopPropagation(); });
     button.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      open(row);
+      // The bar's song has no list: the panel's arrows then have nothing to step through.
+      if (row) open(row);
+      else openTrack(nowPlaying(doc), null);
     });
     return button;
+  }
+
+  /** The icon in the now-playing bar, just before the lyrics button, while a song is playing (or paused). */
+  function decorateBar() {
+    const playing = nowPlaying(doc);
+    const anchor = playing && barAnchor(doc);
+    if (!playing || !anchor) {
+      barButton?.remove();
+      barButton = null;
+      return;
+    }
+    if (!barButton) {
+      barButton = makeIcon(null);
+      barButton.classList.add(BAR_CLASS);
+    }
+    if (barButton.nextElementSibling !== anchor) anchor.before(barButton);
+    if (paintedFor.get(barButton) !== trackId(playing)) paint(barButton, playing);
   }
 
   /** @param {Element} row */
@@ -165,6 +191,7 @@ export function createSpotifyLists({ doc, send, t, IntersectionObserverImpl = gl
     if (!alive()) { stop(); return; }
     observer?.disconnect(); // our own changes don't schedule another scan
     for (const row of songRows(doc)) decorate(row);
+    decorateBar();
     observer?.observe(doc.body, { childList: true, subtree: true, characterData: true });
     const playing = nowPlaying(doc);
     if (playing && trackId(playing) !== playingId) {
@@ -221,6 +248,7 @@ export function createSpotifyLists({ doc, send, t, IntersectionObserverImpl = gl
     observer = null;
     unwatchVisible();
     for (const button of icons()) button.remove();
+    barButton = null;
     for (const cell of doc.querySelectorAll(`.${CELL_CLASS}`)) cell.classList.remove(CELL_CLASS);
   }
 
@@ -260,10 +288,14 @@ export function createSpotifyLists({ doc, send, t, IntersectionObserverImpl = gl
       let index = place.index;
       for (;;) {
         index += dir;
-        if (place.kind === 'grid' && (index < 2 || (place.count && index > place.count))) return { ok: false, reason: 'end' };
+        if (place.kind === 'grid' && (index < 1 || (place.count && index > place.count))) return { ok: false, reason: 'end' };
         if (index < 0) return { ok: false, reason: 'end' };
         const target = { ...place, index };
+        if (rowWithoutSong(doc, target)) continue; // a header, or an artist or playlist in the search's list
         let row = findRow(doc, target);
+        // Row 1 is a song only in lists that show one (the search's); elsewhere it is the header or nothing at all
+        // (the artist page's "Populares" starts at 2; seen live on 2026-12-20).
+        if (!row && place.kind === 'grid' && index === 1) return { ok: false, reason: 'end' };
         if (!row && place.kind === 'grid') {
           // Not rendered: scroll the nearest rendered row of that list towards it, then look again.
           for (let tries = 0; !row && tries < STEP_TRIES; tries++) {

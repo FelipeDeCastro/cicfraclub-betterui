@@ -26,7 +26,7 @@ A working prototype exists (see `reference/README.md`). It proved the idea and t
 
 ## Impact
 
-- **Manifest:** `sidePanel` and `scripting` permissions (Chrome lists no warning for either), `optional_host_permissions` for `https://open.spotify.com/*` and `https://solr.sscdn.co/*`, `all_frames` for the Cifra Club content scripts, Spotify added to `web_accessible_resources`.
+- **Manifest:** `sidePanel` and `scripting` permissions (Chrome lists no warning for either), `optional_host_permissions` for `https://open.spotify.com/*` (Cifra Club's search needs none: it answers `access-control-allow-origin: *` without cookies), `all_frames` for the Cifra Club content scripts, Spotify added to `web_accessible_resources`.
 - **New code in `extension/`:** Spotify content script and styles, side panel page, matching and search modules; additions to `background-core.js` and `popup-view.js`; a panel mode in `main.js`/`controller.js`; messages in both locales.
 - **External dependency:** Cifra Club's own search endpoint, which is undocumented, and Spotify's web player markup. Either can change without notice.
 - **Docs and store:** `AGENTS.md`, `openspec/config.yaml`, `README.md`, `store/listing.*.md`, screenshots, and the Chrome Web Store privacy form (by hand).

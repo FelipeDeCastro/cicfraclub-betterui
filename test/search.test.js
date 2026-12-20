@@ -44,6 +44,7 @@ describe('createSearch: lookups', () => {
     expect(calls).toHaveLength(1);
     expect(calls[0].url).toBe(`${SEARCH_URL}${encodeURIComponent('Pais e Filhos Legião Urbana')}`);
     expect(calls[0].init.credentials).toBe('omit');
+    expect(calls[0].init.mode).toBe('cors'); // read under CORS (the search allows any origin), so no host permission
   });
 
   it('tells "only by another artist" apart', async () => {

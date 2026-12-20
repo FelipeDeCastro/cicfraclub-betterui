@@ -226,7 +226,7 @@
     "message": "Ativar"
   },
   "popupSpotifyPrompt": {
-    "message": "O Chrome vai pedir acesso ao Spotify e à busca do Cifra Club."
+    "message": "O Chrome vai pedir acesso ao Spotify."
   },
   "popupSpotifyHowTo": {
     "message": "Abra uma playlist, um álbum ou a fila no Spotify e toque no ícone de cifra ao lado de uma música."

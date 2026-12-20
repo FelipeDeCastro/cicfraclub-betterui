@@ -159,8 +159,8 @@ describe('manifest', () => {
     expect([...required]).toEqual(['https://www.cifraclub.com.br/*', 'https://www.cifraclub.com/*']);
   });
 
-  it('asks for Spotify and the search only when the user turns them on', () => {
-    expect(manifest.optional_host_permissions).toEqual(['https://open.spotify.com/*', 'https://solr.sscdn.co/*']);
+  it('asks for Spotify only when the user turns it on; Cifra Club\'s search needs no host access (it allows any origin)', () => {
+    expect(manifest.optional_host_permissions).toEqual(['https://open.spotify.com/*']);
   });
 
   it('declares no side panel, so it is not offered before the feature is on (D5)', () => {

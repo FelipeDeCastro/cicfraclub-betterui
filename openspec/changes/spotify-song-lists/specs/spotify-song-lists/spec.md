@@ -25,7 +25,7 @@ The feature SHALL be off after an install or an update. The popup SHALL offer to
 - **THEN** chord icons still appear without the user doing anything
 
 ### Requirement: Turning it off
-The user SHALL be able to turn the feature off in the popup, which SHALL give up the access to Spotify and to the search. Removing that access in Chrome's settings SHALL have the same effect.
+The user SHALL be able to turn the feature off in the popup, which SHALL give up the access to Spotify. Removing that access in Chrome's settings SHALL have the same effect.
 
 #### Scenario: Turning it off
 - **WHEN** the user turns the feature off
@@ -33,7 +33,7 @@ The user SHALL be able to turn the feature off in the popup, which SHALL give up
 
 #### Scenario: Extension paused
 - **WHEN** the user pauses the extension in the popup
-- **THEN** no icons show and nothing is searched until it is switched back on
+- **THEN** no icons show and nothing is searched until it is switched back on; the page open in the panel stays, and the panel says the extension is paused when it is asked for a song
 
 ### Requirement: Chord icon on every song in a list
 With the feature on, each song row in the Spotify web player's lists (playlists, radios, artist pages, albums, search results and the queue) SHALL show one chord icon that can be used with the keyboard and is named with the song's title. It SHALL NOT cover Spotify's text or controls.
@@ -49,6 +49,10 @@ With the feature on, each song row in the Spotify web player's lists (playlists,
 #### Scenario: A podcast episode
 - **WHEN** a row shows something without both a title and an artist
 - **THEN** it has no icon
+
+#### Scenario: The song playing
+- **WHEN** a song is playing or paused in the web player
+- **THEN** the now-playing bar shows the same chord icon, just before the lyrics button, and it opens that song; with no list behind it, the panel's previous and next have nothing to step through
 
 ### Requirement: Find the right song
 The extension SHALL look for the song on Cifra Club by title and artist, ignoring additions such as "Remastered 2009", "Ao Vivo" or "feat.", and SHALL open the same song by the same artist when there is one.
@@ -108,7 +112,7 @@ The panel SHALL have previous and next controls that open the chords of the neig
 - **THEN** the panel says so and keeps the current song
 
 #### Scenario: The list is gone
-- **WHEN** the user has left that list in Spotify
+- **WHEN** the user has left that list in Spotify, or opened the song from the now-playing bar
 - **THEN** the panel says so and keeps the current song
 
 ### Requirement: Follow what's playing

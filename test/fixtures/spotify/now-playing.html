@@ -14,5 +14,13 @@
   <div data-testid="player-controls">
     <button data-testid="control-button-playpause" aria-label="Play"></button>
   </div>
-  <button data-testid="control-button-queue" aria-label="Fila" aria-pressed="true"></button>
+  <!-- The right-side controls, as seen live on 2026-12-20 (task 7.3): lyrics first, then the queue. -->
+  <div><div>
+    <button data-testid="lyrics-button" data-active="false" aria-pressed="false" aria-label="Letra" data-encore-id="buttonTertiary"></button>
+    <div data-testid="control-button-queue"><button aria-label="Fila" aria-pressed="true"></button></div>
+    <span><button aria-label="Conectar a um dispositivo"></button></span>
+    <div data-testid="volume-bar"><button aria-label="Mudo"></button></div>
+    <button data-testid="pip-toggle-button" aria-label="Abrir miniplayer"></button>
+    <button data-testid="fullscreen-mode-button" aria-label="Entrar na tela cheia"></button>
+  </div></div>
 </aside>

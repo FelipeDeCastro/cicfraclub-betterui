@@ -53,7 +53,7 @@ export function createSearch({ fetch, storage, timeoutMs = TIMEOUT_MS, maxActive
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const res = await fetch(SEARCH_URL + encodeURIComponent(query), { credentials: 'omit', signal: controller.signal });
+      const res = await fetch(SEARCH_URL + encodeURIComponent(query), { mode: 'cors', credentials: 'omit', signal: controller.signal });
       if (!res.ok) throw new Error(`Search answered ${res.status}`);
       return parseResponse(await res.text());
     } finally {

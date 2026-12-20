@@ -21,6 +21,35 @@ describe('Spotify page model (spotify-song-lists D7, task 1.4 fixtures)', () => 
     expect(songRows(document).map(readTrack)).toEqual(expected);
   });
 
+  it('reads the "Songs" block of the search\'s main page, signed out: title and artists in column 1 (task 7.3)', () => {
+    load('search-all');
+    expect(songRows(document).map(readTrack)).toEqual([
+      { title: 'Oceano', artists: ['Djavan'] },
+      { title: 'Oceano - Ao Vivo', artists: ['Djavan'] },
+      { title: 'Oceano - Ao Vivo', artists: ['Djavan'] },
+      { title: 'Oceano', artists: ['Djavan'] },
+    ]);
+    const [first] = songRows(document);
+    expect(iconCell(first)?.getAttribute('aria-colindex')).toBe('1');
+    expect(rowPlace(first)).toMatchObject({ kind: 'grid', label: 'Songs search results', index: 1, count: 4 });
+  });
+
+  it('reads the songs of the search\'s mixed results list, signed in, leaving out artists and playlists (task 7.3)', () => {
+    load('search-all-signed-in');
+    expect(songRows(document).map(readTrack)).toEqual([
+      { title: 'Oceano', artists: ['Djavan'] },
+      { title: 'Oceano - Ao Vivo', artists: ['Djavan'] },
+      { title: 'Eu Te Devoro', artists: ['Djavan'] },
+    ]);
+    const rows = songRows(document);
+    const cell = iconCell(rows[0]);
+    expect(cell?.getAttribute('data-testid')).toBe('title'); // beside the title link, never inside it
+    expect(cell?.closest('a')).toBeNull();
+    expect(rows.map((r) => rowPlace(r)?.index)).toEqual([1, 2, 4]);
+    expect(rowPlace(rows[2])).toMatchObject({ kind: 'grid', label: 'Search results' });
+    expect(findRow(document, /** @type {any} */ (rowPlace(rows[2])))).toBe(rows[2]);
+  });
+
   it('reads the songs of a radio', () => {
     load('radio');
     expect(songRows(document).map(readTrack)).toEqual([{ title: 'Song One', artists: ['Artist One'] }]);

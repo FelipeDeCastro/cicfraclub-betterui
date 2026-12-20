@@ -5,7 +5,8 @@
 // browser start and permission changes; overlapping events are run one after another, so it registers once.
 
 /** Optional hosts (manifest `optional_host_permissions`): the web player and Cifra Club's search. */
-export const SPOTIFY_ORIGINS = ['https://open.spotify.com/*', 'https://solr.sscdn.co/*'];
+// Only Spotify: Cifra Club's search allows any origin without cookies, so it is read under CORS with no host access.
+export const SPOTIFY_ORIGINS = ['https://open.spotify.com/*'];
 export const PANEL_PATH = 'panel.html';
 /** The Spotify script connects with this port name and gets `{ type: 'state', on }` now and on every change. */
 export const PORT_NAME = 'spotify';

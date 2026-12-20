@@ -239,6 +239,19 @@ describe('list navigation and now playing (task 4.4)', () => {
     expect(await lists.step(-1)).toEqual({ ok: true, track: { title: 'Song One', artists: ['Artist One'] } });
   });
 
+  it('steps over the artists and playlists of a mixed search list, up to its first row (task 7.3)', async () => {
+    load('search-all-signed-in');
+    const { lists } = setup();
+    lists.start();
+    await flush(200);
+    expect(icons()).toHaveLength(3);
+    icons()[1].click(); // row 2
+    expect(await lists.step(1)).toEqual({ ok: true, track: { title: 'Eu Te Devoro', artists: ['Djavan'] } }); // row 3 is an artist
+    expect(await lists.step(-1)).toEqual({ ok: true, track: { title: 'Oceano - Ao Vivo', artists: ['Djavan'] } });
+    expect(await lists.step(-1)).toEqual({ ok: true, track: { title: 'Oceano', artists: ['Djavan'] } }); // row 1: no header in this list
+    expect(await lists.step(-1)).toEqual({ ok: false, reason: 'end' });
+  });
+
   it('says when there is no song further in that direction', async () => {
     load('playlist');
     const { lists } = setup();
@@ -304,5 +317,53 @@ describe('list navigation and now playing (task 4.4)', () => {
     title.textContent = 'Next Up'; // no change
     await flush(200);
     expect(sent.map((m) => m.track.title)).toEqual(['Song Playing', 'Next Up']);
+  });
+});
+
+describe('the chord icon in the now-playing bar (task 7.3, Felipe)', () => {
+  const barIcon = () => /** @type {HTMLButtonElement | null} */ (document.querySelector(`[data-testid="now-playing-bar"] .${ICON_CLASS}`));
+
+  it('sits just before the lyrics button and opens the song playing, which has no list to step through', async () => {
+    load('now-playing');
+    const { lists, sent } = setup();
+    lists.start();
+    await flush(200);
+    const icon = barIcon();
+    expect(icon?.nextElementSibling?.getAttribute('data-testid')).toBe('lyrics-button');
+    expect(icon?.getAttribute('aria-label')).toBe('Ver a cifra de Song Playing');
+    icon?.click();
+    expect(sent).toContainEqual({ type: OPEN, track: { title: 'Song Playing', artists: ['Artist Playing'] } });
+    expect(barIcon()?.getAttribute('aria-current')).toBe('true');
+    expect(await lists.step(1)).toEqual({ ok: false, reason: 'gone' });
+  });
+
+  it('follows the song as it changes, goes before the queue button without a lyrics button, and goes away with the song', async () => {
+    load('now-playing');
+    const { lists } = setup();
+    lists.start();
+    await flush(200);
+    /** @type {HTMLElement} */ (document.querySelector('[data-testid="context-item-link"] span')).textContent = 'Next Up';
+    await flush(200);
+    expect(barIcon()?.getAttribute('aria-label')).toBe('Ver a cifra de Next Up');
+    expect(document.querySelectorAll(`.${ICON_CLASS}`)).toHaveLength(1);
+    document.querySelector('[data-testid="lyrics-button"]')?.remove();
+    await flush(200);
+    expect(barIcon()?.nextElementSibling?.getAttribute('data-testid')).toBe('control-button-queue');
+    document.querySelector('[data-testid="now-playing-widget-v2"]')?.remove();
+    await flush(200);
+    expect(barIcon()).toBeNull();
+  });
+
+  it('is marked when the song playing is the one open in the panel, also when opened from a list', async () => {
+    load('playlist', 'now-playing');
+    /** @type {HTMLElement} */ (document.querySelector('[data-testid="context-item-link"] span')).textContent = 'Stop The Wedding!';
+    /** @type {HTMLElement} */ (document.querySelector('[data-testid="now-playing-widget-v2-byline"] a span')).textContent = 'Ashe';
+    const { lists } = setup();
+    lists.start();
+    await flush(200);
+    icons()[0].click();
+    expect(barIcon()?.getAttribute('aria-current')).toBe('true');
+    lists.stop();
+    expect(barIcon()).toBeNull();
   });
 });
