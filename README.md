@@ -167,6 +167,34 @@ Delete the local key file afterwards. If you change the item's visibility in the
 
 The extension collects nothing. Installs, uninstalls, weekly users (with retention by country, language, OS and version), listing page views and ratings are in the developer dashboard under **Analytics**, exportable as CSV. For listing traffic in Google Analytics, opt in under **Store listing → Additional metrics**; the store manages that property and shares only aggregate data.
 
+#### Reading store stats
+
+`npm run stats` prints the dashboard's numbers (daily users, uninstalls, impressions, page views) in the terminal, so a release can be judged without opening the dashboard. It is a local tool, not part of the extension. It signs in as you with a read-only Google login and never uses the release credentials (`CWS_*`).
+
+One-time setup:
+
+1. In the same Google Cloud project, open **Google Auth Platform** and configure the consent screen: user type **External**, publishing status **Testing**. Under **Audience**, add your own Google account as a **test user**.
+2. Under **Clients**, create a client of type **Desktop app** and download its JSON outside the repo (Google names it `client_secret_….json`). Never commit it.
+3. Install the Google Cloud CLI (`brew install --cask gcloud-cli`) and sign in once, read-only:
+
+   ```bash
+   gcloud auth application-default login --client-id-file="<path to the client JSON>" --scopes=https://www.googleapis.com/auth/chromewebstore.readonly,https://www.googleapis.com/auth/cloud-platform
+   ```
+
+   Google warns that the app is not verified; that is expected for a Testing app only you use. Continue, after checking that the only store permission asked is to view your items.
+4. Set `STORE_PUBLISHER_ID` to the ID right after `/devconsole/` in the developer dashboard address (it is an identifier, not a secret, but keep it out of the repo).
+
+Then:
+
+```bash
+npm run stats                                          # the last 28 days, ending yesterday
+npm run stats -- --split 2026-11-29                    # daily average before and after a release
+npm run stats -- --by app-version --from 2026-12-19    # users per version
+npm run stats -- --json                                # the store's rows as they are
+```
+
+The newest day is usually missing. `installs` looks like a running total, not new installs, so follow `users`. To remove the login: `gcloud auth application-default revoke`. The script header lists the API's other quirks.
+
 ## Author
 
 Made by [Felipe Castro](https://www.linkedin.com/in/felipepvc/).
