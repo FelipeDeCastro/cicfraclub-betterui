@@ -31,7 +31,8 @@ Read `design.md` and `reference/README.md` first. The prototype is evidence, not
 
 - [ ] 5.1 Panel page: song header, Cifra Club page, other results, open in tab, and messages for loading, no chords, not reachable and another artist. Light and dark. Opens within the click's gesture.
 - [ ] 5.2 Previous, next and "follow what's playing", including end of list and list gone.
-- [ ] 5.3 Panel mode for the Cifra Club scripts (D6): `all_frames`, the origin check, remembered settings per 1.2, no split, no news card. Test that other sites' frames are left alone and that top-level pages behave as before.
+- [ ] 5.3 Panel mode for the Cifra Club scripts (D6): `all_frames`, the origin check, the mode following the layout (narrow: remembered settings per 1.2 and no split; desktop: as in a tab, split included), checked again when the panel is resized, no news card. Test that other sites' frames are left alone and that top-level pages behave as before.
+- [ ] 5.4 Panel frames only (D6): capture the "Mais praticidade no app do Cifra Club" sheet as a fixture and close it the way a user would; a page-world script at `document_start` that adds `SameSite=None; Secure` to cookies the page writes without SameSite. Test that server-set cookies, cookies with SameSite, top-level pages and other sites' frames are untouched. In Felipe's Chrome: the campaign modal stays closed on the next song.
 
 ## 6. Release material
 
@@ -45,4 +46,4 @@ Read `design.md` and `reference/README.md` first. The prototype is evidence, not
 - [ ] 7.1 `npm run check` and `npm run check:ai` pass.
 - [ ] 7.2 Update test in Chrome with packed builds: 2.2.2 to 2.3.0 shows no permission prompt and the extension stays enabled. With the feature on, a further update keeps the icons.
 - [ ] 7.3 In Chrome with the Dev build, signed in to Spotify: playlist, radio, artist page, album, search and queue; turning on, off and pausing; arrows and following. Check in the network log that scrolling sends nothing with default settings.
-- [ ] 7.4 On ordinary Cifra Club pages: columns, key, capo, tuning and shapes work as before.
+- [ ] 7.4 On ordinary Cifra Club pages: columns, key, capo, tuning and shapes work as before. In the panel: narrow and widened past the desktop layout, and resized across it.

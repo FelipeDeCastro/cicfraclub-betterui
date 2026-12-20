@@ -78,7 +78,7 @@ The extension SHALL look for the song on Cifra Club by title and artist, ignorin
 - **THEN** the panel says it couldn't be reached, which is not the same message as having no chords, and the user can try again
 
 ### Requirement: Side panel with the real page
-The side panel SHALL show Cifra Club's own page, unaltered except for the user's remembered settings, together with the song's title and artist and a link to open it in a tab.
+The side panel SHALL show Cifra Club's own page, unaltered except for the user's remembered settings and Cifra Club's sheet offering its phone app, which SHALL be closed, together with the song's title and artist and a link to open it in a tab. Messages the site shows once SHALL stay closed as they do in a tab.
 
 #### Scenario: Open in a tab
 - **WHEN** the user presses "open in tab"
@@ -87,6 +87,14 @@ The side panel SHALL show Cifra Club's own page, unaltered except for the user's
 #### Scenario: Feature never turned on
 - **WHEN** the feature is off
 - **THEN** Chrome's side panel menu doesn't offer the extension
+
+#### Scenario: The site offers its app
+- **WHEN** a song opens in the panel and the site opens its sheet offering the Cifra Club app
+- **THEN** the sheet is closed straight away and the song shows
+
+#### Scenario: A message the site shows once
+- **WHEN** the site shows a message in the panel that it shows only once in a while, such as a campaign, and the user closes it
+- **THEN** it doesn't come back on the next song in the panel, as in a tab
 
 ### Requirement: Walk the list from the panel
 The panel SHALL have previous and next controls that open the chords of the neighbouring song in the Spotify list the user started from.

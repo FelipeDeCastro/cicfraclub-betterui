@@ -12,7 +12,7 @@ A working prototype exists (see `reference/README.md`). It proved the idea and t
 - **Side panel.** Shows the real Cifra Club page, with previous/next arrows that walk the Spotify list, other results to choose from, "open in tab", and an optional "follow what's playing".
 - **Off until turned on.** The popup gets a section to turn it on. Only then does Chrome ask for access to Spotify and to Cifra Club's search. Existing users see no permission prompt on update.
 - **Search only on request.** A song's title and artist go to Cifra Club's search only when the user asks for that song (icon, arrows, or "follow" while it is on). Showing in advance which songs have chords needs a search for every song on screen, so it is a separate switch, off by default, that says so.
-- **In the panel, songs keep their remembered key, capo, tuning and shapes, but not the column split**: the panel is too narrow for columns.
+- **In the panel, songs keep their remembered key, capo, tuning and shapes.** The column split follows the site: a narrow panel has no columns; a panel widened enough for Cifra Club's desktop layout gets the remembered split, as a tab does.
 - **BREAKING (promise, not code): "Nothing leaves the browser" gets one opt-in exception.** `AGENTS.md`, `openspec/config.yaml`, the README, the store listing and the store's privacy answers all state that nothing is sent and that the extension runs only on Cifra Club. They must be updated in the same release.
 
 ## Capabilities

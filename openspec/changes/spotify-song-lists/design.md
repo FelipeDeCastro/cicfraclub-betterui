@@ -27,6 +27,10 @@ Observed on the live sites (2026-12-20, signed out, desktop Chrome engine):
 
 - **Signed in inside the panel** (task 1.3, 2026-12-20, Felipe's Chrome on macOS, signed in as a subscriber): a throwaway extension with the same Cifra Club host access and `sidePanel` permission framed a song page in its side panel. The page showed Felipe signed in ("Entrar" absent, avatar shown) and as a subscriber (`html[data-sponsor]` set); it saw the login cookies (`jwt`, `login`, `verified`, `valid_session`) and `document.hasStorageAccess()` was `true`. The same with "Block third-party cookies" on. This fits Chrome treating a frame in an extension page as first-party when the extension has access to that site.
 
+- **Cookies the page writes inside the panel** (2026-12-20, same probe, Felipe signed in): the frame keeps a cookie written with `SameSite=None; Secure` but not one written without SameSite (Chrome's default, Lax); `localStorage` is shared with normal tabs (186 keys, recent songs present). Cifra Club remembers that it has shown a modal in such Lax cookies, written from script: `@cifra/appSheet` (the narrow-layout "Mais praticidade no app do Cifra Club" sheet, 1 day) and `campaign-modal-opened` (the "Metas 2027" campaign modal, "Fazer upgrade" to Academy for PRO subscribers, several days). In the panel neither sticks, so both modals open on every page load.
+
+- **A wide panel gets the desktop layout** (2026-12-20, same-origin frames in the built-in browser, signed out): below about 970 px (960 narrow, 980 desktop) the song page has the narrow layout; from there up it has the sidebar with `#full-screen` ("Dividir em colunas") and `#key`, as in a tab. The site switches live when the frame is resized, without a reload. Chrome's side panel can be dragged that wide: Felipe saw "Dividir em colunas" in the probe's panel. No maximum width is documented. Today's content script would treat such a panel as a song page and apply the split as soon as the sidebar appears.
+
 **Not verified yet:** podcast episode rows (spec: no icon), and the extension itself on the live sites (task 7.3).
 
 ## Goals / Non-Goals
@@ -74,11 +78,16 @@ Observed on the live sites (2026-12-20, signed out, desktop Chrome engine):
   - top-level page: as today;
   - framed, with `location.ancestorOrigins[0]` equal to this extension's origin: panel mode;
   - framed anywhere else: do nothing.
-- **Panel mode:** key, capo, tuning and shapes are learned and applied. The split is neither applied nor learned, and the news card never shows.
-- **Song page check:** panel mode can't use `isSongPage()` (it needs `#full-screen`). It recognises a song page by the chords and the header's key line.
+- **Panel mode goes by the layout the site shows** (Felipe, 2026-12-20). A wide panel gets the desktop layout and can switch while the user resizes it (Context), so the mode is checked again on every page change, not once:
+  - **desktop layout** (from about 970 px): everything as in a tab, the split included: applied, and learned from the sidebar's menu;
+  - **narrow layout:** key, capo, tuning and shapes through the narrow hooks below; the site offers no columns there, so the split is neither applied nor learned.
+  - The news card never shows in either.
+- **Song page check:** in the desktop layout `isSongPage()` as today; in the narrow one (no `#full-screen`), the chords and the header's key line.
 - **Applying key, capo and tuning (settled in task 1.2):** extend `page-bridge.js` to set all three through the site's router in one `replace`, as it already does for the key. No menu is opened, so nothing has to be hidden while it works. Building the address in the panel instead was ruled out: the settings are stored per instrument, and only the page knows its instrument.
 - **Learning key, capo and tuning:** from the URL change that follows a trusted click in the narrow controls: the key menu in `nav[data-chord-tools] [data-menu-tools]`, and "Aplicar" in a capo or tuning list in `#song-sheet-root`. `keyControlOf` and `isKeyMenuOpen` only know `#chord-tools-root` today, so they gain the narrow hooks.
 - **Chord shapes:** applied with the narrow picker: tap the chord's name, step until the sheet's `data-mount` is the remembered one (at most "M" steps), close the sheet; hidden while it works, like the desktop picker. Learned when the user closes that sheet on a shape other than the first. This is a second driver next to `shapes.js`'s desktop one, behind the same store.
+- **Cookies the page writes** (Felipe, 2026-12-20): in the panel the frame drops cookies written without SameSite (Context), so the site forgets that it has shown a modal and shows it on every page. In panel frames only, a page-world script registered at `document_start` wraps `document.cookie`'s setter and adds `SameSite=None; Secure` to a cookie written without SameSite. The site's own memory then works as in a tab (the "Metas 2027" modal every few days). Cookies set by Cifra Club's server, sign-in included, are not touched; top-level pages and other sites' frames are not touched. Trade-off: those script-written flags become SameSite=None in the user's cookie jar, so they also travel with requests other sites make to Cifra Club.
+- **"Mais praticidade no app do Cifra Club" sheet** (Felipe, 2026-12-20): closed straight away in panel frames, the way a user would; it offers a phone app on a computer. The sheet has no close button (`showCloseButton: false`), so how to close it (Escape or a tap outside) and how to recognise it are settled against a captured fixture in task 5.4. Only this sheet: other modals and banners stay as the site shows them.
 - **Fallback:** if any of these hooks is missing, that setting is left as the site renders it and stays remembered ("Fail quietly").
 
 ### D7. Icon and list navigation
@@ -107,6 +116,7 @@ Observed on the live sites (2026-12-20, signed out, desktop Chrome engine):
 - **[Store review: new hosts, single purpose]** → Describe it as another way to open Cifra Club songs. Expect a slower review.
 - **[Cookies in the iframe]** → Checked in task 1.3: a subscriber stays signed in inside the panel, also with third-party cookies blocked, as long as the extension holds access to the Cifra Club hosts (it always does: they are required). If Chrome changes this, "Open in tab" is the way round it.
 - **[`all_frames` reaches pages that embed Cifra Club]** → D6's origin check; tested.
+- **[The cookie hook changes how the site's own cookies behave]** → Panel frames only, only cookies written from script without SameSite, never server-set ones. If Cifra Club starts setting SameSite itself the hook does nothing. Tested on top-level pages and other sites' frames.
 
 ## Migration Plan
 
