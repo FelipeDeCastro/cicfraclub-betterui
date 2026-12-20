@@ -8,7 +8,7 @@ export const REVIEWS_URL = 'https://chromewebstore.google.com/detail/cifraclub-b
 export const SOURCE_URL = 'https://github.com/FelipeDeCastro/cicfraclub-betterui';
 
 /** Message-key prefix of each feature's section. @type {Record<import('./release-notes.js').Feature, string>} */
-const SECTION = { columns: 'whatsNewColumns', shapes: 'whatsNewShapes', key: 'whatsNewKey' };
+const SECTION = { spotify: 'whatsNewSpotify' };
 const MAX_STEPS = 3;
 
 /**
@@ -47,7 +47,7 @@ export function renderWhatsNew({ root, t, store, iconUrl }) {
   const sections = NEWS.features.map((feature) => {
     const key = SECTION[feature];
     const steps = Array.from({ length: MAX_STEPS }, (_, i) => t(`${key}Step${i + 1}`)).filter(Boolean);
-    return h('section', { class: 'feature', 'data-feature': feature, 'aria-labelledby': `feature-${feature}` }, [
+    return h('section', { class: 'feature', id: feature, 'data-feature': feature, 'aria-labelledby': `feature-${feature}` }, [
       h('div', { class: 'feature__text' }, [
         h('h2', { id: `feature-${feature}` }, [t(`${key}Title`)]),
         h('p', {}, [t(`${key}Text`)]),
@@ -67,5 +67,8 @@ export function renderWhatsNew({ root, t, store, iconUrl }) {
   ]);
 
   root.replaceChildren(header, ...sections, footer);
+  // "Experimentar agora" opens the page at a feature (whats-new.html#spotify); the sections exist only now.
+  const target = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  target?.scrollIntoView?.();
   store.markSeen().catch(() => {}); // opening the page counts as seeing the news (design D3)
 }

@@ -39,11 +39,21 @@ cifraclub.com.br and cifraclub.com, with the same choice on both. Your choice fo
 CIFRA CLUB'S AD FOR COLUMNS
 Without a subscription, Cifra Club asks for a short ad before it splits a song into columns; after one ad it is unlocked for 24 hours. The extension never brings that prompt up itself: it applies columns when Cifra Club lets them through (for subscribers and during those 24 hours). Otherwise songs open in one column, and the toolbar button explains why. It never skips or hides the ad.
 
+CHORDS ON SPOTIFY (OPTIONAL)
+• In the toolbar button, "Cifras no Spotify" (Chords on Spotify) → "Ativar" (Turn on). Chrome asks for access to Spotify.
+• In Spotify's lists (open.spotify.com: playlists, albums, artists, radios, search and the queue), every song gets a chord icon. Tap it and the chords open beside it, in Chrome's side panel, without playing the song and with your key, capo, tuning and chord shapes.
+• The panel's controls sit among Cifra Club's own. Its arrows open the previous or next song of the list; so do the "," and "." keys, in the panel and on Spotify. "Seguir o que está tocando" (follow what's playing) keeps up with the song Spotify plays.
+• On Cifra Club, "," and "." also move through your own Cifra Club lists.
+• When Cifra Club has more than one version, or only another artist's, the panel says so and lets you pick. "Abrir em nova aba" opens the chords in a tab.
+• "Mostrar quais músicas têm cifra" (show which songs have chords) marks them in the list. Off by default, because it searches every song on screen.
+• "Desativar" (Turn off) gives the access back and removes the icons.
+
 FULL SCREEN
 Browsers only go full screen on your own click. So when "Dividir em tela cheia" is remembered, the extension splits the song in the normal window; one click in the site's menu takes it full screen.
 
 PRIVACY
-The extension stores only your column choice, the key, capo, tuning and chord shapes you picked per song, whether it is on, and whether you have seen what's new. It collects no data, sends nothing anywhere and runs only on Cifra Club pages. To know whether Cifra Club will let columns through, it checks the site's subscriber flag and its 24-hour ad-pass cookie on the page, and keeps neither.
+The extension stores only your column choice, the key, capo, tuning and chord shapes you picked per song, whether it is on, whether you have seen what's new, and the "Chords on Spotify" settings. It collects no data. To know whether Cifra Club will let columns through, it checks the site's subscriber flag and its 24-hour ad-pass cookie on the page, and keeps neither.
+Without "Chords on Spotify" it sends nothing and runs only on Cifra Club pages. Once on, it also runs on open.spotify.com and sends Cifra Club's search, without cookies, the title and artist of the song you ask for (its icon, the arrows, or following what's playing), and of every song on screen only if "Show which songs have chords" is on too. Nothing from your Spotify account is read or sent, and results are kept only until you close Chrome.
 
 SUPPORT
 This extension is 100% free. If it helps you play, you can optionally buy the author a coffee via PIX (Brazil) right from the extension's toolbar button (QR code and copy-paste code, open or suggested amounts).
@@ -52,13 +62,8 @@ Made by Felipe Castro: https://www.linkedin.com/in/felipepvc/
 
 Unofficial extension, not affiliated with Cifra Club. Open source: https://github.com/FelipeDeCastro/cicfraclub-betterui
 
-WHAT'S NEW IN 2.2
-Cifra Club has a new design and version 1's changes (print-view layout, hiding composer, logo and key) are no longer needed. 2.2 is a new extension:
-• Remembers the column split on every song.
-• Remembers your chord shapes per song, also on its Simplificada version and from your list.
-• Remembers the key, capo and tuning of each song, per version and instrument.
-• In the toolbar button, "Ajustes por música" (song settings) shows on how many songs something is remembered, and "Esquecer ajustes" clears it all.
-It now also works on cifraclub.com, so Chrome may ask you to accept that site once. After the update, the extension shows what's new once, in its button and on the first song you open.
+WHAT'S NEW IN 2.3
+• Chords on Spotify: open the chords of any song in Spotify's lists in Chrome's side panel, with your settings. Off by default; turn it on from the extension's button. Nothing changes if you don't, and the update asks for no new permission.
 
 ## Category
 Tools
@@ -70,8 +75,12 @@ English
 Same as the Portuguese listing (the site's interface is in Portuguese).
 
 ## Privacy practices
-- **Single purpose:** remember how the user likes to see Cifra Club songs (column split, key, capo, tuning and chord shapes) and apply those choices every time.
-- **`storage` justification:** keep the column choice (mode, height, width), the key, capo, tuning and chord shapes picked per song, the on/off switch, and whether the release news was seen (local only).
-- **Host access justification (cifraclub.com.br, cifraclub.com):** read the choices made in the site's controls ("Dividir em colunas", "Tom", "Capotraste", "Afinação", "Variar") and re-apply them on each song.
+The dashboard's privacy tab is filled in once; the Portuguese listing has the same answers and the list of what to change by hand for 2.3.
+- **Single purpose:** open and show Cifra Club songs the way the user likes: remember the column split, key, capo, tuning and chord shapes and apply them every time, also on songs opened from Spotify's lists, in the side panel.
+- **`storage` justification:** keep the column choice (mode, height, width), the key, capo, tuning and chord shapes picked per song, the on/off switch, whether the release news was seen and the "Chords on Spotify" settings (local only), and, per session, search results, cleared when Chrome closes.
+- **`sidePanel` justification:** show the chords of the song picked on Spotify in Chrome's side panel. The panel exists only for users who turned "Chords on Spotify" on.
+- **`scripting` justification:** add the chord icons to open.spotify.com only after the user turns "Chords on Spotify" on and grants access, and remove them when they turn it off.
+- **Host access justification (cifraclub.com.br, cifraclub.com):** read the choices made in the site's controls ("Dividir em colunas", "Tom", "Capotraste", "Afinação", "Variar") and re-apply them on each song, also inside the side panel.
+- **Optional host access justification (open.spotify.com):** asked for only when the user turns "Chords on Spotify" on, to add the chord icon to each song in its lists. The title and artist of the song asked for go to Cifra Club's own search, which needs no host access.
 - **Remote code:** none.
-- **Data collection:** none.
+- **Data collection:** none by the developer (there is no server). On the form: with "Chords on Spotify" on, the title and artist of the songs asked for go to Cifra Club's search (website content), only to find the chords; nothing is sold, used for ads or kept beyond the session.

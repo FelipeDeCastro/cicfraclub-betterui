@@ -4,13 +4,16 @@ context: |
   Project: Cifra Club Better UI (Chrome extension, Manifest V3)
   Purpose: remember the song-page display settings cifraclub.com.br forgets between songs
     ("Dividir em colunas"; per song, key, capo, tuning and chord shapes) and apply them on every song page.
+    Optionally ("Cifras no Spotify", off by default), open a song's chords from Spotify web player lists in
+    Chrome's side panel.
   Stack:
     - Plain JavaScript type-checked with // @ts-check and tsc --noEmit; no bundler, no runtime dependencies
     - extension/ is exactly what ships; scripts/build.mjs builds dist/<dev|test|prod>/
     - chrome.storage.sync for preferences; no servers, no analytics
     - Vitest + jsdom against fixtures captured from the live site (test/fixtures/)
   Principles:
-    - Zero running cost; nothing leaves the browser
+    - Zero running cost; nothing leaves the browser, except, with "Cifras no Spotify" on, the title and artists of
+      the songs the user asks for, sent to Cifra Club's search
     - Follow the site's own controls, never restyle or hide what the user didn't ask about
     - Fail quietly when the site's markup changes
     - Three-tier environment strategy: Production (main), Test (test), Dev (dev)

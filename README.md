@@ -1,6 +1,6 @@
 # Cifra Club Better UI
 
-A Chrome extension that remembers how you like to read songs on [Cifra Club](https://www.cifraclub.com.br) and puts it back on every song: the column split, and the key, capo, tuning and chord shapes you pick per song.
+A Chrome extension that remembers how you like to read songs on [Cifra Club](https://www.cifraclub.com.br) and puts it back on every song: the column split, and the key, capo, tuning and chord shapes you pick per song. If you like, it also opens a song's chords straight from Spotify's lists, in Chrome's side panel.
 
 ![Every song opens in columns, with the extension's popup showing what it remembers](store/screenshot-2-todas.png)
 
@@ -46,6 +46,20 @@ To change it, pick another option in the same menu. **Não dividir** or **Restau
 - **To forget a shape,** apply the default one again: it's the first shape **Variar** offers. **Restaurar** in the picker followed by **Aplicar** does the same.
 - **Up to 400 songs are kept** in your Chrome profile, counting songs with a remembered key, capo, tuning or shape together. When more room is needed, the songs used longest ago are forgotten first.
 
+## Chords from Spotify (optional)
+
+Off until you turn it on. In the toolbar button, **Cifras no Spotify** → **Ativar**; Chrome then asks for access to Spotify.
+
+1. Open a playlist, album, artist, radio, search results or the queue on [open.spotify.com](https://open.spotify.com).
+2. Tap the chord icon next to a song. Its Cifra Club page opens in Chrome's side panel, without playing the song, with your remembered key, capo, tuning and chord shapes.
+
+- **The panel's controls** sit among Cifra Club's own: in the sidebar of a wide panel, in the bottom bar and **Opções** of a narrow one. Its arrows (at the bottom, like the ones Cifra Club shows in its lists) open the previous or next song of that Spotify list. **Seguir o que está tocando** moves the panel along with the song Spotify plays.
+- **Keys:** **,** opens the previous song and **.** the next, in the panel and on Spotify (where they open the panel if it's closed). On a Cifra Club song opened from one of your Cifra Club lists, they press the site's own previous and next, with or without the Spotify feature.
+- **Other results:** when Cifra Club has several versions, or the song only by another artist, the panel says so and lets you pick (**Versões**). **Abrir em nova aba** opens the page in a tab.
+- **Columns** follow Cifra Club's layout: a narrow panel has none; widen the panel past about 970 px and your split applies as in a tab.
+- **Mostrar quais músicas têm cifra** marks, in the list, which songs have chords on Cifra Club and which don't. Off by default, because it searches every song that stays on screen (see Privacy).
+- **Desativar** gives the access back; the icons go away. The pause switch hides them too.
+
 ## The toolbar button
 
 It shows what is remembered, in the site's own words. It also has:
@@ -58,7 +72,17 @@ After an update that brings something new, the button shows a **Novo** badge unt
 
 ## Privacy
 
-The extension stores only your column choice, your key, capo, tuning and chord shapes per song and its on/off switch, in your Chrome profile (synced to your other computers when Chrome sync is on), plus whether you've seen what's new, on this computer only. It collects nothing, sends nothing, and runs only on Cifra Club pages. To know whether Cifra Club will let columns through, it checks two things on the page, the site's subscriber flag and its 24-hour ad-pass cookie, and keeps neither. Permissions: `storage` and the two Cifra Club sites.
+The extension stores only your column choice, your key, capo, tuning and chord shapes per song and its on/off switch, in your Chrome profile (synced to your other computers when Chrome sync is on), plus whether you've seen what's new and the Spotify settings, on this computer only. It collects nothing. To know whether Cifra Club will let columns through, it checks two things on the page, the site's subscriber flag and its 24-hour ad-pass cookie, and keeps neither.
+
+By default it sends nothing and runs only on Cifra Club pages. **Chords from Spotify** is the one exception, and only once you turn it on:
+
+- It then runs on open.spotify.com too, to add the icons.
+- When you ask for a song (its icon, the panel's arrows, or "follow what's playing"), that song's title and artist names go to Cifra Club's search, without cookies. Nothing else: no Spotify ID, list name or account data.
+- With **Mostrar quais músicas têm cifra** also on, the title and artists of every song that stays on screen for a moment are searched.
+- Search results are kept only until Chrome closes, so no listening history is stored.
+- In the side panel, cookies Cifra Club writes to remember a message it showed ("don't show again") are marked so the panel keeps them, as a tab does.
+
+Permissions: `storage`, `sidePanel`, `scripting` and the two Cifra Club sites; Spotify and Cifra Club's search are asked for only when you turn the feature on.
 
 ## How it works
 
@@ -66,9 +90,10 @@ The extension stores only your column choice, your key, capo, tuning and chord s
 - On every song page (a fresh load or an in-site song change), it uses those controls out of sight: it picks your split, sets height and width, then tuning, key and capo, applies your chord shapes, and closes the menus again.
 - During a song change it keeps the song hidden from its first frame until all of that is done, then fades it in. It holds the sidebar where it was through the site's brief one-column layout.
 - It never acts while you are using the site's menu or picker yourself.
-- Everything that depends on Cifra Club's markup is in [`extension/src/site.js`](extension/src/site.js). When the site changes, that file and [`test/fixtures/song-page.html`](test/fixtures/song-page.html) are what to update. If the controls can't be found, the page is left as the site rendered it.
+- In Chrome's side panel the page is framed by the extension: it works the same, and in Cifra Club's narrow layout it uses the narrow controls (the floating bar and its sheets) instead of the sidebar. It closes the "Mais praticidade no app do Cifra Club" sheet, which offers a phone app.
+- Everything that depends on Cifra Club's markup is in [`extension/src/site.js`](extension/src/site.js), and on Spotify's in [`extension/src/spotify-page.js`](extension/src/spotify-page.js). When a site changes, that file and its fixtures in [`test/fixtures/`](test/fixtures/) are what to update. If the controls can't be found, the page is left as the site rendered it.
 
-The behavior is specified in [`openspec/`](openspec/) (specs `song-display-memory`, `song-key-memory` and `chord-shape-memory`).
+The behavior is specified in [`openspec/`](openspec/) (specs `song-display-memory`, `song-key-memory`, `chord-shape-memory` and `spotify-song-lists`).
 
 ## Develop
 

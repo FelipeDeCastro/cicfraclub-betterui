@@ -1,0 +1,40 @@
+/* Chord icons in Spotify's lists (spotify-song-lists D7). Only our own elements and the title cell that holds one are
+   styled; the cell gets room at its end so the icon never covers Spotify's text or controls. */
+.cbu-cell { position: relative; padding-inline-end: 40px !important; }
+.cbu-chords {
+  position: absolute; inset-inline-end: 4px; top: 50%; transform: translateY(-50%); z-index: 1;
+  display: grid; place-items: center; width: 32px; height: 32px; padding: 0; margin: 0;
+  border: 0; border-radius: 50%; background: transparent; color: #b3b3b3; cursor: pointer;
+}
+.cbu-chords svg { display: block; overflow: visible; }
+.cbu-chords path { fill: none; stroke: currentColor; stroke-width: 1; stroke-linecap: round; }
+.cbu-chords .cbu-dot { fill: currentColor; }
+.cbu-chords .cbu-mark { stroke-width: 1.6; }
+.cbu-chords:hover { background: rgb(255 255 255 / 0.1); color: #fff; }
+.cbu-chords:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+/* States: the glyph's shape and the button's name say it; colour only adds to it. */
+.cbu-chords[data-state="match"] { color: #ff8a33; }
+.cbu-chords[data-state="none"] { opacity: 0.5; }
+.cbu-chords[aria-current="true"] { background: #ff8a33; color: #000; opacity: 1; }
+/* In the now-playing bar, just before the lyrics button, styled like Spotify's own controls there (read live on
+   2026-12-20): 70% white, white on hover, no background or scale; the song open in the panel shows like an active
+   control, coloured with a 4 px dot under it (Spotify's green and the queue's dot; ours in orange). */
+.cbu-chords.cbu-chords--bar {
+  position: relative; inset: auto; transform: none; flex: 0 0 auto; border-radius: 9999px;
+  color: #ffffffb3; transition: color 0.15s cubic-bezier(0.3, 0, 0, 1);
+}
+.cbu-chords.cbu-chords--bar:hover, .cbu-chords.cbu-chords--bar:focus-visible {
+  color: #fff; background: transparent;
+}
+.cbu-chords.cbu-chords--bar:hover:active { color: #ffffffb3; }
+/* The glyph at the weight of Spotify's 16 px icons. */
+.cbu-chords.cbu-chords--bar svg { transform: scale(1.2); }
+.cbu-chords.cbu-chords--bar path { stroke-width: 1.25; }
+.cbu-chords.cbu-chords--bar[aria-current="true"] {
+  background: transparent; color: #ff8a33;
+}
+.cbu-chords.cbu-chords--bar[aria-current="true"]:hover { color: #ffa45c; }
+.cbu-chords.cbu-chords--bar[aria-current="true"]::after {
+  content: ""; position: absolute; width: 4px; height: 4px; bottom: 0; left: 50%; transform: translateX(-50%);
+  border-radius: 50%; background: currentColor;
+}

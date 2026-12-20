@@ -1,0 +1,19 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><link rel="stylesheet" href="screenshot.css">
+<style>
+  .split { position: absolute; left: 0; top: 132px; width: 1280px; height: 668px; display: flex; }
+  .list { width: 900px; height: 668px; overflow: hidden; position: relative; }
+  .list img { position: absolute; left: 0; top: 0; width: 900px; }
+  .panel { width: 380px; height: 668px; overflow: hidden; border-left: 1px solid #333; }
+</style></head><body>
+  <div class="band"><img src="icon.svg" alt=""><div><h1>Cifras do Spotify, ao lado</h1><p>Toque no ícone de uma música e a cifra abre no painel do Chrome, com os seus ajustes.</p></div></div>
+  <!-- Captures: the extension's list code on a public Spotify playlist (signed out, cookies refused, 1100x1000, shown at 900 px wide), and its side panel
+       page (Dev build, 380x668, 1x) framing the real Cifra Club song, scrolled to its chords (the site's offer closed), with the
+       panel's controls in the page's narrow bar,
+       both in headless Chrome (2026-12-20). -->
+  <div class="split">
+    <div class="list"><img src="captures/spotify-list.png" alt=""></div>
+    <div class="panel"><img src="captures/spotify-panel.png" alt=""></div>
+  </div>
+  <!-- The icon of the song open in the panel -->
+  <div class="ring" style="left: 534px; top: 723px; width: 40px; height: 40px; border-radius: 50%;"></div>
+</body></html>

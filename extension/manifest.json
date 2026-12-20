@@ -23,9 +23,37 @@
     "type": "module"
   },
   "permissions": [
-    "storage"
+    "storage",
+    "sidePanel",
+    "scripting"
+  ],
+  "optional_host_permissions": [
+    "https://open.spotify.com/*"
   ],
   "content_scripts": [
+    {
+      "matches": [
+        "https://www.cifraclub.com.br/*",
+        "https://www.cifraclub.com/*"
+      ],
+      "js": [
+        "frame-mark.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true
+    },
+    {
+      "matches": [
+        "https://www.cifraclub.com.br/*",
+        "https://www.cifraclub.com/*"
+      ],
+      "js": [
+        "panel-cookies.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    },
     {
       "matches": [
         "https://www.cifraclub.com.br/*",
@@ -37,7 +65,8 @@
       "css": [
         "content.css"
       ],
-      "run_at": "document_idle"
+      "run_at": "document_idle",
+      "all_frames": true
     },
     {
       "matches": [
@@ -48,7 +77,8 @@
         "page-bridge.js"
       ],
       "run_at": "document_idle",
-      "world": "MAIN"
+      "world": "MAIN",
+      "all_frames": true
     }
   ],
   "web_accessible_resources": [
@@ -58,7 +88,8 @@
       ],
       "matches": [
         "https://www.cifraclub.com.br/*",
-        "https://www.cifraclub.com/*"
+        "https://www.cifraclub.com/*",
+        "https://open.spotify.com/*"
       ]
     }
   ]

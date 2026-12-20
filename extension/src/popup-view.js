@@ -1,11 +1,23 @@
 // @ts-check
 // The toolbar popup: what is remembered, in the site's own words; pause; forget (spec "Popup").
 // While news is unseen, a card at the top says what's new (release-notes, spec "Card in the popup").
+// Chords on Spotify: turned on and off with Chrome's optional access (spotify-song-lists D1, D9).
 import { FEATURE_LINE, NEWS, displayVersion } from './release-notes.js';
 import { credit } from './author.js';
 import { createPixSupport } from './pix-widget.js';
 
 /** @typedef {(key: string, subs?: string | string[]) => string} Translate */
+/**
+ * @typedef {{
+ *   hasAccess: () => Promise<boolean>,
+ *   request: () => Promise<boolean>,
+ *   remove: () => Promise<boolean>,
+ *   onAccessChange: (listener: (on: boolean) => void) => void,
+ *   getMark: () => Promise<boolean>,
+ *   setMark: (on: boolean) => Promise<void>,
+ * }} SpotifyAccess
+ * request must open Chrome's prompt synchronously: it is called first thing in the click handler.
+ */
 
 const SPLIT_MESSAGE = { none: 'popupSplitNone', normal: 'popupSplitNormal', fullscreen: 'popupSplitFullscreen' };
 
@@ -27,10 +39,11 @@ function h(tag, attrs = {}, children = []) {
  *   shapes?: import('./shapes-store.js').ShapesStore,
  *   news?: { store: import('./news-store.js').NewsStore, openPage: () => void },
  *   splitStatus?: () => Promise<string | undefined>,
+ *   spotify?: SpotifyAccess,
  * }} options
  * splitStatus: asks the active tab whether the site holds the split back (respect-split-ad-gate, design D6).
  */
-export function mountPopup({ root, prefs, t, iconUrl, shapes, news, splitStatus }) {
+export function mountPopup({ root, prefs, t, iconUrl, shapes, news, splitStatus, spotify }) {
   let justForgot = false;
   let heldBack = false;
   const pixSupport = createPixSupport(document, t);
@@ -58,6 +71,16 @@ export function mountPopup({ root, prefs, t, iconUrl, shapes, news, splitStatus 
     if (!unseenNews) return;
     render();
     await news?.store.clearBadge(); // opening the popup clears the badge (spec "Badge until the popup is opened")
+  };
+
+  /** @type {boolean | null} whether Spotify lists are on, i.e. access is granted (null while reading) */
+  let spotifyOn = null;
+  let spotifyMark = false;
+  const loadSpotify = async () => {
+    if (!spotify) return;
+    spotify.onAccessChange((on) => { spotifyOn = on; render(); });
+    [spotifyOn, spotifyMark] = await Promise.all([spotify.hasAccess(), spotify.getMark()]);
+    render();
   };
 
   /** The news card (release-notes, design D3). */
@@ -107,6 +130,46 @@ export function mountPopup({ root, prefs, t, iconUrl, shapes, news, splitStatus 
     return h('section', { class: 'card' + (prefs.current.enabled ? '' : ' is-muted') }, children);
   }
 
+  /** Chords on Spotify (spotify-song-lists D9): what it does and sends, then on and off. */
+  function spotifySection() {
+    if (!spotify || spotifyOn === null) return null;
+    const access = spotify;
+    /** @type {(Node | null)[]} */
+    const children = [h('h2', { class: 'card__label', id: 'spotify-title' }, [t('popupSpotifyTitle')])];
+    if (!spotifyOn) {
+      const turnOn = h('button', { class: 'button button--primary', type: 'button' }, [t('popupSpotifyTurnOn')]);
+      // Chrome only shows its prompt from the click itself: nothing may be awaited before request().
+      // The popup may close when the prompt opens; the background and onAccessChange do the rest.
+      turnOn.addEventListener('click', () => { access.request().catch(() => {}); });
+      children.push(
+        h('p', { class: 'card__text' }, [t('popupSpotifyWhat')]),
+        h('p', { class: 'card__text' }, [t('popupSpotifySends')]),
+        h('div', { class: 'card__actions' }, [turnOn]),
+        h('p', { class: 'card__note' }, [t('popupSpotifyPrompt')]),
+      );
+    } else {
+      const mark = h('button', {
+        class: 'switch switch--row', type: 'button', role: 'switch',
+        'aria-checked': String(spotifyMark), 'aria-label': t('popupSpotifyMark'),
+      }, [h('span', { class: 'switch__track', 'aria-hidden': 'true' }, [h('span', { class: 'switch__thumb' })]),
+        h('span', { class: 'switch__text' }, [t('popupSpotifyMark')])]);
+      mark.addEventListener('click', async () => {
+        spotifyMark = !spotifyMark;
+        render();
+        await access.setMark(spotifyMark);
+      });
+      const turnOff = h('button', { class: 'button', type: 'button' }, [t('popupSpotifyTurnOff')]);
+      turnOff.addEventListener('click', () => { access.remove().catch(() => {}); });
+      children.push(
+        h('p', { class: 'card__text' }, [t('popupSpotifyHowTo')]),
+        mark,
+        h('p', { class: 'card__note' }, [t('popupSpotifyMarkNote')]),
+        h('div', { class: 'card__actions' }, [turnOff]),
+      );
+    }
+    return h('section', { class: 'card' + (prefs.current.enabled ? '' : ' is-muted'), 'aria-labelledby': 'spotify-title', 'data-spotify': '' }, children);
+  }
+
   function render() {
     const p = prefs.current;
     const toggle = /** @type {HTMLButtonElement} */ (h('button', {
@@ -154,6 +217,7 @@ export function mountPopup({ root, prefs, t, iconUrl, shapes, news, splitStatus 
     }
 
     body.push(shapesSection());
+    body.push(spotifySection());
     body.push(pixSupport);
     body.push(credit(document, t));
     root.replaceChildren(header, ...body.filter((n) => n !== null));
@@ -164,4 +228,5 @@ export function mountPopup({ root, prefs, t, iconUrl, shapes, news, splitStatus 
   countShapes();
   loadNews();
   loadSplitStatus();
+  loadSpotify();
 }

@@ -28,6 +28,15 @@ FORMATOS DE ACORDES
 • Aplicar o formato padrão de novo faz a extensão esquecer aquele acorde. Os formatos ficam separados por instrumento.
 • Tom, capotraste, afinação e formatos guardam até 400 músicas no seu perfil do Chrome; as usadas há mais tempo são esquecidas primeiro.
 
+CIFRAS NO SPOTIFY (OPCIONAL)
+• No botão da extensão, "Cifras no Spotify" → "Ativar". O Chrome pede acesso ao Spotify.
+• Nas listas do Spotify (open.spotify.com: playlists, álbuns, artistas, rádios, busca e fila), cada música ganha um ícone de cifra. Toque nele e a cifra abre ao lado, no painel do Chrome, sem tocar a música e com o seu tom, capotraste, afinação e formatos de acordes.
+• Os controles do painel ficam junto aos do próprio Cifra Club. As setas abrem a música anterior ou a próxima da lista; as teclas "," e "." também, no painel e no Spotify. "Seguir o que está tocando" acompanha a música que o Spotify toca.
+• No Cifra Club, "," e "." também passam pelas suas listas do Cifra Club.
+• Quando o Cifra Club tem mais de uma versão, ou só a de outro artista, o painel avisa e deixa você escolher. "Abrir em nova aba" leva a cifra para uma aba.
+• "Mostrar quais músicas têm cifra" marca na lista quais músicas têm cifra. Vem desligado, porque busca cada música que aparece na tela.
+• "Desativar" devolve o acesso e tira os ícones.
+
 NO BOTÃO DA EXTENSÃO
 • Veja o que está lembrado, com os mesmos nomes do Cifra Club.
 • Pause quando quiser tocar sem colunas.
@@ -43,7 +52,8 @@ TELA CHEIA
 O navegador só entra em tela cheia com um clique seu. Por isso, quando "Dividir em tela cheia" está lembrado, a extensão divide a música na tela normal; um clique no menu do site leva para a tela cheia.
 
 PRIVACIDADE
-A extensão só guarda a sua escolha de colunas, o tom, o capotraste, a afinação e os formatos de acordes que você escolheu por música, se ela está ligada e se você já viu as novidades. Não coleta dados, não envia nada para lugar nenhum e só roda nas páginas do Cifra Club. Para saber se o Cifra Club libera as colunas, ela confere na página o aviso de assinante do site e o cookie do anúncio de 24 horas, sem guardar nenhum dos dois.
+A extensão só guarda a sua escolha de colunas, o tom, o capotraste, a afinação e os formatos de acordes que você escolheu por música, se ela está ligada, se você já viu as novidades e os ajustes de "Cifras no Spotify". Não coleta dados. Para saber se o Cifra Club libera as colunas, ela confere na página o aviso de assinante do site e o cookie do anúncio de 24 horas, sem guardar nenhum dos dois.
+Sem "Cifras no Spotify", não envia nada e só roda nas páginas do Cifra Club. Ligado, roda também no open.spotify.com e envia à busca do Cifra Club, sem cookies, o título e o artista da música que você pede (pelo ícone, pelas setas ou ao seguir o que está tocando), e de cada música na tela só se "Mostrar quais músicas têm cifra" também estiver ligado. Nada da sua conta do Spotify é lido ou enviado, e os resultados só ficam guardados até você fechar o Chrome.
 
 APOIE
 A extensão é 100% gratuita. Se ela ajuda a tocar, você pode pagar um café opcional via PIX direto pelo botão da extensão (QR Code e Copia e Cola, valor livre ou sugerido).
@@ -52,13 +62,8 @@ Feito por Felipe Castro: https://www.linkedin.com/in/felipepvc/
 
 Extensão não oficial, sem ligação com o Cifra Club. Código aberto: https://github.com/FelipeDeCastro/cicfraclub-betterui
 
-NOVIDADES NA 2.2
-O Cifra Club ganhou um visual novo e as mudanças da versão 1 (layout da página de impressão, ocultar compositor, logo e tom) não são mais necessárias. A 2.2 é uma extensão nova:
-• Lembra a divisão em colunas em todas as músicas.
-• Lembra os seus formatos de acordes por música, inclusive na versão Simplificada e pela sua lista.
-• Lembra o tom, o capotraste e a afinação de cada cifra, por versão e instrumento.
-• No botão da extensão, "Ajustes por música" mostra em quantas músicas há algo lembrado, e "Esquecer ajustes" apaga tudo.
-Ela também passa a funcionar no cifraclub.com, por isso o Chrome pode pedir que você aceite esse site uma vez. Depois da atualização, a extensão mostra as novidades uma vez, no botão dela e na primeira música que você abrir.
+NOVIDADES NA 2.3
+• Cifras no Spotify: abra a cifra de qualquer música das listas do Spotify no painel do Chrome, com os seus ajustes. Vem desligado; ative no botão da extensão. Nada muda para quem não ativar, e a atualização não pede nenhuma permissão nova.
 
 ## Categoria
 Ferramentas (Tools)
@@ -68,12 +73,21 @@ Português (Brasil)
 
 ## Imagens
 - Ícone: `extension/icons/icon-128.png`
-- Capturas de tela (1280×800): `store/screenshot-1-escolha.png`, `store/screenshot-2-todas.png`, `store/screenshot-3-formatos.png`
+- Capturas de tela (1280×800): `store/screenshot-1-escolha.png`, `store/screenshot-2-todas.png`, `store/screenshot-3-formatos.png`, `store/screenshot-4-spotify.png`
 - Bloco promocional pequeno (440×280): `store/promo-small-440x280.png`
 
 ## Práticas de privacidade (aba "Privacidade")
-- **Finalidade única:** lembrar como o usuário prefere ver as cifras do Cifra Club (divisão em colunas, tom, capotraste, afinação e formatos de acordes) e aplicar essas escolhas sempre.
-- **Justificativa de `storage`:** guardar a escolha de colunas (modo, altura e largura), o tom, o capotraste, a afinação e os formatos de acordes escolhidos por música, o botão liga/desliga e se as novidades da versão já foram vistas (só neste computador).
-- **Justificativa de acesso aos sites (cifraclub.com.br, cifraclub.com):** ler as escolhas feitas nos controles do site ("Dividir em colunas", "Tom", "Capotraste", "Afinação", "Variar") e reaplicá-las em cada música.
+- **Finalidade única:** abrir e mostrar as cifras do Cifra Club do jeito que o usuário prefere: lembrar a divisão em colunas, o tom, o capotraste, a afinação e os formatos de acordes e aplicar essas escolhas sempre, inclusive nas cifras abertas a partir das listas do Spotify, no painel lateral.
+- **Justificativa de `storage`:** guardar a escolha de colunas (modo, altura e largura), o tom, o capotraste, a afinação e os formatos de acordes escolhidos por música, o botão liga/desliga, se as novidades da versão já foram vistas e os ajustes de "Cifras no Spotify" (só neste computador), e por sessão os resultados da busca, apagados ao fechar o Chrome.
+- **Justificativa de `sidePanel`:** mostrar no painel lateral do Chrome a cifra da música escolhida no Spotify. O painel só existe para quem ativou "Cifras no Spotify".
+- **Justificativa de `scripting`:** pôr os ícones de cifra no open.spotify.com só depois que o usuário ativa "Cifras no Spotify" e concede o acesso, e tirá-los quando ele desativa.
+- **Justificativa de acesso aos sites (cifraclub.com.br, cifraclub.com):** ler as escolhas feitas nos controles do site ("Dividir em colunas", "Tom", "Capotraste", "Afinação", "Variar") e reaplicá-las em cada música, também dentro do painel lateral.
+- **Justificativa de acesso opcional (open.spotify.com):** pedido só quando o usuário ativa "Cifras no Spotify", para pôr o ícone de cifra em cada música das listas. O título e o artista da música pedida vão para a busca do próprio Cifra Club, que não precisa de acesso ao site.
 - **Código remoto:** não usa.
-- **Coleta de dados:** nenhuma.
+- **Coleta de dados:** nenhuma pelo desenvolvedor (não há servidor). Para marcar no formulário: com "Cifras no Spotify" ligado, o título e o artista das músicas pedidas vão à busca do Cifra Club (conteúdo do site, "Website content"), só para encontrar a cifra; nada é vendido, usado para publicidade ou guardado além da sessão.
+
+### O que mudar à mão no painel na 2.3
+1. Aba "Privacidade": trocar a finalidade única e as justificativas pelas de cima; acrescentar `sidePanel`, `scripting` e o acesso opcional a open.spotify.com.
+2. Na coleta de dados, marcar "Conteúdo do site" (título e artista enviados à busca do Cifra Club quando o usuário pede) e confirmar as três declarações (não vende, não usa para fins alheios à finalidade única, não usa para crédito).
+3. Ficha: colar a descrição nova (seções "Cifras no Spotify", "Privacidade" e "Novidades na 2.3") e enviar a captura nova.
+4. A política de privacidade, se houver link, precisa dizer o mesmo que a seção "Privacidade".

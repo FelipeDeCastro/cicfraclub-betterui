@@ -1,6 +1,6 @@
 // @ts-check
 // The background's work (release-notes, design D2): news after an update, the badge, opening "Novidades".
-import { NEWS_KEY, OPEN_WHATS_NEW, hasNews } from './release-notes.js';
+import { NEWS, NEWS_KEY, OPEN_WHATS_NEW, hasNews } from './release-notes.js';
 
 const BADGE_COLOR = '#ff6600';
 
@@ -40,7 +40,9 @@ export function startBackground(chrome) {
     (async () => {
       const news = await readNews();
       if (news) await local.set({ [NEWS_KEY]: { ...news, seen: true } });
-      await chrome.tabs.create({ url: chrome.runtime.getURL('whats-new.html') });
+      // At a feature's section for "Experimentar agora"; only the release's own features.
+      const section = NEWS.features.find((f) => f === message.section);
+      await chrome.tabs.create({ url: chrome.runtime.getURL(section ? `whats-new.html#${section}` : 'whats-new.html') });
     })();
   });
 }

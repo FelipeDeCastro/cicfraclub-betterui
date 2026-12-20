@@ -1,0 +1,134 @@
+<!--
+  Where the side panel's controls go in Cifra Club's song page (spotify-song-lists D10), reduced to the hooks used.
+  Observed on www.cifraclub.com.br on 2026-12-20, signed in (Felipe's Chrome): the desktop layout in a tab, the
+  narrow layout in a same-origin 380 px iframe. Hashed class names are dropped (the extension never names them; it
+  clones nodes, so a clone carries whatever classes the site uses). Icons are Cifra Club's: a div[data-icon] whose
+  <i> the site's CSS masks from its sprite (sprite-main-*.svg), so changing data-icon on a clone changes the icon.
+  Icons in the sprite used here: arrowNext-fill, spotify, externalLink, checkbox, checkbox-fill, playlist.
+
+  Desktop layout (sidebar, template "desktop"):
+  - aside > ... > ul groups of li > button[id][data-anchor] > div[data-icon][data-size=24], div > p (label),
+    span (value p and/or div[data-icon=arrow][data-size=20]). Groups: "Ocultar menu" row of icon buttons, then
+    Rolagem (#autoScroll) and Dividir em colunas (#full-screen), then Diagramas, Tom (#key, with -/+), Capotraste
+    (#capo), Afinação (#tuning), and more.
+  - Collapsed ("Ocultar menu", template "desktop-collapsed"): the same rows; the site hides the labels with CSS and
+    adds div#<id>-tooltip > span (label) to each row.
+  - No floating bottom bar in this layout (Felipe).
+
+  Narrow layout (template "narrow"):
+  - nav[data-chord-tools][data-floating] [data-menu-tools] ul > li > button > div[data-icon][data-size=24] + span:
+    Tom (moreLess), Rolagem (doubleChevron-down), Mídia (playCards), Opções (data-onboarding-anchor).
+  - "Opções" opens #song-sheet-root: uls of rows shaped like the sidebar's: Imprimir…; Mídia (playCards, "Aulas,
+    backing tracks e mais"); Diagramas, Tom (#key, value + arrow), Capotraste (#capo), Afinação (#tuning); …
+
+  Cifra Club's own list arrows (a song opened from one of its lists, ?songbookId=), for the look only; the site
+  draws them only for its lists:
+  - nav[data-chord-tools][data-floating][data-list-mode]. Narrow: nav (sticky, bottom 16px, column, gap 16px)
+    > ul (row, gap 16px, 48px high) > li > button (absolute, 48x48, padding 4px, background #222, radius 16px,
+    shadow 0 0 50px rgba(0,0,0,.24), colour #f1f1f1; prev [data-prev] disabled at the first song: colour
+    rgba(255,255,255,.24)) > div (40x40, padding 8px, radius 12px) > div[data-icon=arrowNext-fill][data-size=24]
+    (24x24; the prev icon is the same one turned) and p#prevSong / p#nextSong (the neighbour's "title - artist",
+    visually clipped). Then the bar's [data-menu-tools] with an extra first item "Lista" (playlist).
+  - Desktop: nav fixed, bottom 24px, centred over the song, 56px high; button[data-prev] (56x56, same look), a
+    centre button "Lista" (musicalNoteList, neutral-clear, large), button next.
+-->
+<template data-layout="desktop">
+  <div class="mainContainer">
+    <aside data-mac="true">
+      <div><div>
+        <ul>
+          <li><button id="autoScroll" data-anchor="--scroll"><div data-icon="doubleChevron-down" data-size="24"><i data-icon-type="main"></i></div><div><p>Rolagem</p></div><span><div data-icon="arrow" data-size="20"><i data-icon-type="main"></i></div></span></button></li>
+          <li><button id="full-screen" data-anchor="--fullscreen"><div data-icon="columns" data-size="24"><i data-icon-type="main"></i></div><div><p>Dividir em colunas</p></div><span><div data-icon="arrow" data-size="20"><i data-icon-type="main"></i></div></span></button></li>
+        </ul>
+        <ul>
+          <li><button id="key" data-anchor="--key"><div data-icon="plusMinus" data-size="24"><i data-icon-type="main"></i></div><div><p>Tom</p></div><span><span aria-label="Diminuir tom">-</span><p>G</p><span aria-label="Aumentar tom">+</span></span></button></li>
+          <li><button id="capo" data-anchor="--capo"><div data-icon="capo" data-size="24"><i data-icon-type="main"></i></div><div><p>Capotraste</p></div><span><p>Sem capotraste</p><div data-icon="arrow" data-size="20"><i data-icon-type="main"></i></div></span></button></li>
+          <li><button id="tuning" data-anchor="--tuning"><div data-icon="tuning" data-size="24"><i data-icon-type="main"></i></div><div><p>Afinação</p></div><span><p>Padrão</p><div data-icon="arrow" data-size="20"><i data-icon-type="main"></i></div></span></button></li>
+        </ul>
+      </div></div>
+    </aside>
+    <article data-chord-container="true"><pre data-chord-content="true">[Intro] G  C</pre></article>
+  </div>
+</template>
+
+<template data-layout="desktop-collapsed">
+  <div class="mainContainer">
+    <aside data-mac="true">
+      <div><div>
+        <ul>
+          <li><button id="autoScroll" data-anchor="--scroll"><div data-icon="doubleChevron-down" data-size="24"><i data-icon-type="main"></i></div><div><p>Rolagem</p></div><span><div data-icon="arrow" data-size="20"><i data-icon-type="main"></i></div></span><div id="autoScroll-tooltip"><span>Rolagem</span></div></button></li>
+          <li><button id="full-screen" data-anchor="--fullscreen"><div data-icon="columns" data-size="24"><i data-icon-type="main"></i></div><div><p>Dividir em colunas</p></div><span><div data-icon="arrow" data-size="20"><i data-icon-type="main"></i></div></span><div id="full-screen-tooltip"><span>Dividir em colunas</span></div></button></li>
+        </ul>
+        <ul>
+          <li><button id="capo" data-anchor="--capo"><div data-icon="capo" data-size="24"><i data-icon-type="main"></i></div><div><p>Capotraste</p></div><span><p>Sem capotraste</p><div data-icon="arrow" data-size="20"><i data-icon-type="main"></i></div></span><div id="capo-tooltip"><span>Capotraste</span></div></button></li>
+        </ul>
+      </div></div>
+    </aside>
+    <article data-chord-container="true"><pre data-chord-content="true">[Intro] G  C</pre></article>
+  </div>
+</template>
+
+<template data-layout="narrow">
+  <div class="mainContainer">
+    <aside data-fake="sidebar-without-size"></aside>
+    <article data-chord-container="true"><pre data-chord-content="true">[Intro] G  C</pre></article>
+  </div>
+  <nav data-chord-tools="true" data-floating="true">
+    <div data-menu-tools="true">
+      <ul>
+        <li><button><div data-icon="moreLess" data-size="24"><i data-icon-type="main"></i></div><span>Tom</span></button></li>
+        <li><button><div data-icon="doubleChevron-down" data-size="24"><i data-icon-type="main"></i></div><span>Rolagem</span></button></li>
+        <li><button><div data-icon="playCards" data-size="24"><i data-icon-type="main"></i></div><span>Mídia</span></button></li>
+        <li><button data-onboarding-anchor="cifragem-options"><div data-icon="moreOptions" data-size="24"><i data-icon-type="main"></i></div><span>Opções</span></button></li>
+      </ul>
+    </div>
+  </nav>
+  <div id="song-sheet-root"></div>
+</template>
+
+<!-- What "Opções" puts in #song-sheet-root in the narrow layout. -->
+<template data-layout="narrow-options">
+  <div><div>
+    <button aria-label="Arraste para baixo para fechar"></button>
+    <div><div><div><div><h4>Opções</h4></div></div></div></div>
+    <div><div><div><div>
+      <ul>
+        <li><button><div data-icon="print" data-size="24"><i data-icon-type="main"></i></div></button></li>
+      </ul>
+      <ul>
+        <li><button><div data-icon="playCards" data-size="24"><i data-icon-type="main"></i></div><div><p>Mídia</p><span>Aulas, backing tracks e mais</span></div><div data-icon="arrow" data-size="20"><i data-icon-type="main"></i></div></button></li>
+      </ul>
+      <ul>
+        <li><button id="key" data-anchor="--key"><div data-icon="plusMinus" data-size="24"><i data-icon-type="main"></i></div><div><p>Tom</p></div><span><p>D</p><div data-icon="arrow" data-size="20"><i data-icon-type="main"></i></div></span></button></li>
+        <li><button id="capo" data-anchor="--capo"><div data-icon="capo" data-size="24"><i data-icon-type="main"></i></div><div><p>Capotraste</p></div><span><p>Sem capotraste</p><div data-icon="arrow" data-size="20"><i data-icon-type="main"></i></div></span></button></li>
+        <li><button id="tuning" data-anchor="--tuning"><div data-icon="tuning" data-size="24"><i data-icon-type="main"></i></div><div><p>Afinação</p></div><span><p>Padrão</p><div data-icon="arrow" data-size="20"><i data-icon-type="main"></i></div></span></button></li>
+      </ul>
+    </div></div></div></div>
+    <button data-anchor="--restore" data-variant="neutral-tonal" data-size="large"><div data-icon="restore" data-size="24"><i data-icon-type="main"></i></div><span>Restaurar padrões</span></button>
+  </div></div>
+</template>
+
+<!-- Cifra Club's own list arrows, on a song opened from one of its lists (?songbookId=), desktop layout. -->
+<template data-layout="list-desktop">
+  <article data-chord-container="true"><pre data-chord-content="true">[Intro] G  C</pre></article>
+  <nav data-list-mode="true" data-floating="true" data-chord-tools="true">
+    <button data-prev="true" data-disabled="true" aria-labelledby="prevSong" disabled=""><div><p id="prevSong"></p><div data-icon="arrowNext-fill" data-size="24"><i></i></div></div></button>
+    <div><button data-variant="neutral-clear" data-size="large"><div data-icon="musicalNoteList" data-size="24"><i></i></div><span>Lista</span></button></div>
+    <button aria-labelledby="nextSong" title="Love Love - Gilsons"><div><div data-icon="arrowNext-fill" data-size="24"><i></i></div><p id="nextSong">Love Love - Gilsons</p></div></button>
+  </nav>
+</template>
+
+<!-- The same in the narrow layout: the arrows above the bar, which gains "Lista". -->
+<template data-layout="list-narrow">
+  <article data-chord-container="true"><pre data-chord-content="true">[Intro] G  C</pre></article>
+  <nav data-list-mode="true" data-floating="true" data-chord-tools="true">
+    <ul>
+      <li><button data-prev="true" aria-labelledby="prevSong"><div><p id="prevSong">Várias Queixas - Gilsons</p><div data-icon="arrowNext-fill" data-size="24"><i></i></div></div></button></li>
+      <li><button aria-labelledby="nextSong"><div><div data-icon="arrowNext-fill" data-size="24"><i></i></div><p id="nextSong">Pra Gente Acordar - Gilsons</p></div></button></li>
+    </ul>
+    <div data-menu-tools="true"><ul>
+      <li><button><div data-icon="playlist" data-size="24"><i></i></div><span>Lista</span></button></li>
+      <li><button><div data-icon="moreLess" data-size="24"><i></i></div><span>Tom</span></button></li>
+    </ul></div>
+  </nav>
+</template>

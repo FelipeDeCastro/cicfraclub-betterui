@@ -1,0 +1,129 @@
+<!--
+  Cifra Club song page in its narrow layout (frame 356–396 px wide), reduced to the hooks a side-panel mode would use.
+  Observed on www.cifraclub.com.br on 2026-12-20 (desktop Chrome user agent, signed out), in a same-origin iframe
+  and top-level at 400 px; both gave the same page. Song: legiao-urbana/pais-filhos (guitar).
+  Hashed class names are dropped; the extension never uses them.
+
+  What differs from test/fixtures/song-page.html (the desktop layout):
+  - No "Dividir em colunas" (#full-screen) and no sidebar rows: both <aside>s render with no size. So
+    site.js isSongPage() is false here and today's controller does nothing.
+  - A floating bar (nav[data-chord-tools][data-floating]) with "Tom", "Rolagem", "Mídia" and "Opções".
+  - "Tom" in that bar turns the bar itself into the key menu (inside nav[data-chord-tools] > [data-menu-tools],
+    not #chord-tools-root): "Restaurar", "-1/2 tom", "+1/2 tom", "Ocultar", then one button per key (A … Ab).
+    A pick applies at once and writes ?keyShape= to the URL, as on desktop.
+  - "Opções" opens a bottom sheet in #song-sheet-root holding button#key (no "Aumentar tom" buttons),
+    button#capo and button#tuning, with the same text as the desktop rows.
+  - button#capo / button#tuning replace the sheet's content with a list of radios (name="capo": none, 1 … 12;
+    name="tuning": default, 1/2, 1, 3/2, 2) in #song-sheet-root, not #chord-tools-root. A pick does nothing until
+    "Aplicar" is pressed; then ?capo= / ?tuning= is written to the URL, as on desktop.
+  - Chord shapes: the diagrams are the same ([data-chords-list] li[data-chord-name] [data-mount]). Hovering shows
+    no "Variar"; tapping a chord's name opens a sheet in #song-sheet-root with "N de M" and previous/next buttons
+    ("Voltar na montagem anterior", "Avançar para a próxima montagem"), "Restaurar" and "Ouvir". Each step
+    changes the page's diagram at once (X 2 4 4 4 2 → 7 6 4 4 4 7); there is no "Aplicar".
+  - Loading the page with ?keyShape=2&capo=3&tuning=1%2F2 shows it so: "Db (com forma de B)", "Capotraste:
+    3ª casa", "Afinação: 1/2 tom abaixo".
+-->
+<div class="mainContainer" id="js-ads-main-container">
+  <aside data-fake="sidebar-without-size"></aside>
+  <div class="chords" data-chords-list="true" data-pin-sticky="true">
+    <ul data-instrument="guitar">
+      <li data-chord-name="A9"><div data-mount="X 0 2 2 0 0"><strong data-chord-label="true">A9</strong></div></li>
+      <li data-chord-name="B"><div data-mount="X 2 4 4 4 2"><strong data-chord-label="true">B</strong></div></li>
+    </ul>
+  </div>
+  <div><span>Tom: </span> <button type="button" data-anchor="--chord-tone">G</button></div>
+  <article data-chord-container="true">
+    <pre data-chord-content="true" data-song-part="true">[Intro] C9  D/F#  G</pre>
+  </article>
+</div>
+<div id="chord-tools-root"></div>
+<div id="chord-modal-root"></div>
+<div id="modal-root"></div>
+<nav data-chord-tools="true" data-floating="true">
+  <div data-menu-tools="true" data-prevent-animation="true">
+    <ul>
+      <li><button><span>Tom </span></button></li>
+      <li><button><span>Rolagem </span></button></li>
+      <li><button><span>Mídia </span></button></li>
+      <li><button data-onboarding-anchor="cifragem-options"><span>Opções </span></button></li>
+    </ul>
+  </div>
+</nav>
+
+<!-- The key menu, which replaces the bar's content after "Tom". -->
+<template data-state="key-menu">
+  <div data-menu-tools="true">
+    <div data-responsive-breakpoint="chordDesktopUp">
+      <div><div>
+        <button>Restaurar</button>
+        <button data-size="medium" data-variant="neutral-tonal">-1/2 tom</button>
+        <button data-size="medium" data-variant="neutral-tonal">+1/2 tom</button>
+        <button>Ocultar</button>
+      </div></div>
+      <div>
+        <button>A</button><button>Bb</button><button>B</button><button>C</button><button>Db</button><button>D</button>
+        <button>Eb</button><button>E</button><button>F</button><button>F#</button><button>G</button><button>Ab</button>
+      </div>
+      <button>Restaurar</button>
+    </div>
+  </div>
+</template>
+
+<!-- #song-sheet-root after "Opções" (rows only; the sheet also lists Imprimir, Salvar, Diagramas, Tablaturas, ...). -->
+<template data-state="options-sheet">
+  <div id="song-sheet-root">
+    <div data-type="white" data-orientation="bottom" data-tablet-orientation="bottom" data-desktop-orientation="right" data-open="true">
+      <div data-content-shadow="true">
+        <ul>
+          <li data-thumbnail-trigger="true" data-tooltip-trigger="true" data-multiple="true"><button id="key" data-anchor="--key"><div><p>Tom</p></div><span><p>G</p></span></button></li>
+          <li data-thumbnail-trigger="true" data-tooltip-trigger="true" data-multiple="true"><button id="capo" data-anchor="--capo"><div><p>Capotraste</p></div><span><p>Sem capotraste</p></span></button></li>
+          <li data-thumbnail-trigger="true" data-tooltip-trigger="true" data-multiple="true"><button id="tuning" data-anchor="--tuning"><div><p>Afinação</p></div><span><p>Padrão</p></span></button></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- #song-sheet-root after button#capo (list shortened; tuning is the same with name="tuning"). -->
+<template data-state="capo-sheet">
+  <div id="song-sheet-root">
+    <div data-type="white" data-orientation="bottom" data-tablet-orientation="bottom" data-desktop-orientation="right" data-open="true">
+      <div>
+        <button aria-label="Arraste para baixo para fechar"></button>
+        <div data-shadow="true" data-draggable="true"><div data-type="internal"><div>
+          <button data-icon-button="true"><span>Voltar</span></button><div><h4>Capotraste</h4></div>
+        </div></div></div>
+        <div data-content-shadow="true"><div><ul>
+          <li><label data-responsive-breakpoint="chordDesktopUp"><div><p>Sem capotraste</p></div><div><label><input type="radio" value="none" checked name="capo"></label></div></label></li>
+          <li><label data-responsive-breakpoint="chordDesktopUp"><div><p>1ª casa</p></div><div><label><input type="radio" value="1" name="capo"></label></div></label></li>
+          <li><label data-responsive-breakpoint="chordDesktopUp"><div><p>2ª casa</p></div><div><label><input type="radio" value="2" name="capo"></label></div></label></li>
+        </ul></div></div>
+        <div data-variant="default">
+          <button data-variant="neutral-outline" data-disabled="true" aria-disabled="true" disabled><span>Restaurar</span></button>
+          <button data-variant="neutral-filled"><span>Aplicar</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<!-- #song-sheet-root after tapping the name of chord "B" (after one step forward). -->
+<template data-state="shape-sheet">
+  <div id="song-sheet-root">
+    <div data-type="white" data-orientation="bottom" data-tablet-orientation="bottom" data-desktop-orientation="bottom" data-open="true">
+      <button aria-label="Arraste para baixo para fechar"></button>
+      <div data-content-shadow="true">
+        <div><p>B*</p><p>2 de 21</p></div>
+        <button data-icon-button="true"><span>Voltar na montagem anterior</span></button>
+        <div data-mount="7 6 4 4 4 7" data-tuning="Eb Ab Db Gb Bb Eb" data-chord-mode="guitar" data-has-capo="true">
+          <strong data-chord-label="true">B*</strong>
+          <button aria-label="Tocar acorde" data-chord-play-button="true"></button>
+        </div>
+        <p><b>C#</b> com forma de <b>B</b></p>
+        <button data-icon-button="true"><span>Avançar para a próxima montagem</span></button>
+        <button><span>Restaurar</span></button>
+        <button><span>Ouvir</span></button>
+      </div>
+    </div>
+  </div>
+</template>

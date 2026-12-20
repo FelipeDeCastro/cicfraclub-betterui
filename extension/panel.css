@@ -1,0 +1,32 @@
+/* Side panel (spotify-song-lists D5). Light and dark follow the browser. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fff, #121212); --text: light-dark(#181818, #f2f2f2); --muted: light-dark(#5c5c5c, #b3b3b3);
+  --line: light-dark(#e2e2e2, #2e2e2e); --accent: light-dark(#b84d00, #ff8a33);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--text); font: 13px/1.4 system-ui, sans-serif; }
+#app { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+header { padding: 8px; border-bottom: 1px solid var(--line); }
+.row { display: flex; align-items: center; gap: 8px; }
+.song { flex: 1; min-width: 0; text-align: center; }
+.song > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.song strong { font-size: 14px; }
+.song span { color: var(--muted); min-height: 1.4em; }
+.icon { width: 36px; height: 36px; flex: none; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; }
+.icon:hover:not(:disabled) { background: var(--line); }
+.icon:disabled { opacity: 0.35; cursor: default; }
+.icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.tools { padding: 4px 8px 0; justify-content: space-between; flex-wrap: wrap; }
+label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+input { accent-color: var(--accent); margin: 0; }
+select { order: 3; flex: 1 0 100%; min-width: 0; font: inherit; padding: 4px; }
+a { color: var(--accent); }
+.note { margin: 6px 8px 0; color: var(--muted); }
+main { flex: 1; min-height: 0; display: flex; }
+.message-box { margin: auto; padding: 24px; max-width: 320px; text-align: center; }
+.message { margin: 0 0 12px; color: var(--muted); }
+.button { font: inherit; padding: 6px 14px; border: 1px solid var(--line); border-radius: 999px; background: none; color: inherit; cursor: pointer; }
+iframe { flex: 1; width: 100%; border: 0; background: #fff; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }

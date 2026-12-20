@@ -9,7 +9,7 @@ export default [
     languageOptions: { globals: { ...globals.browser, chrome: 'readonly' } },
   },
   {
-    files: ['scripts/**/*.mjs', '*.config.js'],
+    files: ['scripts/**/*.mjs', 'store/src/**/*.mjs', '*.config.js'],
     languageOptions: { globals: { ...globals.node } },
   },
   {
