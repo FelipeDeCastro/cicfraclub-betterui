@@ -11,8 +11,8 @@ Read `design.md` and `reference/README.md` first. The prototype is evidence, not
 
 ## 2. Matching and search
 
-- [ ] 2.1 Matching module with failing tests first: title cleaning, similarity, ranking, aliases, and `reference/fixtures/matching-results.md` as a table test using recorded responses.
-- [ ] 2.2 Search module: parses the wrapped response (`reference/fixtures/search-response.txt`), sends no cookies, runs at most two requests at once with explicit ones first, times out, caches in `storage.session`, and tells "no chords" from "not reachable".
+- [x] 2.1 Matching module with failing tests first: title cleaning, similarity, ranking, aliases, and `test/fixtures/search/matching-results.md` as a table test using recorded responses. Done 2026-12-20: `extension/src/match.js`, `test/match.test.js`; the 47 searches the 22 songs make were recorded the same day in `test/fixtures/search/recorded.json` (only the fields read), and the table now expects the Jobim alias match.
+- [x] 2.2 Search module: parses the wrapped response (`test/fixtures/search/search-response.txt`), sends no cookies, runs at most two requests at once with explicit ones first, times out, caches in `storage.session`, and tells "no chords" from "not reachable". Done 2026-12-20: `extension/src/search.js`, `test/search.test.js`. It takes the storage area as an argument; the background passes `chrome.storage.session` in 3.2. A song already waiting moves to the front when the user asks for it.
 
 ## 3. Turning it on and off
 

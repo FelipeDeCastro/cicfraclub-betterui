@@ -24,7 +24,7 @@ A working standalone extension ("Chords for Spotify", 0.1.0) built on 2026-12-20
 
 | Checked | How |
 |---|---|
-| Matching | 22 songs against the live search: `fixtures/matching-results.md` |
+| Matching | 22 songs against the live search: `test/fixtures/search/matching-results.md` |
 | Row structure and icon placement | Live playlist and artist page, signed out |
 | Cifra Club in a 400 px frame | Live song page: loads, uses its narrow layout |
 | Click, arrows, follow, reused rows | The full extension in Chromium, against **mock** pages only |

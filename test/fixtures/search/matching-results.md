@@ -1,6 +1,11 @@
 # Matching results, live search, 2026-12-20
 
-First result only. `*` = run before the Jobim alias was added; with it, the expected result is `tom-jobim/garota-de-ipanema` as a match.
+Expected first result per song. `test/match.test.js` reads this table and runs it against the answers recorded in
+`recorded.json` (same day). "match": same song by the same artist; "other artist": same title by someone else,
+offered as such; "none": nothing offered. "(invented)" marks a made-up title and isn't part of it.
+
+The live run before the Jobim alias offered `tom-jobim/garota-de-ipanema` as "other artist"; with the alias
+(`antonio carlos jobim` = `tom jobim`) it is a match.
 
 | Title on Spotify | Artist(s) | Result | Page |
 |---|---|---|---|
@@ -10,7 +15,7 @@ First result only. `*` = run before the Jobim alias was added; with it, the expe
 | Pós - Ao Vivo | Felipe e Rodrigo | match | felipe-e-rodrigo/pos |
 | Quase Sem Querer | Legião Urbana | match | legiao-urbana/quase-sem-quere |
 | Evidências - Ao Vivo | Chitãozinho & Xororó | match | chitaozinho-e-xororo/evidencias |
-| Garota De Ipanema | Antônio Carlos Jobim | other artist * | tom-jobim/garota-de-ipanema |
+| Garota De Ipanema | Antônio Carlos Jobim | match | tom-jobim/garota-de-ipanema |
 | Águas de Março | Elis Regina, Antônio Carlos Jobim | match | elis-regina/aguas-de-marco |
 | Você Não Soube Me Amar | Blitz | match | blitz/voce-nao-soube-me-amar |
 | Construção | Chico Buarque | match | chico-buarque/construcao |

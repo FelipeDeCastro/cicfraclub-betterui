@@ -15,9 +15,9 @@ Observed on the live sites (2026-12-20, signed out, desktop Chrome engine):
   - No song history in the web player: `/history` and `/recently-played` are "Página não encontrada", the queue panel has no "recently played" tab, and "Recentes" lists playlists and albums. History is dropped from this change.
 - **Rows are virtualised.** Only rows near the viewport exist (33 of 51 on a playlist), and Spotify may reuse one for another song. The grid has `aria-rowcount` and each row's parent `[role="row"]` has `aria-rowindex`, which gives a row's place in the whole list.
 - **Cifra Club addresses can't be guessed.** "Pais e Filhos" is `pais-filhos`, "Sweet Child O' Mine" is `sweet-child-omine`, "Here Comes The Sun" is `here-comes-the-sun-483`.
-- **Cifra Club's search.** `GET https://solr.sscdn.co/cc/h2/?q=<text>` answers JSON wrapped in parentheses, with title `m`, artist `a`, artist slug `d`, song slug `u`; songs have `t: "2"`. Sample: `reference/fixtures/search-response.txt`. Undocumented.
+- **Cifra Club's search.** `GET https://solr.sscdn.co/cc/h2/?q=<text>` answers JSON wrapped in parentheses, with title `m`, artist `a`, artist slug `d`, song slug `u`; songs have `t: "2"`. Sample: `test/fixtures/search/search-response.txt`. Undocumented.
 - **Embedding.** Song pages send neither `X-Frame-Options` nor a CSP, and missing songs answer 404. At 400 px wide the site switches to its narrow layout: no sidebar, and a bottom bar with Tom, Rolagem, Mídia and Opções.
-- **Matching quality.** 22 songs, live: 19 went to the right artist's page, 1 was an invented song (correctly nothing), 1 offered another artist's song, and 1 was an artist known by another name ("Antônio Carlos Jobim" is "Tom Jobim"). See `reference/fixtures/matching-results.md`.
+- **Matching quality.** 22 songs, live: 19 went to the right artist's page, 1 was an invented song (correctly nothing), 1 offered another artist's song, and 1 was an artist known by another name ("Antônio Carlos Jobim" is "Tom Jobim"). See `test/fixtures/search/matching-results.md`.
 
 - **Narrow layout** (task 1.2, 2026-12-20, desktop Chrome user agent, in a same-origin iframe 356–396 px wide and top-level at 400 px; both gave the same page; sample: `test/fixtures/song-page-narrow.html`):
   - No `#full-screen` and no sidebar rows, so `isSongPage()` is false and today's controller does nothing at all.
