@@ -53,8 +53,9 @@ Off until you turn it on. In the toolbar button, **Cifras no Spotify** → **Ati
 1. Open a playlist, album, artist, radio, search results or the queue on [open.spotify.com](https://open.spotify.com).
 2. Tap the chord icon next to a song. Its Cifra Club page opens in Chrome's side panel, without playing the song, with your remembered key, capo, tuning and chord shapes.
 
-- **The arrows** in the panel open the previous or next song of that Spotify list. **Seguir o que está tocando** moves the panel along with the song Spotify plays.
-- **Other results:** when Cifra Club has several versions, or the song only by another artist, the panel says so and lets you pick. **Abrir em nova aba** opens the page in a tab.
+- **The panel's controls** sit among Cifra Club's own: in the sidebar of a wide panel, in the bottom bar and **Opções** of a narrow one. Its arrows (at the bottom, like the ones Cifra Club shows in its lists) open the previous or next song of that Spotify list. **Seguir o que está tocando** moves the panel along with the song Spotify plays.
+- **Keys:** **,** opens the previous song and **.** the next, in the panel and on Spotify (where they open the panel if it's closed). On a Cifra Club song opened from one of your Cifra Club lists, they press the site's own previous and next, with or without the Spotify feature.
+- **Other results:** when Cifra Club has several versions, or the song only by another artist, the panel says so and lets you pick (**Versões**). **Abrir em nova aba** opens the page in a tab.
 - **Columns** follow Cifra Club's layout: a narrow panel has none; widen the panel past about 970 px and your split applies as in a tab.
 - **Mostrar quais músicas têm cifra** marks, in the list, which songs have chords on Cifra Club and which don't. Off by default, because it searches every song that stays on screen (see Privacy).
 - **Desativar** gives the access back; the icons go away. The pause switch hides them too.

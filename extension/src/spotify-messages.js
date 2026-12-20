@@ -9,5 +9,9 @@ export const LOOKUP = 'spotify:lookup';
 export const PLAYING = 'spotify:playing';
 export const STEP = 'spotify:step';
 export const NOW = 'spotify:now';
+/** Spotify script → background: "," or "." was pressed (D11), { dir }. The background opens the panel, then STEPs. */
+export const KEY_STEP = 'spotify:key-step';
+/** Port from the Cifra Club page in the panel's frame to the panel (D10): `${PANEL_FRAME}:${frame name}`. */
+export const PANEL_FRAME = 'panel:frame';
 /** chrome.storage.session key holding the panel's song: { track, tabId, at }. */
 export const PANEL_SONG_KEY = 'panelSong';

@@ -3,14 +3,14 @@ import { describe, it, expect, vi } from 'vitest';
 import { createFakeStorageArea } from './fake-storage.js';
 import { STORAGE_KEY } from '../extension/src/prefs.js';
 import { SPOTIFY_SETTINGS_KEY } from '../extension/src/spotify-settings.js';
-import { OPEN, LOOKUP, PLAYING, PANEL_SONG_KEY } from '../extension/src/spotify-messages.js';
+import { OPEN, LOOKUP, PLAYING, PANEL_SONG_KEY, KEY_STEP, STEP } from '../extension/src/spotify-messages.js';
 import { startSpotifyMessages } from '../extension/src/spotify-background.js';
 
 const TRACK = { title: 'Pais e Filhos', artists: ['Legião Urbana'] };
 const tab = { id: 7, windowId: 3 };
 const flush = async () => { for (let i = 0; i < 10; i++) await new Promise((r) => setTimeout(r, 0)); };
 
-function setup({ enabled = true, follow = false } = {}) {
+function setup({ enabled = true, follow = false, stepAnswer = /** @type {any} */ ({ ok: true, track: TRACK }) } = {}) {
   /** @type {string[]} */
   const order = [];
   const session = createFakeStorageArea();
@@ -22,6 +22,7 @@ function setup({ enabled = true, follow = false } = {}) {
     runtime: { onMessage: { addListener: (/** @type {Function} */ l) => listeners.push(l) } },
     sidePanel: { open: vi.fn(() => { order.push('open'); return Promise.resolve(); }) },
     storage: { session, sync, local },
+    tabs: { sendMessage: vi.fn(async () => { order.push('step'); return stepAnswer; }) },
   };
   const lookup = vi.fn(async () => ({ kind: 'match', matches: [], others: [] }));
   startSpotifyMessages(/** @type {any} */ (chrome), { lookup });
@@ -91,6 +92,34 @@ describe('background: Spotify messages (spotify-song-lists D3, D5)', () => {
     const s = setup();
     expect(await s.send({ type: 'open-whats-new' })).toBeUndefined();
     await s.send({ type: OPEN, track: TRACK }, {});
+    expect(s.chrome.sidePanel.open).not.toHaveBeenCalled();
+  });
+});
+
+describe('background: keys on Spotify (spotify-song-lists D11)', () => {
+  it('opens the panel within the key press, then steps that tab and shows its answer', async () => {
+    const s = setup();
+    await s.send({ type: KEY_STEP, dir: 1 });
+    await flush();
+    expect(s.order.slice(0, 2)).toEqual(['open', 'step']);
+    expect(s.chrome.sidePanel.open).toHaveBeenCalledWith({ windowId: 3 });
+    expect(s.chrome.tabs.sendMessage).toHaveBeenCalledWith(7, { type: STEP, dir: 1 });
+    expect(s.session.data[PANEL_SONG_KEY]).toMatchObject({ track: TRACK, tabId: 7 });
+  });
+
+  it('leaves the panel\'s song when the list is gone', async () => {
+    const s = setup({ stepAnswer: { ok: false, reason: 'gone' } });
+    await s.send({ type: KEY_STEP, dir: -1 });
+    await flush();
+    expect(s.chrome.sidePanel.open).toHaveBeenCalled();
+    expect(s.session.data[PANEL_SONG_KEY]).toBeUndefined();
+  });
+
+  it('ignores anything but a step from a tab', async () => {
+    const s = setup();
+    await s.send({ type: KEY_STEP, dir: 2 });
+    await s.send({ type: KEY_STEP, dir: 1 }, {});
+    await flush();
     expect(s.chrome.sidePanel.open).not.toHaveBeenCalled();
   });
 });

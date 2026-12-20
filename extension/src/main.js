@@ -10,6 +10,9 @@ import { OPEN_WHATS_NEW } from './release-notes.js';
 import { SPLIT_STATUS } from './split-status.js';
 import { frameRole } from './frame.js';
 import { startPanelFrame } from './panel-frame.js';
+import { startPanelControls, panelLabels } from './panel-controls.js';
+import { PANEL_FRAME } from './spotify-messages.js';
+import { startListKeys } from './list-keys.js';
 
 /**
  * In a tab as always; in the side panel's frame in panel mode, without the news card (spotify-song-lists D6); in
@@ -48,8 +51,24 @@ export async function start(chrome = globalThis.chrome, win = window) {
   });
   if (panel) {
     startPanelFrame({ doc: document, prefs });
+    // The panel's controls, among Cifra Club's own (spotify-song-lists D10). Only the panel that named this frame.
+    if (String(win.name ?? '').startsWith('cbu-panel-')) {
+      const port = chrome.runtime.connect({ name: `${PANEL_FRAME}:${win.name}` });
+      const controls = startPanelControls({
+        doc: document,
+        labels: panelLabels(document.documentElement.lang || win.navigator.language),
+        send: (message) => { try { port.postMessage(message); } catch { /* the panel closed */ } },
+      });
+      port.onMessage.addListener((message) => {
+        if (message?.type === 'state') controls.update(message);
+        else if (message?.type === 'note' && typeof message.text === 'string') notice.show(message.text);
+      });
+      port.onDisconnect.addListener(() => controls.stop());
+    }
     return;
   }
+  // "," and "." on Cifra Club's own lists press its previous and next (spotify-song-lists D11).
+  startListKeys({ doc: document, prefs });
   // What's new after an update: once, on the first song page (release-notes).
   startNewsCard({
     doc: document,

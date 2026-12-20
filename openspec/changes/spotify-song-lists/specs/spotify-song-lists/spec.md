@@ -82,7 +82,7 @@ The extension SHALL look for the song on Cifra Club by title and artist, ignorin
 - **THEN** the panel says it couldn't be reached, which is not the same message as having no chords, and the user can try again
 
 ### Requirement: Side panel with the real page
-The side panel SHALL show Cifra Club's own page, unaltered except for the user's remembered settings and Cifra Club's sheet offering its phone app, which SHALL be closed, together with the song's title and artist and a link to open it in a tab. Messages the site shows once SHALL stay closed as they do in a tab.
+The side panel SHALL show Cifra Club's own page, unaltered except for the user's remembered settings, the panel's controls placed among Cifra Club's own, and Cifra Club's sheet offering its phone app, which SHALL be closed. Messages the site shows once SHALL stay closed as they do in a tab.
 
 #### Scenario: Open in a tab
 - **WHEN** the user presses "open in tab"
@@ -100,6 +100,25 @@ The side panel SHALL show Cifra Club's own page, unaltered except for the user's
 - **WHEN** the site shows a message in the panel that it shows only once in a while, such as a campaign, and the user closes it
 - **THEN** it doesn't come back on the next song in the panel, as in a tab
 
+### Requirement: The panel's controls look like Cifra Club's
+The panel's controls (previous and next, follow what's playing, open in a new tab, other versions) SHALL sit inside Cifra Club's page, where the site puts its own controls, and look like them. There SHALL be no bar of the extension's above the page, except as a fallback when the controls cannot be placed.
+
+#### Scenario: Narrow panel
+- **WHEN** a song shows in the panel in Cifra Club's narrow layout
+- **THEN** previous and next float above the bottom bar as they do in a Cifra Club list, and the bottom bar shows "Seguir" and "Nova aba" where "Tom" and "Mídia" were; "Opções" lists "Seguir o que está tocando", "Abrir em nova aba", "Mídia", "Tom" and "Versões"
+
+#### Scenario: Wide panel
+- **WHEN** a song shows in the panel in Cifra Club's desktop layout
+- **THEN** previous and next show at the bottom as in a Cifra Club list, and the sidebar has rows for following, opening in a new tab and other versions, which stay available as icons when the sidebar is collapsed
+
+#### Scenario: Another artist
+- **WHEN** the panel shows a version by another artist
+- **THEN** a notice says so once, inside the page
+
+#### Scenario: Cifra Club changed its page
+- **WHEN** the controls cannot be placed in the page
+- **THEN** the panel shows them in a compact bar above the page, and the page stays as Cifra Club rendered it
+
 ### Requirement: Walk the list from the panel
 The panel SHALL have previous and next controls that open the chords of the neighbouring song in the Spotify list the user started from.
 
@@ -114,6 +133,29 @@ The panel SHALL have previous and next controls that open the chords of the neig
 #### Scenario: The list is gone
 - **WHEN** the user has left that list in Spotify, or opened the song from the now-playing bar
 - **THEN** the panel says so and keeps the current song
+
+### Requirement: Keys for previous and next
+The "," key SHALL open the previous song and the "." key the next, with no modifier, wherever the panel's previous and next apply, and on Cifra Club's own lists. They SHALL do nothing while the user types in a field, and SHALL leave keys with Shift, Ctrl, Alt or Cmd to the site.
+
+#### Scenario: In the side panel
+- **WHEN** the focus is in the side panel, on its page or Cifra Club's page in it, and the user presses "."
+- **THEN** the panel shows the next song in the Spotify list
+
+#### Scenario: On Spotify
+- **WHEN** the user presses "." on Spotify after opening a song from a list there, with the panel open or closed
+- **THEN** the panel opens if needed and shows the next song in that list
+
+#### Scenario: On a Cifra Club list
+- **WHEN** the user presses "," on a Cifra Club song opened from one of its own lists
+- **THEN** the site's previous song opens, as if its own button was pressed
+
+#### Scenario: Typing
+- **WHEN** the user types "." in Spotify's or Cifra Club's search
+- **THEN** nothing but the typing happens
+
+#### Scenario: Spotify's speed keys
+- **WHEN** the user presses Shift + "." on Spotify
+- **THEN** Spotify changes the playback speed as usual, and the panel doesn't move
 
 ### Requirement: Follow what's playing
 The panel SHALL offer to follow the song playing in the Spotify web player. It SHALL be off by default and SHALL be remembered on that computer.

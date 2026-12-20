@@ -4,7 +4,7 @@
 // "follow" on, moves the panel to the song Spotify plays.
 import { normalize as normalizePrefs, STORAGE_KEY as PREFS_KEY } from './prefs.js';
 import { createSpotifySettings } from './spotify-settings.js';
-import { OPEN, LOOKUP, PLAYING, PANEL_SONG_KEY } from './spotify-messages.js';
+import { OPEN, LOOKUP, PLAYING, PANEL_SONG_KEY, KEY_STEP, STEP } from './spotify-messages.js';
 
 const MAX_TITLE = 300;
 const MAX_ARTIST = 200;
@@ -31,6 +31,20 @@ export function startSpotifyMessages(chrome, search) {
 
   chrome.runtime.onMessage.addListener((/** @type {any} */ message, sender, sendResponse) => {
     const type = message?.type;
+    if (type === KEY_STEP) {
+      const tab = sender.tab;
+      if (tab?.id === undefined || (message.dir !== 1 && message.dir !== -1)) return;
+      const tabId = tab.id;
+      // As for a click: the panel opens during the key press, before anything is awaited (D11).
+      chrome.sidePanel?.open({ windowId: tab.windowId }).catch(() => {});
+      Promise.resolve(chrome.tabs.sendMessage(tabId, { type: STEP, dir: message.dir }))
+        .then((answer) => {
+          const track = answer?.ok ? validTrack(answer.track) : null;
+          if (track) return show(track, tabId);
+        })
+        .catch(() => {});
+      return;
+    }
     if (type !== OPEN && type !== LOOKUP && type !== PLAYING) return;
     const track = validTrack(message.track);
     if (!track) return;

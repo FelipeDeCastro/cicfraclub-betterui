@@ -423,7 +423,7 @@
     "description": "Step 2"
   },
   "whatsNewSpotifyStep3": {
-    "message": "Toque no ícone de cifra ao lado de uma música. As setas do painel levam à anterior e à próxima da lista.",
+    "message": "Toque no ícone de cifra ao lado de uma música. Na cifra, as setas levam à anterior e à próxima da lista. As teclas vírgula (,) e ponto (.) também.",
     "description": "Step 3"
   },
   "whatsNewSpotifyAlt": {

@@ -69,7 +69,7 @@ Observed on the live sites (2026-12-20, signed out, desktop Chrome engine):
 - **Known names:** a small fixed alias map ships with the code, starting with Antônio Carlos Jobim = Tom Jobim.
 
 ### D5. Side panel
-- **Decision:** an extension page with a header and an iframe of the real Cifra Club page.
+- **Decision:** an extension page holding an iframe of the real Cifra Club page. The panel's own controls live inside that page, among Cifra Club's (D10); the page around the frame only shows what has no Cifra Club page (loading, no chords, unreachable, paused, empty), and a compact header as a fallback.
 - **Opening:** `sidePanel.open` must run synchronously in the message handler for the click; any `await` before it loses the user gesture.
 - **Availability:** no `side_panel.default_path` in the manifest, so people who never turn the feature on don't find an empty panel in Chrome's menu. Set it with `sidePanel.setOptions` when access is granted.
 - **The toolbar button keeps opening the popup.** The prototype's `openPanelOnActionClick` must not be carried over.
@@ -98,6 +98,29 @@ Observed on the live sites (2026-12-20, signed out, desktop Chrome engine):
 - **Now-playing bar** (Felipe, live check 2026-12-20): one more icon, in line with Spotify's controls on the right, just before the lyrics button (before the queue button when there is none). It opens the song playing; with no list behind it, the arrows report the list as gone. It is marked like a row's when that song is the one open in the panel.
 - **Reused rows:** read the song from the row at click time, never from when the icon was added.
 - **Arrows:** the panel asks the Spotify tab for the neighbouring row, found by `aria-rowindex` (in the queue, by order in the panel). Rows that show no song (a header; an artist or playlist in the search's mixed list) are stepped over; row 1 is a song only where a list shows one (the search's lists have no header; the artist page's "Populares" starts at 2). Scrolling that row to the centre also makes Spotify load the ones after it. At the end of the list, or if the user left it, the panel says so.
+
+### D10. The panel's controls inside Cifra Club's page (Felipe, 2026-12-20)
+The first version put a header above the frame: title and artist, arrows, "Follow what's playing", other versions and "Open in a new tab". Felipe, after the live checks: drop it and place the controls where Cifra Club puts its own, so they read as part of the site.
+- **Arrows:** exactly as Cifra Club shows them when a song is opened from one of its own lists (`?songbookId=`; seen live 2026-12-20). The site draws them only for its lists, so the extension draws them. Their hashed classes exist only on list pages, so the look is rebuilt in the extension's stylesheet from the site's computed values, and the icon is the site's own: an icon node cloned from the page with `data-icon="arrowNext-fill"`, which Cifra Club's CSS draws from its sprite.
+  - **narrow layout:** two 48 px rounded squares (radius 16 px, `#222`, shadow `0 0 50px rgba(0,0,0,.24)`) floating just above the bottom bar, as the site's `nav[data-list-mode] > ul`; Cifra Club's "Lista" item is not added (there is no Cifra Club list).
+  - **desktop layout:** the same at 56 px, fixed 24 px from the bottom and centred, as the site's list pill; without its centre "Lista" button, for the same reason.
+  - Each carries the neighbour's direction as its name ("Música anterior", "Próxima música"); the end of the list or a list that is gone shows as a toast.
+- **Follow and Open in a new tab:**
+  - **narrow layout:** in the floating bar (`nav[data-chord-tools][data-floating]`, only in this layout), "Tom" and "Mídia" are hidden and "Seguir" and "Nova aba" take their places, built by cloning a bar button, so the bar keeps its length. "Opções" opens Cifra Club's sheet; it gains rows for "Seguir o que está tocando", "Abrir em nova aba" and "Mídia" (which presses the hidden native button); "Tom" is already there.
+  - **desktop layout:** two rows added to the sidebar, cloned from its "Rolagem" row (`li > button#autoScroll`): same icon slot, label and right-hand slot, so they follow the sidebar when it is collapsed to icons, tooltip included. "Seguir o que está tocando" shows its state on the right with the site's `checkbox`/`checkbox-fill` icons and `aria-pressed`; "Abrir em nova aba" uses the site's `externalLink` icon.
+  - Icons: `spotify` for following, `externalLink` for the new tab (both in Cifra Club's sprite).
+- **Another artist, other versions:** "No version by X. Showing the one by Y." shows once as a toast in the page, as the extension's own notices already do. Other versions become a "Versões" row (sidebar, and the "Opções" sheet in the narrow layout) whose right-hand slot shows the artist shown; a transparent `<select>` over it opens Chrome's own picker.
+- **Wiring:** the panel page keeps every decision (lookup, steps, follow, which version). The frame's content script, in panel mode only, connects to it with `chrome.runtime.connect` and sends what the user pressed (`step`, `follow`, `openTab` with the frame's current address, `version`); the panel sends back the state to draw (following on or off, the versions and which is shown, a note). The panel names its frame with a random name (`cbu-panel-<uuid>`) and accepts a port only under that name, from a Cifra Club origin, so a panel in another window, or another Cifra Club page, can't reach it. Page scripts can't reach the port.
+- **Fallback:** if the frame doesn't report its controls placed within 3 s of a song page loading (Cifra Club changed its markup), the panel shows the compact header above the frame with the same controls. The site's own controls are never hidden unless ours took their place.
+- **Re-renders:** Cifra Club re-renders its bar and sidebar (layout change, menus opening). The content script re-applies on the same observer that already watches the page, and only touches nodes it added or the two it hid.
+
+### D11. Keys for previous and next (Felipe, 2026-12-20)
+- **Keys:** "," for the previous song and "." for the next, single keys with no modifier (Felipe chose them from the free pairs). Checked live on 2026-12-20: Spotify's own list (Cmd + /) uses only Space and "?" as single keys, Shift + "," and Shift + "." change the playback speed, and the arrows move through its lists; Cifra Club handles "←" and "→" on a song page and nothing for ",", ".", "[" or "]". So a key with Shift, Ctrl, Alt or Cmd is left alone, and so is a key typed in a field (input, textarea, select, contenteditable), a repeat, a key already handled (`defaultPrevented`), or one in the middle of composing.
+- **Where:**
+  - in the side panel, whether the focus is on the panel or in Cifra Club's page in it: the panel's previous and next;
+  - on a Spotify tab with the feature on: the same, and it opens the panel when it is closed (Felipe). Chrome opens the panel only during the key press, so the Spotify script sends one message and the background opens the panel before anything else, then asks that tab to step and shows the song it answers; a list that is gone leaves the panel as it was;
+  - on a Cifra Club tab showing a song from one of its own lists (`?songbookId=`): presses the site's own previous or next (`nav[data-list-mode]`), unless it is disabled; not while the extension is paused. This needs no Spotify access, so it works with "Cifras no Spotify" off.
+- One module reads the key (`step-keys.js`); each place only says what a step does there.
 
 ### D8. Where settings live
 - "Show which songs have chords" and "follow" go in `chrome.storage.local`, like the permission itself, which is also per computer. They are not added to the synced `prefs`.

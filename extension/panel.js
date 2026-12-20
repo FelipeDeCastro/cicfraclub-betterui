@@ -2,12 +2,15 @@
 // Side panel page (spotify-song-lists D5): wires panel-view.js to Chrome.
 import { mountPanel } from './src/panel-view.js';
 import { createSpotifySettings } from './src/spotify-settings.js';
-import { LOOKUP, STEP, NOW, PANEL_SONG_KEY } from './src/spotify-messages.js';
+import { LOOKUP, STEP, NOW, PANEL_SONG_KEY, PANEL_FRAME } from './src/spotify-messages.js';
 
 document.documentElement.lang = chrome.i18n.getUILanguage();
 document.title = chrome.i18n.getMessage('extName');
 const settings = createSpotifySettings(chrome.storage.local);
 const session = chrome.storage.session;
+/** Names this panel's frame, so only the page in it connects here (another window has its own panel). */
+const frameName = `cbu-panel-${crypto.randomUUID()}`;
+const CIFRA_CLUB = /^https:\/\/www\.cifraclub\.com(\.br)?$/;
 
 /** @param {number} tabId */
 const playingIn = async (tabId) => {
@@ -39,4 +42,14 @@ mountPanel({
   },
   getFollow: async () => (await settings.get()).follow,
   setFollow: (on) => settings.set({ follow: on }),
+  frameName,
+  openTab: (url) => { if (CIFRA_CLUB.test(new URL(url).origin)) chrome.tabs.create({ url }); },
+  onFrame: (listener) => chrome.runtime.onConnect.addListener((port) => {
+    if (port.name !== `${PANEL_FRAME}:${frameName}` || !CIFRA_CLUB.test(port.sender?.origin ?? '')) return;
+    listener({
+      post: (message) => { try { port.postMessage(message); } catch { /* the page went away */ } },
+      onMessage: (handler) => port.onMessage.addListener(handler),
+      onDisconnect: (handler) => port.onDisconnect.addListener(() => handler()),
+    });
+  }),
 });

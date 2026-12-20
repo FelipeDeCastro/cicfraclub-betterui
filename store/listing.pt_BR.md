@@ -31,7 +31,8 @@ FORMATOS DE ACORDES
 CIFRAS NO SPOTIFY (OPCIONAL)
 • No botão da extensão, "Cifras no Spotify" → "Ativar". O Chrome pede acesso ao Spotify.
 • Nas listas do Spotify (open.spotify.com: playlists, álbuns, artistas, rádios, busca e fila), cada música ganha um ícone de cifra. Toque nele e a cifra abre ao lado, no painel do Chrome, sem tocar a música e com o seu tom, capotraste, afinação e formatos de acordes.
-• As setas do painel abrem a música anterior ou a próxima da lista. "Seguir o que está tocando" acompanha a música que o Spotify toca.
+• Os controles do painel ficam junto aos do próprio Cifra Club. As setas abrem a música anterior ou a próxima da lista; as teclas "," e "." também, no painel e no Spotify. "Seguir o que está tocando" acompanha a música que o Spotify toca.
+• No Cifra Club, "," e "." também passam pelas suas listas do Cifra Club.
 • Quando o Cifra Club tem mais de uma versão, ou só a de outro artista, o painel avisa e deixa você escolher. "Abrir em nova aba" leva a cifra para uma aba.
 • "Mostrar quais músicas têm cifra" marca na lista quais músicas têm cifra. Vem desligado, porque busca cada música que aparece na tela.
 • "Desativar" devolve o acesso e tira os ícones.

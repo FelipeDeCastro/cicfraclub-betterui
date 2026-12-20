@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { makeT } from './i18n.js';
 import { mountPanel } from '../extension/src/panel-view.js';
 
@@ -22,6 +22,21 @@ function setup({ song = null, answers = {}, stepAnswer = { ok: false, reason: 'e
     now: vi.fn(async () => now),
     getFollow: async () => state.follow,
     setFollow: vi.fn(async (/** @type {boolean} */ on) => { state.follow = on; }),
+    openTab: vi.fn(),
+    /** @type {(listener: (link: any) => void) => void} */
+    onFrame: (listener) => { frameListeners.push(listener); },
+  };
+  /** @type {((link: any) => void)[]} */
+  const frameListeners = [];
+  /** A content script in the frame connecting, as chrome.runtime.connect would. */
+  const connect = () => {
+    /** @type {((m: any) => void)[]} */
+    const handlers = [];
+    /** @type {(() => void)[]} */
+    const gone = [];
+    const link = { post: vi.fn(), onMessage: (/** @type {any} */ h) => handlers.push(h), onDisconnect: (/** @type {any} */ h) => gone.push(h) };
+    frameListeners.forEach((l) => l(link));
+    return { link, send: (/** @type {any} */ m) => handlers.forEach((h) => h(m)), disconnect: () => gone.forEach((h) => h()) };
   };
   const root = document.createElement('div');
   document.body.replaceChildren(root);
@@ -29,7 +44,7 @@ function setup({ song = null, answers = {}, stepAnswer = { ok: false, reason: 'e
   const $ = (/** @type {string} */ sel) => /** @type {HTMLElement} */ (root.querySelector(sel));
   const frame = () => /** @type {HTMLIFrameElement} */ (root.querySelector('iframe'));
   const text = () => root.textContent?.replace(/\s+/g, ' ') ?? '';
-  return { root, deps, state, $, frame, text, open: (/** @type {any} */ s) => deps.setSong(s) };
+  return { root, deps, state, $, frame, text, connect, header: () => /** @type {HTMLElement} */ (root.querySelector('header')), open: (/** @type {any} */ s) => deps.setSong(s) };
 }
 
 beforeEach(() => document.body.replaceChildren());
@@ -213,5 +228,124 @@ describe('side panel: the list and what is playing (task 5.2)', () => {
     const p = setup({ follow: true });
     await flush();
     expect(/** @type {HTMLInputElement} */ (p.$('input[type="checkbox"]')).checked).toBe(true);
+  });
+});
+
+describe('side panel: controls inside Cifra Club\'s page (spotify-song-lists D10)', () => {
+  const MATCH = { 'Pais e Filhos': { kind: 'match', matches: [doc('Pais e Filhos', 'Legião Urbana', PAIS_URL)], others: [] } };
+  const OTHER = 'https://www.cifraclub.com.br/capital-inicial/pais-filhos/';
+  const TWO = { 'Pais e Filhos': { kind: 'match', matches: [doc('Pais e Filhos', 'Legião Urbana', PAIS_URL)], others: [doc('Pais e Filhos', 'Capital Inicial', OTHER)] } };
+
+  afterEach(() => { vi.useRealTimers(); });
+
+  it('shows no bar of its own once the page has the controls', async () => {
+    vi.useFakeTimers();
+    const p = setup({ answers: MATCH });
+    await p.open({ track: PAIS, tabId: 7 });
+    await flush();
+    expect(p.header().hidden).toBe(true);
+    const f = p.connect();
+    f.send({ type: 'placed' });
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(p.header().hidden).toBe(true);
+  });
+
+  it('falls back to its own bar when the page doesn\'t place them within 3 s', async () => {
+    vi.useFakeTimers();
+    const p = setup({ answers: MATCH });
+    await p.open({ track: PAIS, tabId: 7 });
+    await flush();
+    await vi.advanceTimersByTimeAsync(2900);
+    expect(p.header().hidden).toBe(true);
+    await vi.advanceTimersByTimeAsync(200);
+    expect(p.header().hidden).toBe(false);
+  });
+
+  it('keeps its bar when there is no Cifra Club page to hold the controls', async () => {
+    const p = setup();
+    await p.open({ track: PAIS, tabId: 7 });
+    await flush();
+    expect(p.frame().hidden).toBe(true);
+    expect(p.header().hidden).toBe(false);
+  });
+
+  it('tells the page what to draw: following, versions and the one shown', async () => {
+    const p = setup({ answers: TWO, follow: true });
+    await p.open({ track: PAIS, tabId: 7 });
+    await flush();
+    const f = p.connect();
+    await flush();
+    expect(f.link.post).toHaveBeenCalledWith({
+      type: 'state', follow: true, shown: PAIS_URL,
+      versions: [{ label: 'Pais e Filhos · Legião Urbana', artist: 'Legião Urbana', url: PAIS_URL }, { label: 'Pais e Filhos · Capital Inicial', artist: 'Capital Inicial', url: OTHER }],
+    });
+  });
+
+  it('acts on what the user pressed in the page', async () => {
+    const p = setup({ answers: TWO, stepAnswer: { ok: true, track: SUN } });
+    await p.open({ track: PAIS, tabId: 7 });
+    await flush();
+    const f = p.connect();
+    f.send({ type: 'openTab', url: `${PAIS_URL}?key=2` });
+    expect(p.deps.openTab).toHaveBeenCalledWith(`${PAIS_URL}?key=2`);
+    f.send({ type: 'version', url: OTHER });
+    await flush();
+    expect(p.frame().src).toBe(OTHER);
+    // The other version's page connects in its turn.
+    const g = p.connect();
+    expect(g.link.post).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'state', shown: OTHER }));
+    f.send({ type: 'step', dir: 1 }); // the page that went away
+    expect(p.deps.step).not.toHaveBeenCalled();
+    g.send({ type: 'follow', on: true });
+    await flush();
+    expect(p.deps.setFollow).toHaveBeenCalledWith(true);
+    expect(g.link.post).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'state', follow: true }));
+    g.send({ type: 'step', dir: 1 });
+    await flush();
+    expect(p.deps.step).toHaveBeenCalledWith(7, 1);
+    expect(p.deps.setSong).toHaveBeenLastCalledWith({ track: SUN, tabId: 7 });
+  });
+
+  it('says in the page when the list ends, and that another artist\'s version is shown', async () => {
+    const p = setup({ answers: { 'Pais e Filhos': { kind: 'other', matches: [], others: [doc('Pais e Filhos', 'Capital Inicial', OTHER)] } } });
+    await p.open({ track: PAIS, tabId: 7 });
+    await flush();
+    const f = p.connect();
+    await flush();
+    expect(f.link.post).toHaveBeenCalledWith({ type: 'note', text: 'Não há versão de Legião Urbana. Mostrando a de Capital Inicial.' });
+    f.send({ type: 'step', dir: 1 });
+    await flush();
+    expect(f.link.post).toHaveBeenLastCalledWith({ type: 'note', text: 'Não há mais músicas nessa direção da lista.' });
+    // A page loaded again (another version, a reload) doesn't repeat the note.
+    f.link.post.mockClear();
+    const g = p.connect();
+    await flush();
+    expect(g.link.post).not.toHaveBeenCalledWith(expect.objectContaining({ type: 'note' }));
+  });
+
+  it('forgets a page that went away', async () => {
+    const p = setup({ answers: MATCH });
+    await p.open({ track: PAIS, tabId: 7 });
+    await flush();
+    const f = p.connect();
+    f.disconnect();
+    p.deps.setFollow.mockClear();
+    /** @type {HTMLInputElement} */ (p.$('header input[type="checkbox"]')).click();
+    await flush();
+    expect(f.link.post).not.toHaveBeenCalledWith(expect.objectContaining({ follow: true }));
+  });
+});
+
+describe('side panel: keys (spotify-song-lists D11)', () => {
+  it('"." and "," walk the list from the panel page', async () => {
+    const p = setup({ stepAnswer: { ok: true, track: SUN } });
+    await p.open({ track: PAIS, tabId: 7 });
+    await flush();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '.', cancelable: true }));
+    await flush();
+    expect(p.deps.step).toHaveBeenCalledWith(7, 1);
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: ',', cancelable: true }));
+    await flush();
+    expect(p.deps.step).toHaveBeenLastCalledWith(7, -1);
   });
 });

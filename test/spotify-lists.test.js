@@ -367,3 +367,16 @@ describe('the chord icon in the now-playing bar (task 7.3, Felipe)', () => {
     expect(barIcon()).toBeNull();
   });
 });
+
+describe('keys on Spotify (spotify-song-lists D11)', () => {
+  it('asks the background to step the panel while the icons are on, and stops with them', () => {
+    const { lists, sent } = setup();
+    lists.start();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '.', cancelable: true }));
+    expect(sent).toContainEqual({ type: 'spotify:key-step', dir: 1 });
+    lists.stop();
+    sent.length = 0;
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: ',', cancelable: true }));
+    expect(sent).toEqual([]);
+  });
+});
