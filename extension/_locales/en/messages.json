@@ -69,7 +69,7 @@
     "message": "To change it, use the Dividir em colunas menu on any song."
   },
   "popupPausedNote": {
-    "message": "Paused: songs open as Cifra Club shows them and nothing new is remembered."
+    "message": "Paused: songs open as Cifra Club shows them, nothing new is remembered and Spotify shows no icons."
   },
   "popupForget": {
     "message": "Forget"
@@ -179,6 +179,33 @@
   "popupShapesForgotten": {
     "message": "Song settings forgotten."
   },
+  "popupSpotifyTitle": {
+    "message": "Chords on Spotify"
+  },
+  "popupSpotifyWhat": {
+    "message": "Adds an icon next to every song in Spotify's lists (open.spotify.com). Tap it and the chords open beside it, in Chrome's side panel."
+  },
+  "popupSpotifySends": {
+    "message": "When you tap the icon, that song's title and artist go to Cifra Club's search, and only then."
+  },
+  "popupSpotifyTurnOn": {
+    "message": "Turn on"
+  },
+  "popupSpotifyPrompt": {
+    "message": "Chrome will ask for access to Spotify."
+  },
+  "popupSpotifyHowTo": {
+    "message": "Open a playlist, an album or the queue on Spotify and tap the chord icon next to a song."
+  },
+  "popupSpotifyMark": {
+    "message": "Show which songs have chords"
+  },
+  "popupSpotifyMarkNote": {
+    "message": "Sends Cifra Club's search the title and artist of every song that appears on screen, not just the ones you open."
+  },
+  "popupSpotifyTurnOff": {
+    "message": "Turn off"
+  },
   "newsBadge": {
     "message": "New",
     "description": "Toolbar badge while there is unseen news (keep it to 4 characters)"
@@ -193,17 +220,6 @@
       }
     }
   },
-  "newsFeatureColumns": {
-    "message": "Your column split, remembered on every song.",
-    "description": "News line: the column split memory"
-  },
-  "newsFeatureShapes": {
-    "message": "Your chord shapes, remembered per song.",
-    "description": "News line: chord shapes per song"
-  },
-  "newsFeatureKey": {
-    "message": "Key, capo and tuning remembered for each song."
-  },
   "newsSeeAll": {
     "message": "See all",
     "description": "Opens the Novidades page"
@@ -214,73 +230,7 @@
   },
   "newsTryNow": {
     "message": "Try it now",
-    "description": "Page card: opens the site's Dividir em colunas menu"
-  },
-  "whatsNewColumnsTitle": {
-    "message": "Columns on every song",
-    "description": "Novidades page"
-  },
-  "whatsNewColumnsText": {
-    "message": "Pick the column split once and every song opens the same way: fresh pages, links inside the site, and your list's buttons. Cifra Club lets columns through for subscribers, or for 24 hours after an ad.",
-    "description": "Novidades page"
-  },
-  "whatsNewColumnsStep1": {
-    "message": "On any song, press \"Dividir em colunas\".",
-    "description": "Novidades page"
-  },
-  "whatsNewColumnsStep2": {
-    "message": "Pick \"Dividir na tela normal\" or \"Dividir em tela cheia\", and adjust the column height and width if you like.",
-    "description": "Novidades page"
-  },
-  "whatsNewColumnsStep3": {
-    "message": "That's it: the next songs open split. \"Não dividir\" turns it off.",
-    "description": "Novidades page"
-  },
-  "whatsNewColumnsAlt": {
-    "message": "A Cifra Club song split into two columns.",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesTitle": {
-    "message": "Your chord shapes, per song",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesText": {
-    "message": "The shape you pick in \"Variar\" is kept for that song and comes back whenever you open it, also in its Simplificada version.",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesStep1": {
-    "message": "Hover or tap a chord and press \"Variar\".",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesStep2": {
-    "message": "Pick the shape and press \"Aplicar\".",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesStep3": {
-    "message": "To go back to the default, apply the first shape again.",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesAlt": {
-    "message": "Cifra Club's \"Variar\" picker open on a Bm chord, with the \"Aplicar\" button.",
-    "description": "Novidades page"
-  },
-  "whatsNewKeyTitle": {
-    "message": "Key, capo and tuning, per song"
-  },
-  "whatsNewKeyText": {
-    "message": "Changed the key, put on a capo or picked another tuning? The extension keeps it for that song and applies it every time you come back. Each version (Principal, Simplificada) keeps its own."
-  },
-  "whatsNewKeyStep1": {
-    "message": "On any song, set \"Tom\", \"Capotraste\" or \"Afinação\" in the sidebar."
-  },
-  "whatsNewKeyStep2": {
-    "message": "That's it: next time the song opens that way. In a list, the list's key still wins."
-  },
-  "whatsNewKeyStep3": {
-    "message": "To forget it, go back to the original. \"Esquecer ajustes\" in the extension's button clears everything."
-  },
-  "whatsNewKeyAlt": {
-    "message": "Cifra Club's sidebar with Tom set to C and Capotraste on the 2nd fret, and the line \"Tom: C (com forma de Bb)\"."
+    "description": "Page card: opens the Novidades page at how to turn the new feature on"
   },
   "whatsNewTip": {
     "message": "Everything the extension remembers shows in its button on Chrome's toolbar.",
@@ -335,5 +285,115 @@
   "pixQrAlt": {
     "message": "PIX QR Code to support the author",
     "description": "Accessible label for the PIX QR Code SVG"
+  },
+  "spotifyIconOpen": {
+    "message": "See the chords for $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Wonderwall"
+      }
+    }
+  },
+  "spotifyIconOther": {
+    "message": "Chords only by another artist: $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Wonderwall"
+      }
+    }
+  },
+  "spotifyIconNone": {
+    "message": "No chords on Cifra Club: $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Wonderwall"
+      }
+    }
+  },
+  "panelEmpty": {
+    "message": "Tap the chord icon next to a song on Spotify."
+  },
+  "panelLoading": {
+    "message": "Looking for the chords…"
+  },
+  "panelNone": {
+    "message": "Cifra Club has no chords for this song."
+  },
+  "panelUnreachable": {
+    "message": "Couldn't reach Cifra Club's search."
+  },
+  "panelRetry": {
+    "message": "Try again"
+  },
+  "panelPaused": {
+    "message": "The extension is paused. Switch it on from the extension's button to see chords here."
+  },
+  "panelVersions": {
+    "message": "Other results"
+  },
+  "panelOpenTab": {
+    "message": "Open in a new tab"
+  },
+  "panelPrev": {
+    "message": "Previous song in the list"
+  },
+  "panelNext": {
+    "message": "Next song in the list"
+  },
+  "panelEnd": {
+    "message": "There are no more songs that way in the list."
+  },
+  "panelGone": {
+    "message": "That list isn't open in Spotify any more."
+  },
+  "panelFollow": {
+    "message": "Follow what's playing"
+  },
+  "panelFrameTitle": {
+    "message": "Chords on Cifra Club"
+  },
+  "panelOtherArtist": {
+    "message": "No version by $ARTIST$. Showing the one by $OTHER$.",
+    "placeholders": {
+      "artist": {
+        "content": "$1",
+        "example": "Marisa Monte"
+      },
+      "other": {
+        "content": "$2",
+        "example": "Sandy & Junior"
+      }
+    }
+  },
+  "newsFeatureSpotify": {
+    "message": "Open the chords of any song in Spotify's lists, beside it in Chrome's side panel.",
+    "description": "News line: chords from Spotify lists"
+  },
+  "whatsNewSpotifyTitle": {
+    "message": "Chords on Spotify",
+    "description": "Novidades section title: chords from Spotify lists"
+  },
+  "whatsNewSpotifyText": {
+    "message": "Every song in Spotify's lists gets a chord icon. Tap it and the chords open beside it, with your key, capo, tuning and chord shapes. It's off until you turn it on: nothing is sent before that.",
+    "description": "Novidades section text"
+  },
+  "whatsNewSpotifyStep1": {
+    "message": "In the extension's button, under \"Chords on Spotify\", tap \"Turn on\" and accept Chrome's prompt.",
+    "description": "Step 1; quote the popup's labels"
+  },
+  "whatsNewSpotifyStep2": {
+    "message": "On Spotify (open.spotify.com), open a playlist, an album or the queue.",
+    "description": "Step 2"
+  },
+  "whatsNewSpotifyStep3": {
+    "message": "Tap the chord icon next to a song. On the chords page, the arrows go to the previous and next song in the list. So do the comma (,) and period (.) keys.",
+    "description": "Step 3"
+  },
+  "whatsNewSpotifyAlt": {
+    "message": "A Spotify playlist with chord icons and, beside it, the chords open in Chrome's side panel",
+    "description": "Image description"
   }
 }

@@ -1,0 +1,26 @@
+<!-- Now-playing bar, 2026-12-20, signed in, paused. See README.md.
+     The title link (context-item-link) goes to the album, not the track. Title and artist are placeholders. -->
+<aside aria-label="Barra Tocando agora" data-testid="now-playing-bar">
+  <div data-testid="now-playing-widget-v2" role="region" aria-label="Tocando agora: Song Playing de Artist Playing">
+    <div data-testid="cover-art-container">
+      <div><button data-testid="cover-art-button" aria-label="Tela Tocando agora"><img data-testid="cover-art-image" alt=""></button></div>
+    </div>
+    <div>
+      <a data-testid="context-item-link" href="/intl-pt/album/ID"><span data-encore-id="text">Song Playing</span></a>
+      <span data-encore-id="text" data-testid="now-playing-widget-v2-byline"><span><a href="/intl-pt/artist/ID"><span>Artist Playing</span></a></span></span>
+    </div>
+    <button aria-checked="false" aria-label="Adicionar a Músicas curtidas" data-encore-id="buttonTertiary"></button>
+  </div>
+  <div data-testid="player-controls">
+    <button data-testid="control-button-playpause" aria-label="Play"></button>
+  </div>
+  <!-- The right-side controls, as seen live on 2026-12-20 (task 7.3): lyrics first, then the queue. -->
+  <div><div>
+    <button data-testid="lyrics-button" data-active="false" aria-pressed="false" aria-label="Letra" data-encore-id="buttonTertiary"></button>
+    <div data-testid="control-button-queue"><button aria-label="Fila" aria-pressed="true"></button></div>
+    <span><button aria-label="Conectar a um dispositivo"></button></span>
+    <div data-testid="volume-bar"><button aria-label="Mudo"></button></div>
+    <button data-testid="pip-toggle-button" aria-label="Abrir miniplayer"></button>
+    <button data-testid="fullscreen-mode-button" aria-label="Entrar na tela cheia"></button>
+  </div></div>
+</aside>

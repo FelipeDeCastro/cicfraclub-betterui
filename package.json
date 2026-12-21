@@ -1,6 +1,6 @@
 {
   "name": "cifraclub-betterui",
-  "version": "2.2.2",
+  "version": "2.3.0",
   "private": true,
   "description": "Chrome extension that remembers your Cifra Club song display settings across songs and sessions.",
   "type": "module",
@@ -21,7 +21,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
-    "check:ai": "node scripts/check-ai-config.mjs"
+    "check:ai": "node scripts/check-ai-config.mjs",
+    "stats": "node scripts/store-stats.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -1,0 +1,19 @@
+<!-- Structure of one live row (playlist, signed out, 2026-12-20). Simplified by hand: hashed classes, icons and
+     most attributes removed, names replaced. Capture full fixtures in task 1.4. -->
+<div data-testid="tracklist-row" draggable="true" role="presentation">
+  <div role="gridcell" aria-colindex="1"><span>1</span><button aria-label="Play Song Title by Artist One, Artist Two" tabindex="-1"></button></div>
+  <div role="gridcell" aria-colindex="2">
+    <img alt="" width="40" height="40">
+    <div>
+      <a data-testid="internal-track-link" href="/track/TRACK_ID" tabindex="-1"><div dir="auto">Song Title</div></a>
+      <span><span role="img" aria-label="Explicit" title="Explicit">E</span></span>
+      <span><div><a href="/artist/ARTIST_1" tabindex="-1">Artist One</a>, <a href="/artist/ARTIST_2" tabindex="-1">Artist Two</a></div></span>
+    </div>
+  </div>
+  <div role="gridcell" aria-colindex="3"><div>2,653,510</div></div>
+  <div role="gridcell" aria-colindex="4" data-hidden="true"><span><a href="/album/ALBUM_ID" tabindex="-1">Album Title</a></span></div>
+  <div role="gridcell" aria-colindex="5">
+    <button aria-checked="false" aria-label="Add to Liked Songs" tabindex="-1"></button><div>8:09</div>
+    <button aria-haspopup="menu" data-testid="more-button" aria-label="More options for Song Title by Artist One, Artist Two" tabindex="-1"></button>
+  </div>
+</div>
