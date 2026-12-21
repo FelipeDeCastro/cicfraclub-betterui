@@ -85,9 +85,10 @@ Português (Brasil)
 - **Justificativa de acesso opcional (open.spotify.com):** pedido só quando o usuário ativa "Cifras no Spotify", para pôr o ícone de cifra em cada música das listas. O título e o artista da música pedida vão para a busca do próprio Cifra Club, que não precisa de acesso ao site.
 - **Código remoto:** não usa.
 - **Coleta de dados:** nenhuma pelo desenvolvedor (não há servidor). Para marcar no formulário: com "Cifras no Spotify" ligado, o título e o artista das músicas pedidas vão à busca do Cifra Club (conteúdo do site, "Website content"), só para encontrar a cifra; nada é vendido, usado para publicidade ou guardado além da sessão.
+- **Política de privacidade (link):** https://github.com/FelipeDeCastro/cicfraclub-betterui#privacy. É a seção "Privacy" do README na `main`: não mude o título dela, e mantenha o texto igual ao que a extensão faz.
 
 ### O que mudar à mão no painel na 2.3
 1. Aba "Privacidade": trocar a finalidade única e as justificativas pelas de cima; acrescentar `sidePanel`, `scripting` e o acesso opcional a open.spotify.com.
 2. Na coleta de dados, marcar "Conteúdo do site" (título e artista enviados à busca do Cifra Club quando o usuário pede) e confirmar as três declarações (não vende, não usa para fins alheios à finalidade única, não usa para crédito).
 3. Ficha: colar a descrição nova (seções "Cifras no Spotify", "Privacidade" e "Novidades na 2.3") e enviar a captura nova.
-4. A política de privacidade, se houver link, precisa dizer o mesmo que a seção "Privacidade".
+4. Colar o link da política de privacidade (acima). Sem ele, o painel recusa o envio, porque "Conteúdo do site" está marcado.

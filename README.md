@@ -82,7 +82,7 @@ By default it sends nothing and runs only on Cifra Club pages. **Chords from Spo
 - Search results are kept only until Chrome closes, so no listening history is stored.
 - In the side panel, cookies Cifra Club writes to remember a message it showed ("don't show again") are marked so the panel keeps them, as a tab does.
 
-Permissions: `storage`, `sidePanel`, `scripting` and the two Cifra Club sites; Spotify and Cifra Club's search are asked for only when you turn the feature on.
+Permissions: `storage`, `sidePanel`, `scripting` and the two Cifra Club sites; access to Spotify is asked for only when you turn the feature on. Cifra Club's search needs no permission.
 
 ## How it works
 
