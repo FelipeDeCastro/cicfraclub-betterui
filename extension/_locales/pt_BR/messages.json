@@ -87,7 +87,7 @@
     "description": "Hint under remembered settings"
   },
   "popupPausedNote": {
-    "message": "Pausada: as músicas abrem como o Cifra Club mostra e nada novo é lembrado."
+    "message": "Pausada: as músicas abrem como o Cifra Club mostra, nada novo é lembrado e o Spotify fica sem ícones."
   },
   "popupForget": {
     "message": "Esquecer",
@@ -213,6 +213,33 @@
     "message": "Ajustes esquecidos.",
     "description": "Status after forgetting song settings"
   },
+  "popupSpotifyTitle": {
+    "message": "Cifras no Spotify"
+  },
+  "popupSpotifyWhat": {
+    "message": "Põe um ícone ao lado de cada música nas listas do Spotify (open.spotify.com). Toque nele e a cifra abre ao lado, no painel do Chrome."
+  },
+  "popupSpotifySends": {
+    "message": "Ao tocar no ícone, o título e o artista dessa música são enviados à busca do Cifra Club, e só então."
+  },
+  "popupSpotifyTurnOn": {
+    "message": "Ativar"
+  },
+  "popupSpotifyPrompt": {
+    "message": "O Chrome vai pedir acesso ao Spotify."
+  },
+  "popupSpotifyHowTo": {
+    "message": "Abra uma playlist, um álbum ou a fila no Spotify e toque no ícone de cifra ao lado de uma música."
+  },
+  "popupSpotifyMark": {
+    "message": "Mostrar quais músicas têm cifra"
+  },
+  "popupSpotifyMarkNote": {
+    "message": "Envia à busca do Cifra Club o título e o artista de cada música que aparece na tela, não só das que você abre."
+  },
+  "popupSpotifyTurnOff": {
+    "message": "Desativar"
+  },
   "newsBadge": {
     "message": "Novo",
     "description": "Toolbar badge while there is unseen news (keep it to 4 characters)"
@@ -227,18 +254,6 @@
       }
     }
   },
-  "newsFeatureColumns": {
-    "message": "Suas colunas lembradas em todas as músicas.",
-    "description": "News line: the column split memory"
-  },
-  "newsFeatureShapes": {
-    "message": "Seus formatos de acordes, lembrados por música.",
-    "description": "News line: chord shapes per song"
-  },
-  "newsFeatureKey": {
-    "message": "Tom, capotraste e afinação lembrados em cada cifra.",
-    "description": "News line: key, capo and tuning per song"
-  },
   "newsSeeAll": {
     "message": "Ver tudo",
     "description": "Opens the Novidades page"
@@ -249,79 +264,7 @@
   },
   "newsTryNow": {
     "message": "Experimentar agora",
-    "description": "Page card: opens the site's Dividir em colunas menu"
-  },
-  "whatsNewColumnsTitle": {
-    "message": "Colunas em todas as músicas",
-    "description": "Novidades page"
-  },
-  "whatsNewColumnsText": {
-    "message": "Escolha a divisão em colunas uma vez e toda música abre do mesmo jeito: em páginas novas, pelos links do site e pelos botões da sua lista. O Cifra Club libera as colunas para assinantes, ou por 24 horas depois de um anúncio.",
-    "description": "Novidades page"
-  },
-  "whatsNewColumnsStep1": {
-    "message": "Em qualquer música, toque em \"Dividir em colunas\".",
-    "description": "Novidades page"
-  },
-  "whatsNewColumnsStep2": {
-    "message": "Escolha \"Dividir na tela normal\" ou \"Dividir em tela cheia\" e ajuste a altura e a largura da coluna, se quiser.",
-    "description": "Novidades page"
-  },
-  "whatsNewColumnsStep3": {
-    "message": "Pronto: as próximas músicas já abrem divididas. \"Não dividir\" volta ao normal.",
-    "description": "Novidades page"
-  },
-  "whatsNewColumnsAlt": {
-    "message": "Uma cifra do Cifra Club dividida em duas colunas.",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesTitle": {
-    "message": "Seus formatos de acordes, por música",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesText": {
-    "message": "O formato que você escolhe em \"Variar\" fica guardado para aquela música e volta sempre que você a abre, também na versão Simplificada.",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesStep1": {
-    "message": "Passe o mouse ou toque num acorde e escolha \"Variar\".",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesStep2": {
-    "message": "Escolha o formato e toque em \"Aplicar\".",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesStep3": {
-    "message": "Para voltar ao padrão, aplique o primeiro formato de novo.",
-    "description": "Novidades page"
-  },
-  "whatsNewShapesAlt": {
-    "message": "O seletor \"Variar\" do Cifra Club aberto em um acorde de Bm, com o botão \"Aplicar\".",
-    "description": "Novidades page"
-  },
-  "whatsNewKeyTitle": {
-    "message": "Tom, capotraste e afinação, por cifra",
-    "description": "Novidades page"
-  },
-  "whatsNewKeyText": {
-    "message": "Mudou o tom, pôs capotraste ou trocou a afinação? A extensão guarda isso para aquela cifra e aplica sempre que você volta a ela. Cada versão (Principal, Simplificada) guarda os seus.",
-    "description": "Novidades page"
-  },
-  "whatsNewKeyStep1": {
-    "message": "Em qualquer cifra, ajuste \"Tom\", \"Capotraste\" ou \"Afinação\" na barra lateral.",
-    "description": "Novidades page"
-  },
-  "whatsNewKeyStep2": {
-    "message": "Pronto: da próxima vez a cifra já abre assim. Numa lista, o tom da lista continua valendo.",
-    "description": "Novidades page"
-  },
-  "whatsNewKeyStep3": {
-    "message": "Para esquecer, volte ao original. \"Esquecer ajustes\", no botão da extensão, apaga tudo.",
-    "description": "Novidades page"
-  },
-  "whatsNewKeyAlt": {
-    "message": "Barra lateral do Cifra Club com Tom em C e Capotraste na 2ª casa, e a linha \"Tom: C (com forma de Bb)\".",
-    "description": "Novidades page"
+    "description": "Page card: opens the Novidades page at how to turn the new feature on"
   },
   "whatsNewTip": {
     "message": "Tudo o que a extensão lembra aparece no botão dela, na barra do Chrome.",
@@ -376,5 +319,115 @@
   "pixQrAlt": {
     "message": "QR Code PIX para apoiar o autor",
     "description": "Accessible label for the PIX QR Code SVG"
+  },
+  "spotifyIconOpen": {
+    "message": "Ver a cifra de $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Wonderwall"
+      }
+    }
+  },
+  "spotifyIconOther": {
+    "message": "Cifra só de outro artista: $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Wonderwall"
+      }
+    }
+  },
+  "spotifyIconNone": {
+    "message": "Sem cifra no Cifra Club: $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1",
+        "example": "Wonderwall"
+      }
+    }
+  },
+  "panelEmpty": {
+    "message": "Toque no ícone de cifra ao lado de uma música no Spotify."
+  },
+  "panelLoading": {
+    "message": "Procurando a cifra…"
+  },
+  "panelNone": {
+    "message": "O Cifra Club não tem cifra desta música."
+  },
+  "panelUnreachable": {
+    "message": "Não foi possível falar com a busca do Cifra Club."
+  },
+  "panelRetry": {
+    "message": "Tentar de novo"
+  },
+  "panelPaused": {
+    "message": "A extensão está pausada. Ligue-a no botão da extensão para ver cifras aqui."
+  },
+  "panelVersions": {
+    "message": "Outros resultados"
+  },
+  "panelOpenTab": {
+    "message": "Abrir em nova aba"
+  },
+  "panelPrev": {
+    "message": "Música anterior da lista"
+  },
+  "panelNext": {
+    "message": "Próxima música da lista"
+  },
+  "panelEnd": {
+    "message": "Não há mais músicas nessa direção da lista."
+  },
+  "panelGone": {
+    "message": "Essa lista não está mais aberta no Spotify."
+  },
+  "panelFollow": {
+    "message": "Seguir o que está tocando"
+  },
+  "panelFrameTitle": {
+    "message": "Cifra no Cifra Club"
+  },
+  "panelOtherArtist": {
+    "message": "Não há versão de $ARTIST$. Mostrando a de $OTHER$.",
+    "placeholders": {
+      "artist": {
+        "content": "$1",
+        "example": "Marisa Monte"
+      },
+      "other": {
+        "content": "$2",
+        "example": "Sandy & Junior"
+      }
+    }
+  },
+  "newsFeatureSpotify": {
+    "message": "Abra a cifra de qualquer música das listas do Spotify, ao lado, no painel do Chrome.",
+    "description": "News line: chords from Spotify lists"
+  },
+  "whatsNewSpotifyTitle": {
+    "message": "Cifras no Spotify",
+    "description": "Novidades section title: chords from Spotify lists"
+  },
+  "whatsNewSpotifyText": {
+    "message": "Cada música das listas do Spotify ganha um ícone de cifra. Toque nele e a cifra abre ao lado, com o seu tom, capotraste, afinação e formatos de acordes. Vem desligado: nada é enviado até você ativar.",
+    "description": "Novidades section text"
+  },
+  "whatsNewSpotifyStep1": {
+    "message": "No botão da extensão, em \"Cifras no Spotify\", toque em \"Ativar\" e aceite o pedido do Chrome.",
+    "description": "Step 1; quote the popup's labels"
+  },
+  "whatsNewSpotifyStep2": {
+    "message": "No Spotify (open.spotify.com), abra uma playlist, um álbum ou a fila.",
+    "description": "Step 2"
+  },
+  "whatsNewSpotifyStep3": {
+    "message": "Toque no ícone de cifra ao lado de uma música. Na cifra, as setas levam à anterior e à próxima da lista. As teclas vírgula (,) e ponto (.) também.",
+    "description": "Step 3"
+  },
+  "whatsNewSpotifyAlt": {
+    "message": "Uma playlist do Spotify com ícones de cifra e, ao lado, a cifra aberta no painel do Chrome",
+    "description": "Image description"
   }
 }
