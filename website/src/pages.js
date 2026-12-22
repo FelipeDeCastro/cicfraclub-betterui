@@ -99,10 +99,8 @@ ${picture(f.id, f.alt)}
 <p class="act">${out(STORE, t.install, 'button')}<span>${t.hero.note}</span></p>
 </section>
 <section class="film" aria-label="${esc(t.video.label)}">
-<a class="play" href="${film}.mp4" data-wide="${film}.mp4" data-tall="${film}-vertical.mp4" data-label="${esc(t.video.label)}">
-<picture><source media="(max-width: 640px)" srcset="/img/poster-${key}-vertical.webp" width="900" height="1600"><img src="/img/poster-${key}.webp" width="1920" height="1080" alt="${esc(t.video.posterAlt)}" fetchpriority="high"></picture>
-<span class="cue"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M6 3.500v17l15-8.500z" fill="currentColor"/></svg><span><b>${t.video.play}</b><small>${t.video.length}</small></span></span>
-</a>
+<video src="${film}.mp4" poster="/img/poster-${key}.webp" data-tall="${film}-vertical.mp4" data-tall-poster="/img/poster-${key}-vertical.webp" width="1920" height="1080" controls muted loop playsinline preload="metadata" aria-label="${esc(t.video.label)}"></video>
+<button type="button" class="cue" hidden>${t.video.sound}</button>
 </section>
 <section class="features">
 ${features}

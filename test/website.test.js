@@ -34,7 +34,7 @@ describe('website', () => {
       const html = read(page);
       expect(html).toContain(AUTHOR.url);
       expect(html).toMatch(/class="lang" href="\/[^"]*"/);
-      for (const [, path] of html.matchAll(/(?:href|src|srcset|data-wide|data-tall)="(\/[^"#]*)/g)) {
+      for (const [, path] of html.matchAll(/(?:href|src|srcset|poster|data-tall|data-tall-poster)="(\/[^"#]*)/g)) {
         const file = path === '/' ? '/index.html' : path;
         expect(existsSync(join(out, file)) && file !== '/en' ? true : existsSync(join(out, `${file}.html`)), `${page} → ${path}`).toBe(true);
       }
@@ -44,6 +44,7 @@ describe('website', () => {
   it('shows the video in each language and the extension\'s own PIX code', () => {
     expect(read('index.html')).toContain('/video/better-ui-pt.mp4');
     expect(read('en.html')).toContain('/video/better-ui-en.mp4');
+    for (const page of ['index.html', 'en.html']) expect(read(page)).toMatch(/<video [^>]*\bcontrols\b[^>]*\bmuted\b/);
     expect(read('en.html')).toContain(renderQrSvg(buildPixPayload(), { label: 'PIX QR code to support the author' }));
   });
 

@@ -1,5 +1,5 @@
 // The site's behaviour: strings that ring under the pointer, the video, and the PIX amounts.
-// Everything works without it: the video opens as a file and the QR code takes any amount.
+// Everything works without it: the video has its own controls and the QR code takes any amount.
 import { buildPixPayload } from '/pix.js';
 import { renderQrSvg } from '/qr.js';
 
@@ -54,22 +54,34 @@ if (svg) {
   }
 }
 
-const play = document.querySelector('.play');
-play?.addEventListener('click', (e) => {
-  if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-  e.preventDefault();
-  const tall = matchMedia('(max-width: 640px)').matches;
-  const video = document.createElement('video');
-  video.src = tall ? play.dataset.tall : play.dataset.wide;
-  video.poster = play.querySelector('img').currentSrc;
-  video.controls = true;
-  video.playsInline = true;
-  video.className = tall ? 'tall' : '';
-  video.setAttribute('aria-label', play.dataset.label);
-  play.replaceWith(video);
-  video.focus();
-  video.play().catch(() => {}); // the controls are there if the browser refuses
-});
+// The video plays by itself, without sound, while it is on screen; the button starts it over with sound.
+const video = document.querySelector('.film video');
+if (video) {
+  if (matchMedia('(max-width: 640px)').matches) {
+    video.poster = video.dataset.tallPoster;
+    video.src = video.dataset.tall;
+    video.classList.add('tall');
+  }
+  const sound = document.querySelector('.cue');
+  sound.hidden = false;
+  sound.addEventListener('click', () => {
+    video.muted = false;
+    video.currentTime = 0;
+    video.play().catch(() => {}); // the controls are there if the browser refuses
+    video.focus();
+  });
+  video.addEventListener('volumechange', () => { sound.hidden = !video.muted; });
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    let paused = false; // by the visitor, so scrolling back doesn't start it again
+    let leaving = false;
+    video.addEventListener('pause', () => { paused = !leaving; leaving = false; });
+    video.addEventListener('play', () => { paused = false; });
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting && !paused) video.play().catch(() => {});
+      else if (!entry.isIntersecting && !video.paused && video.muted) { leaving = true; video.pause(); }
+    }, { threshold: 0.25 }).observe(video);
+  }
+}
 
 const coffee = document.querySelector('#coffee');
 if (coffee) {

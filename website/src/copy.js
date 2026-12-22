@@ -16,7 +16,7 @@ export const COPY = {
       lead: 'O Cifra Club esquece suas colunas, seu tom e seu capotraste a cada música. Esta extensão lembra.',
       note: 'Gratuita, sem conta e sem coleta de dados.',
     },
-    video: { play: 'Assistir ao vídeo', length: '30 segundos, com música', label: 'Vídeo: como o Cifra Club Better UI funciona', posterAlt: 'Uma cifra dividida em colunas, com o título "Você divide a cifra em colunas."' },
+    video: { sound: 'Ver com som', label: 'Vídeo: como o Cifra Club Better UI funciona' },
     features: [
       { id: 'columns', wide: true, title: 'Toda música já abre em colunas', text: 'Escolha a divisão uma vez no menu do próprio site. As próximas músicas abrem do mesmo jeito, também pelos botões da sua lista.', alt: 'Uma cifra dividida em duas colunas.' },
       { id: 'key', title: 'Seu tom e seu capotraste ficam', text: 'Tom, capotraste e afinação voltam sempre que você abre aquela cifra. Cada versão guarda os seus.', alt: 'Barra lateral com Tom em A e Capotraste na 2ª casa.' },
@@ -54,7 +54,7 @@ export const COPY = {
       lead: 'Cifra Club forgets your columns, key and capo on every song. This extension remembers them.',
       note: 'Free, with no account and no data collection.',
     },
-    video: { play: 'Watch the video', length: '30 seconds, with music', label: 'Video: how Cifra Club Better UI works', posterAlt: 'A song split into columns, with the title "You split the chords into columns."' },
+    video: { sound: 'Play with sound', label: 'Video: how Cifra Club Better UI works' },
     features: [
       { id: 'columns', wide: true, title: 'Every song opens in columns', text: "Pick the split once in the site's own menu. The next songs open the same way, also from your list's buttons.", alt: 'A song split into two columns.' },
       { id: 'key', title: 'Your key and capo stay put', text: 'Key, capo and tuning come back whenever you open that song. Each version keeps its own.', alt: 'The sidebar with Tom (key) set to A and Capotraste (capo) on the 2nd fret.' },

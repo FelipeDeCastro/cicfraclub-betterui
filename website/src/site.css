@@ -47,14 +47,12 @@ p { text-wrap: pretty; }
 .act { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 22px; margin-top: 28px; font-weight: 500; }
 
 .film { position: relative; margin: calc(-1 * clamp(110px, 17vw, 270px)) auto 0; width: min(1240px, 100% - 2 * var(--gap)); }
-.play, .film video { display: block; position: relative; width: 100%; border-radius: var(--round); overflow: hidden; background: var(--stone-deep); box-shadow: 0 30px 70px rgb(40 15 0 / .28); }
-.play img { width: 100%; }
+.film video { display: block; width: 100%; height: auto; border-radius: var(--round); overflow: hidden; background: var(--stone-deep); box-shadow: 0 30px 70px rgb(40 15 0 / .28); }
 .film video { aspect-ratio: 16 / 9; }
 .film video.tall { aspect-ratio: 9 / 16; max-height: 92svh; }
-.cue { position: absolute; left: clamp(14px, 2.6vw, 36px); bottom: clamp(14px, 2.6vw, 36px); display: flex; align-items: center; gap: 14px; background: var(--orange); padding: 14px 26px 14px 20px; border-radius: 99px; line-height: 1.2; transition: background .15s; }
-.cue b, .cue small { display: block; }
-.cue small { font-size: .95rem; font-weight: 500; }
-.play:hover .cue { background: #ff9140; }
+.cue { position: absolute; left: clamp(14px, 2.6vw, 36px); bottom: 68px; /* clear of the browser's own controls */ border: 0; background: var(--ink); color: #fff; font: 700 1rem/1.2 Bricolage, system-ui, sans-serif; padding: 13px 20px; border-radius: 99px; cursor: pointer; transition: background .15s; }
+.cue:hover { background: #3a2a1c; }
+.cue[hidden] { display: none; }
 
 .features { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(20px, 2.4vw, 32px); width: min(1240px, 100% - 2 * var(--gap)); margin: clamp(72px, 10vw, 150px) auto 0; }
 .feature { background: var(--stone-deep); border-radius: var(--round); overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
