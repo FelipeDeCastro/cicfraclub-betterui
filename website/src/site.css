@@ -50,8 +50,9 @@ p { text-wrap: pretty; }
 .clip { width: 100%; height: auto; aspect-ratio: 16 / 9; background: var(--stone-deep); }
 .clip.tall { aspect-ratio: 9 / 16; max-height: 92svh; }
 .film .clip { border-radius: var(--round); overflow: hidden; box-shadow: 0 30px 70px rgb(40 15 0 / .28); }
-.callouts { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
 .callout { display: flex; align-items: center; gap: 12px 18px; background: var(--night); color: #f4f1ec; border-radius: var(--round); padding: 20px clamp(20px, 2.4vw, 32px); font-size: clamp(1.15rem, 1.7vw, 1.4rem); line-height: 1.3; text-decoration: none; transition: background .15s; }
+.film .callout { margin-top: 20px; }
+.features .callout { grid-column: 1 / -1; }
 .callout:hover { background: #2c2a28; }
 .callout em { flex: none; background: var(--orange); color: var(--ink); font-style: normal; font-weight: 700; font-size: 1rem; padding: 5px 14px; border-radius: 99px; }
 .callout i { margin-left: auto; font-style: normal; font-weight: 700; color: var(--orange); }
@@ -137,7 +138,7 @@ figcaption { margin-top: 12px; text-align: center; font-weight: 500; font-size: 
 .act.end { width: min(1240px, 100% - 2 * var(--gap)); margin: 0 auto 40px; }
 
 @media (max-width: 860px) {
-  .features, .feature.wide, .feature.show .words, .callouts, .faq, .coffee, .release { grid-template-columns: minmax(0, 1fr); }
+  .features, .feature.wide, .feature.show .words, .faq, .coffee, .release { grid-template-columns: minmax(0, 1fr); }
   .feature.wide img { padding: 0 0 0 clamp(26px, 3.2vw, 48px); }
   .coffee figure { justify-self: start; }
 }

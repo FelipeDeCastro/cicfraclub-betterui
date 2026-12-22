@@ -187,7 +187,7 @@ Visits are counted with Google Analytics (property "Cifra Club Better UI website
 | `video_sound_on` | a video's sound is turned on | `video` |
 | `section_view` | a section of the home page is reached | `section` |
 | `faq_open` | a question is opened | `question` |
-| `callout_click` | a call-out under the home page's video is clicked | `placement`: `how_to`, `spotify` |
+| `callout_click` | a call-out on the home page is clicked | `placement`: `how_to`, `spotify` |
 | `language_switch` | the other language is clicked | |
 
 ### One-time Chrome Web Store setup

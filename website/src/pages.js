@@ -124,13 +124,11 @@ ${f.video ? clip(t, f.id, f.alt) : picture(f.id, f.alt)}
 </section>
 <section class="film" aria-label="${esc(t.video.label)}">
 ${clip(t, 'better-ui', t.video.label, { name: 'intro' })}
-<div class="callouts">
-${callout(t.guideCallout, t.guide, 'how_to', '→')}
 ${callout(t.callout, '#spotify', 'spotify', '↓')}
-</div>
 </section>
 <section class="features">
 ${features}
+${callout(t.guideCallout, t.guide, 'how_to', '→')}
 </section>
 <section class="faq" data-section="faq">
 <h2>${t.faqTitle}</h2>

@@ -53,7 +53,7 @@ describe('website', () => {
 
   it('explains how to install and use it on a page of its own, with a call-out on the home page', () => {
     for (const [home, page, key] of [['index.html', '/como-instalar', 'pt'], ['en.html', '/en/how-to-install', 'en']]) {
-      expect(read(home)).toMatch(new RegExp(`class="callout" href="${page}"`));
+      expect(read(home)).toMatch(new RegExp(`id="spotify"[\\s\\S]*class="callout" href="${page}"[\\s\\S]*class="faq"`)); // right after the Spotify section
       const html = read(`${page.slice(1)}.html`);
       expect(html).toContain(`/video/how-to-${key}.mp4`);
       expect(html).not.toMatch(/<video [^>]*\b(muted|loop|data-auto)\b/); // a lesson: it waits for a click and has sound
