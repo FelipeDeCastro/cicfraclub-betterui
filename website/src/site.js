@@ -1,5 +1,5 @@
-// The site's behaviour: strings that ring under the pointer, the video, and the PIX amounts.
-// Everything works without it: the video has its own controls and the QR code takes any amount.
+// The site's behaviour: strings that ring under the pointer, the videos, and the PIX amounts.
+// Everything works without it: the videos have their own controls and the QR code takes any amount.
 import { buildPixPayload } from '/pix.js';
 import { renderQrSvg } from '/qr.js';
 import { setUpAnalytics, track, trackPage } from '/analytics.js';
@@ -58,15 +58,15 @@ if (svg) {
   }
 }
 
-// The video plays by itself, without sound, while it is on screen; its own controls turn the sound on.
-const video = document.querySelector('.film video');
-if (video) {
+// Phones get the vertical cut. A `data-auto` video plays by itself, without sound, while it is on screen; its own
+// controls turn the sound on.
+for (const video of document.querySelectorAll('.clip')) {
   if (matchMedia('(max-width: 640px)').matches) {
     video.poster = video.dataset.tallPoster;
     video.src = video.dataset.tall;
     video.classList.add('tall');
   }
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if ('auto' in video.dataset && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     let paused = false; // by the visitor, so scrolling back doesn't start it again
     let leaving = false;
     video.addEventListener('pause', () => { paused = !leaving; leaving = false; });

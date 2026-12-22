@@ -5,7 +5,7 @@ import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { COPY } from './src/copy.js';
-import { homePage, newsPage, notFoundPage, sitemap } from './src/pages.js';
+import { guidePage, homePage, newsPage, notFoundPage, sitemap } from './src/pages.js';
 
 const here = dirname(fileURLToPath(import.meta.url));
 
@@ -27,6 +27,7 @@ export function build(out = join(here, 'dist')) {
   for (const t of Object.values(COPY)) {
     write(t.home, homePage(t));
     write(t.news, newsPage(t));
+    write(t.guide, guidePage(t));
   }
   write('/404', notFoundPage());
   writeFileSync(join(out, 'sitemap.xml'), sitemap());

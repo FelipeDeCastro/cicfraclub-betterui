@@ -71,19 +71,23 @@ describe('website analytics', () => {
     expect(loaded()).toBe(0);
   });
 
-  it('sends installs, video progress once, sound and questions', () => {
+  it('sends installs, each video\'s progress once, sound and questions', () => {
     setUpAnalytics({ host: HOST, zone: BRAZIL });
     trackPage();
     $('.hero .button').addEventListener('click', (e) => e.preventDefault());
     $('.hero .button').click();
 
-    const video = /** @type {HTMLVideoElement} */ (document.querySelector('video'));
+    const watch = (/** @type {HTMLVideoElement} */ v, /** @type {number[]} */ times) => {
+      Object.defineProperty(v, 'duration', { value: 100 });
+      for (const t of times) {
+        Object.defineProperty(v, 'currentTime', { value: t, configurable: true });
+        v.dispatchEvent(new Event('timeupdate'));
+      }
+    };
+    const [video, spotify] = document.querySelectorAll('video');
     video.muted = true;
-    Object.defineProperty(video, 'duration', { value: 100 });
-    for (const t of [30, 60, 5, 30]) {
-      Object.defineProperty(video, 'currentTime', { value: t, configurable: true });
-      video.dispatchEvent(new Event('timeupdate'));
-    }
+    watch(video, [30, 60, 5, 30]);
+    watch(spotify, [30]);
     video.muted = true;
     video.dispatchEvent(new Event('volumechange'));
 
@@ -93,8 +97,9 @@ describe('website analytics', () => {
 
     expect(sent().filter((/** @type {any[]} */ [n]) => n !== 'faq_open')).toEqual([
       ['install_click', { placement: 'home' }],
-      ['video_watched', { percent: 25 }],
-      ['video_watched', { percent: 50 }],
+      ['video_watched', { video: 'intro', percent: 25 }],
+      ['video_watched', { video: 'intro', percent: 50 }],
+      ['video_watched', { video: 'spotify', percent: 25 }],
     ]);
     expect(sent()).toContainEqual(['faq_open', { question: 'subscription' }]);
   });
