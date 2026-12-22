@@ -1,5 +1,5 @@
 // @ts-check
-// Who made the extension: credited on the news card, the "Novidades" page and the store listing.
+// Who made the extension: credited on the news card, the popup, the website and the store listing.
 export const AUTHOR = Object.freeze({ name: 'Felipe Castro', url: 'https://www.linkedin.com/in/felipepvc/' });
 
 /**

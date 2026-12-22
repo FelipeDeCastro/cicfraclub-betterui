@@ -5,7 +5,9 @@ import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { build } from '../website/build.mjs';
 import { RELEASES } from '../website/src/releases.js';
-import { NEWS, compareVersions } from '../extension/src/release-notes.js';
+import { NEWS, compareVersions, displayVersion } from '../extension/src/release-notes.js';
+import { SITE } from '../website/src/pages.js';
+import { makeT } from './i18n.js';
 import { AUTHOR } from '../extension/src/author.js';
 import { buildPixPayload } from '../extension/src/pix.js';
 import { renderQrSvg } from '../extension/src/qr.js';
@@ -56,5 +58,13 @@ describe('website', () => {
       expect(read(page).match(/class="release"/g)).toHaveLength(RELEASES.length);
     }
     expect(read('index.html')).not.toContain('class="release"');
+  });
+
+  it.each([['pt_BR', 'pt-BR'], ['en', 'en']])("has the page and release the extension's What's new opens (%s)", (locale, lang) => {
+    const url = makeT(/** @type {'pt_BR' | 'en'} */ (locale))('whatsNewUrl');
+    expect(url.startsWith(`${SITE}/`)).toBe(true);
+    const html = read(`${url.slice(SITE.length + 1)}.html`);
+    expect(html).toContain(`<html lang="${lang}">`);
+    expect(html).toContain(`id="v${displayVersion(NEWS.version)}"`);
   });
 });

@@ -1,5 +1,5 @@
 // @ts-check
-// Reusable, offline PIX "buy me a coffee" support widget for the popup and "Novidades" footer.
+// Reusable, offline PIX "buy me a coffee" support widget for the popup.
 import { PIX_AMOUNTS, buildPixPayload } from './pix.js';
 import { encodeQr } from './qr.js';
 

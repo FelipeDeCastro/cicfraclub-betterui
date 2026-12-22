@@ -1,5 +1,5 @@
 // @ts-check
-// The news state in chrome.storage.local, shared by the popup, the page card and the "Novidades" page
+// The news state in chrome.storage.local, shared by the popup and the page card
 // (release-notes, design D3). The background writes it first, after an update.
 import { NEWS_KEY } from './release-notes.js';
 

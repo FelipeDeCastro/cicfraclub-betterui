@@ -69,6 +69,18 @@ describe('popup: news card', () => {
   });
 
   it.each([
+    ['pt_BR', 'Novidades'],
+    ['en', "What's new"],
+  ])('always links to the release history (%s), also with no news', async (locale, label) => {
+    const { root, card, openPage } = await popupWithNews(undefined, /** @type {'pt_BR' | 'en'} */ (locale));
+    expect(card()).toBeNull();
+    const link = /** @type {HTMLButtonElement} */ (root.querySelector('[data-whats-new]'));
+    expect(link.textContent).toBe(label);
+    link.click();
+    expect(openPage).toHaveBeenCalledOnce();
+  });
+
+  it.each([
     ['no news', undefined],
     ['seen news', { ...unseen, seen: true }],
   ])('has no card with %s', async (_, news) => {

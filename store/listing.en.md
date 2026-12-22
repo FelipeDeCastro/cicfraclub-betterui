@@ -74,6 +74,19 @@ English
 ## Images
 Same as the Portuguese listing (the site's interface is in Portuguese).
 
+## Promo video
+The Chrome Web Store takes a YouTube link, not a file, and accepts one per language. Use the English widescreen (16:9) version.
+- **Link:** (to fill in once it is on YouTube)
+- **YouTube title:** Cifra Club Better UI: set it once, play every song
+- **YouTube description:**
+
+> Your columns, key, capo and chord shapes, remembered on every Cifra Club song. And the chords beside your Spotify lists.
+>
+> Free in the Chrome Web Store: https://chromewebstore.google.com/detail/cifraclub-better-ui/odmhdbeejmcijacbhgpnjcgomdiclcmb
+> Website and release notes: https://cfbetterui.decastrofelipe.com/en
+>
+> Cifra Club lets columns through for subscribers, or for 24 hours after an ad. Unofficial extension, not affiliated with Cifra Club or Spotify.
+
 ## Privacy practices
 The dashboard's privacy tab is filled in once; the Portuguese listing has the same answers and the list of what to change by hand for 2.3.
 - **Single purpose:** open and show Cifra Club songs the way the user likes: remember the column split, key, capo, tuning and chord shapes and apply them every time, also on songs opened from Spotify's lists, in the side panel.
