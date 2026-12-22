@@ -78,7 +78,7 @@ Português (Brasil)
 
 ## Vídeo promocional
 A Chrome Web Store recebe um link do YouTube, não um arquivo, e aceita um por idioma. Use a versão horizontal (16:9) em português.
-- **Link:** (a preencher depois de publicar no YouTube)
+- **Link:** https://youtu.be/pjUQoarwJgY
 - **Título no YouTube:** Cifra Club Better UI: arrume uma vez, toque sempre
 - **Descrição no YouTube:**
 
