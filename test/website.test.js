@@ -45,6 +45,7 @@ describe('website', () => {
     expect(read('index.html')).toContain('/video/better-ui-pt.mp4');
     expect(read('en.html')).toContain('/video/better-ui-en.mp4');
     for (const page of ['index.html', 'en.html']) expect(read(page)).toMatch(/<video [^>]*\bcontrols\b[^>]*\bmuted\b/);
+    for (const page of ['index.html', 'en.html']) expect(read(page)).toMatch(/class="callout" href="#spotify"/);
     expect(read('en.html')).toContain(renderQrSvg(buildPixPayload(), { label: 'PIX QR code to support the author' }));
   });
 

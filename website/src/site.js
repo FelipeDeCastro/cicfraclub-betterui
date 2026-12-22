@@ -54,7 +54,7 @@ if (svg) {
   }
 }
 
-// The video plays by itself, without sound, while it is on screen; the button starts it over with sound.
+// The video plays by itself, without sound, while it is on screen; its own controls turn the sound on.
 const video = document.querySelector('.film video');
 if (video) {
   if (matchMedia('(max-width: 640px)').matches) {
@@ -62,15 +62,6 @@ if (video) {
     video.src = video.dataset.tall;
     video.classList.add('tall');
   }
-  const sound = document.querySelector('.cue');
-  sound.hidden = false;
-  sound.addEventListener('click', () => {
-    video.muted = false;
-    video.currentTime = 0;
-    video.play().catch(() => {}); // the controls are there if the browser refuses
-    video.focus();
-  });
-  video.addEventListener('volumechange', () => { sound.hidden = !video.muted; });
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     let paused = false; // by the visitor, so scrolling back doesn't start it again
     let leaving = false;

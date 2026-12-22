@@ -100,7 +100,7 @@ ${picture(f.id, f.alt)}
 </section>
 <section class="film" aria-label="${esc(t.video.label)}">
 <video src="${film}.mp4" poster="/img/poster-${key}.webp" data-tall="${film}-vertical.mp4" data-tall-poster="/img/poster-${key}-vertical.webp" width="1920" height="1080" controls muted loop playsinline preload="metadata" aria-label="${esc(t.video.label)}"></video>
-<button type="button" class="cue" hidden>${t.video.sound}</button>
+<a class="callout" href="#spotify"><em>${t.callout.tag}</em><span><b>${t.callout.title}</b> ${t.callout.text}</span><i aria-hidden="true">↓</i></a>
 </section>
 <section class="features">
 ${features}
