@@ -2,7 +2,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
-  { ignores: ['dist/', 'node_modules/', '.agent/', 'coverage/'] },
+  { ignores: ['dist/', 'website/dist/', 'node_modules/', '.agent/', 'coverage/'] },
   js.configs.recommended,
   {
     files: ['extension/**/*.js'],
@@ -11,6 +11,15 @@ export default [
   {
     files: ['scripts/**/*.mjs', 'store/src/**/*.mjs', '*.config.js'],
     languageOptions: { globals: { ...globals.node } },
+  },
+  {
+    files: ['website/build.mjs', 'website/src/**/*.js'],
+    ignores: ['website/src/site.js'],
+    languageOptions: { globals: { ...globals.node } },
+  },
+  {
+    files: ['website/src/site.js'],
+    languageOptions: { globals: { ...globals.browser } },
   },
   {
     // Tests run in jsdom: browser and Node globals.
