@@ -47,8 +47,8 @@ describe('applying the remembered split', () => {
   });
 
   /** @type {import('vitest').Mock} */ let notify;
-  /** @param {import('../extension/src/prefs.js').PrefsStore} prefs @param {() => boolean} [isAlive] */
-  const start = (prefs, isAlive) => { notify = vi.fn(); controller = startController({ doc: document, prefs, isUserEvent, timing: FAST, isAlive, notify }); return controller; };
+  /** @param {import('../extension/src/prefs.js').PrefsStore} prefs @param {() => boolean} [isAlive] @param {typeof FAST} [timing] */
+  const start = (prefs, isAlive, timing = FAST) => { notify = vi.fn(); controller = startController({ doc: document, prefs, isUserEvent, timing, isAlive, notify }); return controller; };
 
   it('applies split, height and width when a song page loads', async () => {
     fake = createFakeSite(document);
@@ -363,7 +363,8 @@ describe('applying the remembered split', () => {
     };
     document.addEventListener('click', count, true);
     try {
-      await start(await prefsWith({ split: 'normal', width: 100 })).idle();
+      // The real menu timeout: on a busy CI runner the closing click alone can take longer than FAST's 60 ms.
+      await start(await prefsWith({ split: 'normal', width: 100 }), undefined, { ...FAST, menuTimeoutMs: 1000 }).idle();
       expect(splitButtonClicks).toBe(1); // opened once; closed via clickElsewhere, never toggled #full-screen
       expect(site.isMenuGone(document)).toBe(true);
     } finally {

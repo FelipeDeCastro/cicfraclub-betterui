@@ -84,3 +84,4 @@ The dashboard's privacy tab is filled in once; the Portuguese listing has the sa
 - **Optional host access justification (open.spotify.com):** asked for only when the user turns "Chords on Spotify" on, to add the chord icon to each song in its lists. The title and artist of the song asked for go to Cifra Club's own search, which needs no host access.
 - **Remote code:** none.
 - **Data collection:** none by the developer (there is no server). On the form: with "Chords on Spotify" on, the title and artist of the songs asked for go to Cifra Club's search (website content), only to find the chords; nothing is sold, used for ads or kept beyond the session.
+- **Privacy policy (link):** https://github.com/FelipeDeCastro/cicfraclub-betterui#privacy. It is the README's "Privacy" section on `main`: don't rename its heading, and keep it true to what the extension does. The dashboard refuses a submission without it while "Website content" is ticked.
