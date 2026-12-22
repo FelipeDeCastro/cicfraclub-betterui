@@ -65,6 +65,7 @@ Rules for any change to AI instructions, skills, commands, rules or MCP config:
 - **Layout**: `extension/` is exactly what ships (manifest, background service worker, content script, popup, "Novidades" page, icons). What's new in a release is `extension/src/release-notes.js` (`NEWS`), its messages and `extension/whats-new/` media; the next release with news replaces them. `scripts/build.mjs` copies it to `dist/<env>/`, writes the version and the environment's name into the manifest, and zips production builds.
 - **Storage**: `chrome.storage.sync` (follows the user's Chrome profile across devices).
 - **Tests**: Vitest + jsdom for all logic and DOM code, against fixtures captured from the live site (`test/fixtures/`). Every change ships with tests.
+- **Website**: `website/` is [cfbetterui.decastrofelipe.com](https://cfbetterui.decastrofelipe.com), static, Portuguese at the root and English under `/en`, hosted on Vercel's free tier, which builds it from `main` (`node website/build.mjs`). Texts are in `website/src/copy.js`; the history of what's new in every release is `website/src/releases.js`, which gains an entry with each release that has news (a test checks it).
 - **Store listing**: copy, screenshots and promo images live in `store/`; the README and the listing are rewritten together.
 - **Specifications & Governance**: OpenSpec (`openspec/`).
 
