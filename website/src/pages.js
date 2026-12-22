@@ -7,6 +7,9 @@ import { RELEASES } from './releases.js';
 
 export const SITE = 'https://cfbetterui.decastrofelipe.com';
 const STORE = 'https://chromewebstore.google.com/detail/cifraclub-better-ui/odmhdbeejmcijacbhgpnjcgomdiclcmb';
+/** The install link, marked so the store's own statistics show which button it came from. @param {T} t @param {string} placement */
+const install = (t, placement) => out(`${STORE}?utm_source=cfbetterui&utm_medium=website&utm_campaign=${placement}`, t.install, 'button')
+  .replace('<a ', `<a data-track="install_click" data-placement="${placement}" `);
 const SOURCE = 'https://github.com/FelipeDeCastro/cicfraclub-betterui';
 
 /** @typedef {typeof COPY['pt']} T */
@@ -61,7 +64,7 @@ function layout(t, { title, description, path, other, page, body }) {
 <nav aria-label="${t.nav.label}">
 <a href="${t.news}"${here(page === 'news')}>${t.nav.news}</a>
 <a href="${t.home}#coffee">${t.nav.coffee}</a>
-<a class="lang" href="${other}" hreflang="${key === 'pt' ? 'en' : 'pt-BR'}" lang="${key === 'pt' ? 'en' : 'pt-BR'}" aria-label="${t.nav.other}: ${t.nav.otherLabel}">${t.nav.other}</a>
+<a class="lang" href="${other}" data-track="language_switch" hreflang="${key === 'pt' ? 'en' : 'pt-BR'}" lang="${key === 'pt' ? 'en' : 'pt-BR'}" aria-label="${t.nav.other}: ${t.nav.otherLabel}">${t.nav.other}</a>
 </nav>
 </header>
 <main id="main">
@@ -76,7 +79,12 @@ ${body}
 <li>${out(SOURCE, t.footer.source)}</li>
 </ul>
 <p class="small">${t.footer.unofficial}</p>
+<button type="button" class="stats" data-on="${esc(t.stats.on)}" data-off="${esc(t.stats.off)}" hidden></button>
 </footer>
+<section class="consent" aria-label="${esc(t.stats.label)}" hidden>
+<p>${t.stats.ask}</p>
+<div><button type="button" class="button" data-yes>${t.stats.yes}</button><button type="button" class="button" data-no>${t.stats.no}</button></div>
+</section>
 </body>
 </html>
 `;
@@ -86,7 +94,7 @@ ${body}
 export function homePage(t) {
   const key = langKey(t);
   const film = `/video/better-ui-${key}`;
-  const features = t.features.map((f) => `<article class="feature${f.wide ? ' wide' : ''}${f.dark ? ' dark' : ''}" id="${f.id}">
+  const features = t.features.map((f) => `<article class="feature${f.wide ? ' wide' : ''}${f.dark ? ' dark' : ''}" id="${f.id}" data-section="${f.id}">
 <div class="words"><h2>${f.title}</h2><p>${f.text}</p></div>
 ${picture(f.id, f.alt)}
 </article>`).join('\n');
@@ -96,22 +104,22 @@ ${picture(f.id, f.alt)}
 <svg class="strings" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 1000 600"></svg>
 <h1>${t.hero.h1.map((l) => `<span>${l}</span>`).join(' ')}</h1>
 <p class="lead">${t.hero.lead}</p>
-<p class="act">${out(STORE, t.install, 'button')}<span>${t.hero.note}</span></p>
+<p class="act">${install(t, 'home')}<span>${t.hero.note}</span></p>
 </section>
 <section class="film" aria-label="${esc(t.video.label)}">
 <video src="${film}.mp4" poster="/img/poster-${key}.webp" data-tall="${film}-vertical.mp4" data-tall-poster="/img/poster-${key}-vertical.webp" width="1920" height="1080" controls muted loop playsinline preload="metadata" aria-label="${esc(t.video.label)}"></video>
-<a class="callout" href="#spotify"><em>${t.callout.tag}</em><span><b>${t.callout.title}</b> ${t.callout.text}</span><i aria-hidden="true">↓</i></a>
+<a class="callout" href="#spotify" data-track="callout_click"><em>${t.callout.tag}</em><span><b>${t.callout.title}</b> ${t.callout.text}</span><i aria-hidden="true">↓</i></a>
 </section>
 <section class="features">
 ${features}
 </section>
-<section class="faq">
+<section class="faq" data-section="faq">
 <h2>${t.faqTitle}</h2>
 <div>
-${t.faq.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join('\n')}
+${t.faq.map(([q, a, id]) => `<details data-question="${id}"><summary>${q}</summary><p>${a}</p></details>`).join('\n')}
 </div>
 </section>
-<section class="coffee" id="coffee" data-copied="${c.copied}" data-failed="${c.failed}" data-qr="${esc(c.qr)}">
+<section class="coffee" id="coffee" data-section="coffee" data-copied="${c.copied}" data-failed="${c.failed}" data-qr="${esc(c.qr)}">
 <div class="words"><h2>${c.title}</h2><p>${c.text}</p>
 <div class="amounts" role="group" aria-label="${c.amounts}">${pills}</div>
 <button type="button" class="button copy">${c.copy}</button>
@@ -143,7 +151,7 @@ ${r.items.map((it) => {
   const body = `<div class="newshead"><h1>${n.h1}</h1><p class="lead">${n.lead}</p>
 <nav class="jump" aria-label="${n.jump}">${RELEASES.map((r) => `<a href="#v${short(r.version)}">${short(r.version)}</a>`).join('')}</nav></div>
 ${releases}
-<p class="act end">${out(STORE, t.install, 'button')}</p>`;
+<p class="act end">${install(t, 'whats_new')}</p>`;
   return layout(t, { title: t.newsTitle, description: t.newsDescription, path: t.news, other: key === 'pt' ? COPY.en.news : COPY.pt.news, page: 'news', body });
 }
 
