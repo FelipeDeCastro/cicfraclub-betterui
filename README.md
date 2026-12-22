@@ -175,7 +175,7 @@ node website/build.mjs && npx serve website/dist
 
 For each release with news, add an entry at the top of `website/src/releases.js`.
 
-Visits are counted with Google Analytics (property "Cifra Club Better UI website"), on the website only, never in the extension. `website/src/analytics.js` has the measurement ID and the rules: in Europe nothing loads until the visitor says yes, elsewhere it counts and the footer turns it off. Vercel previews are sent as debug traffic, which the reports leave out, and a local copy sends nothing. Besides Google's page views, scrolling and outbound clicks, it sends:
+Visits are counted with Google Analytics (property "Cifra Club Better UI website"), on the website only, never in the extension. `website/src/analytics.js` has the measurement ID and the rules: in Europe nothing loads until the visitor says yes, elsewhere it counts and the footer turns it off. Vercel previews send too, so a change can be checked in Analytics' Realtime report, but data filters in the property keep them out of the other reports. A local copy sends nothing. `install_click` and `pix_copy` are the property's key events. Besides Google's page views, scrolling and outbound clicks, it sends:
 
 | Event | When | Detail |
 |---|---|---|

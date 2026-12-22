@@ -14,7 +14,7 @@ const ASK_FIRST = /^(Europe\/|Arctic\/|Atlantic\/(Azores|Madeira|Canary|Reykjavi
 /** An unknown zone asks too. @param {string | undefined} zone */
 export const asksFirst = (zone) => !zone || zone === 'UTC' || ASK_FIRST.test(zone);
 
-/** Live, a Vercel preview (sent as debug traffic, which the reports leave out), or nowhere else. @param {string} host */
+/** Live, a Vercel preview (marked as debug; the property's data filters keep it out of the reports), or nowhere else. @param {string} host */
 export const modeFor = (host) => (host === LIVE_HOST ? 'live' : host.endsWith('.vercel.app') ? 'debug' : 'off');
 
 let on = false;
