@@ -103,17 +103,17 @@ export function trackPage() {
     });
   }
 
-  const video = document.querySelector('video');
-  if (video) {
-    // It plays by itself and loops, so what counts is how far it got the first time, and the sound.
+  for (const video of document.querySelectorAll('video')) {
+    // Most play by themselves and loop, so what counts is how far each got the first time, and the sound.
+    const name = video.dataset.video ?? '';
     const marks = [25, 50, 75, 95];
     video.addEventListener('timeupdate', () => {
       const percent = (video.currentTime / video.duration) * 100;
-      while (marks.length && percent >= marks[0]) track('video_watched', { percent: Number(marks.shift()) });
+      while (marks.length && percent >= marks[0]) track('video_watched', { video: name, percent: Number(marks.shift()) });
     });
     let muted = video.muted;
     video.addEventListener('volumechange', () => {
-      if (muted && !video.muted) track('video_sound_on');
+      if (muted && !video.muted) track('video_sound_on', { video: name });
       muted = video.muted;
     });
   }

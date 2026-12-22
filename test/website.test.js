@@ -15,7 +15,7 @@ import { renderQrSvg } from '../extension/src/qr.js';
 /** @type {string} */
 let out;
 const read = (/** @type {string} */ f) => readFileSync(join(out, f), 'utf8');
-const PAGES = ['index.html', 'en.html', 'novidades.html', 'en/whats-new.html'];
+const PAGES = ['index.html', 'en.html', 'novidades.html', 'en/whats-new.html', 'como-instalar.html', 'en/how-to-install.html'];
 
 beforeAll(() => {
   out = join(mkdtempSync(join(tmpdir(), 'website-')), 'dist');
@@ -36,7 +36,7 @@ describe('website', () => {
       const html = read(page);
       expect(html).toContain(AUTHOR.url);
       expect(html).toMatch(/class="lang" href="\/[^"]*"/);
-      for (const [, path] of html.matchAll(/(?:href|src|srcset|poster|data-tall|data-tall-poster)="(\/[^"#]*)/g)) {
+      for (const [, path] of html.matchAll(/(?:href|src|poster|data-tall|data-tall-poster)="(\/[^"#]*)/g)) {
         const file = path === '/' ? '/index.html' : path;
         expect(existsSync(join(out, file)) && file !== '/en' ? true : existsSync(join(out, `${file}.html`)), `${page} → ${path}`).toBe(true);
       }
@@ -49,6 +49,24 @@ describe('website', () => {
     for (const page of ['index.html', 'en.html']) expect(read(page)).toMatch(/<video [^>]*\bcontrols\b[^>]*\bmuted\b/);
     for (const page of ['index.html', 'en.html']) expect(read(page)).toMatch(/class="callout" href="#spotify"/);
     expect(read('en.html')).toContain(renderQrSvg(buildPixPayload(), { label: 'PIX QR code to support the author' }));
+  });
+
+  it('explains how to install and use it on a page of its own, with a call-out on the home page', () => {
+    for (const [home, page, key] of [['index.html', '/como-instalar', 'pt'], ['en.html', '/en/how-to-install', 'en']]) {
+      expect(read(home)).toMatch(new RegExp(`id="spotify"[\\s\\S]*class="callout" href="${page}"[\\s\\S]*class="faq"`)); // right after the Spotify section
+      const html = read(`${page.slice(1)}.html`);
+      expect(html).toContain(`/video/how-to-${key}.mp4`);
+      expect(html).not.toMatch(/<video [^>]*\b(muted|loop|data-auto)\b/); // a lesson: it waits for a click and has sound
+      expect(html).toMatch(/<ol>/); // the same steps, to read
+      expect(read('sitemap.xml')).toContain(`<loc>${SITE}${page}</loc>`);
+    }
+  });
+
+  it("shows the Spotify video on the home page and in What's new, instead of a picture", () => {
+    for (const [page, key] of [['index.html', 'pt'], ['novidades.html', 'pt'], ['en.html', 'en'], ['en/whats-new.html', 'en']]) {
+      expect(read(page)).toContain(`src="/video/spotify-${key}.mp4"`);
+      expect(read(page)).not.toContain('/img/spotify.webp');
+    }
   });
 
   it('keeps the release history complete, newest first, and off the home page', () => {

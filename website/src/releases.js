@@ -1,10 +1,10 @@
 // The release history, newest first. Add an entry here for each release with something for users to know;
 // test/website.test.js fails when the version announced inside the extension (NEWS) has no entry.
-// `image` is a file in public/img. Texts for 2.2.0 and 2.3.0 are the ones shown inside the extension.
+// `image` is a file in public/img, `video` one in public/video (in each language, wide and vertical). Texts for 2.2.0 and 2.3.0 are the ones shown inside the extension.
 
 /**
  * @typedef {{ title: string, text: string, steps?: string[], alt?: string }} Copy
- * @typedef {{ image?: string, pt: Copy, en: Copy }} Item
+ * @typedef {{ image?: string, video?: string, pt: Copy, en: Copy }} Item
  * @type {{ version: string, date: string, note?: { pt: string, en: string }, items: Item[] }[]}
  */
 export const RELEASES = [
@@ -13,7 +13,7 @@ export const RELEASES = [
     date: '2026-12-21',
     items: [
       {
-        image: 'spotify',
+        video: 'spotify',
         pt: {
           title: 'Cifras no Spotify',
           text: 'Cada música das listas do Spotify ganha um ícone de cifra. Toque nele e a cifra abre ao lado, com o seu tom, capotraste, afinação e formatos de acordes. Vem desligado: nada é enviado até você ativar.',
@@ -22,7 +22,7 @@ export const RELEASES = [
             'No Spotify (open.spotify.com), abra uma playlist, um álbum ou a fila.',
             'Toque no ícone de cifra ao lado de uma música. Na cifra, as setas levam à anterior e à próxima da lista. As teclas vírgula (,) e ponto (.) também.',
           ],
-          alt: 'Uma playlist com ícones de cifra e, ao lado, a cifra aberta no painel do Chrome.',
+          alt: 'Vídeo: cifras do Cifra Club abrindo ao lado do Spotify',
         },
         en: {
           title: 'Chords on Spotify',
@@ -32,7 +32,7 @@ export const RELEASES = [
             'On Spotify (open.spotify.com), open a playlist, an album or the queue.',
             'Tap the chord icon next to a song. On the chords page, the arrows go to the previous and next song in the list. So do the comma (,) and period (.) keys.',
           ],
-          alt: "A playlist with chord icons and, beside it, the chords open in Chrome's side panel.",
+          alt: 'Video: Cifra Club chords opening beside Spotify',
         },
       },
     ],
