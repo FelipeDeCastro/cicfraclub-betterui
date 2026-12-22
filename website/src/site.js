@@ -2,6 +2,10 @@
 // Everything works without it: the video has its own controls and the QR code takes any amount.
 import { buildPixPayload } from '/pix.js';
 import { renderQrSvg } from '/qr.js';
+import { setUpAnalytics, track, trackPage } from '/analytics.js';
+
+setUpAnalytics();
+trackPage();
 
 const svg = document.querySelector('.strings');
 if (svg) {
@@ -79,9 +83,12 @@ if (coffee) {
   const pills = [...coffee.querySelectorAll('[data-amount]')];
   const status = coffee.querySelector('.status');
   let payload = buildPixPayload();
+  let amount = 'any';
   for (const pill of pills) {
     pill.addEventListener('click', () => {
       payload = buildPixPayload({ amount: Number(pill.dataset.amount) || null });
+      amount = pill.dataset.amount || 'any';
+      track('pix_amount', { amount });
       coffee.querySelector('.qr').innerHTML = renderQrSvg(payload, { label: coffee.dataset.qr });
       pills.forEach((p) => p.setAttribute('aria-pressed', String(p === pill)));
       status.textContent = '';
@@ -91,6 +98,7 @@ if (coffee) {
     try {
       await navigator.clipboard.writeText(payload);
       status.textContent = coffee.dataset.copied;
+      track('pix_copy', { amount });
     } catch {
       status.textContent = coffee.dataset.failed;
     }

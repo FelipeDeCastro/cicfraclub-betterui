@@ -15,7 +15,7 @@ export function build(out = join(here, 'dist')) {
   mkdirSync(out, { recursive: true });
   cpSync(join(here, 'public'), out, { recursive: true });
   cpSync(join(here, 'src/site.css'), join(out, 'site.css'));
-  cpSync(join(here, 'src/site.js'), join(out, 'site.js'));
+  for (const f of ['site.js', 'analytics.js']) cpSync(join(here, 'src', f), join(out, f));
   // The PIX code is the extension's own, so the key can't differ between the two.
   for (const f of ['pix.js', 'qr.js']) cpSync(join(here, '../extension/src', f), join(out, f));
 
