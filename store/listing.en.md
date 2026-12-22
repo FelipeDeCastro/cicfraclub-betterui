@@ -76,7 +76,7 @@ Same as the Portuguese listing (the site's interface is in Portuguese).
 
 ## Promo video
 The Chrome Web Store takes a YouTube link, not a file, and accepts one per language. Use the English widescreen (16:9) version.
-- **Link:** (to fill in once it is on YouTube)
+- **Link:** https://youtu.be/XkgOEHBUzvU
 - **YouTube title:** Cifra Club Better UI: set it once, play every song
 - **YouTube description:**
 

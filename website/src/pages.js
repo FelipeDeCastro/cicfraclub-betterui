@@ -15,7 +15,7 @@ const SOURCE = 'https://github.com/FelipeDeCastro/cicfraclub-betterui';
 /** @typedef {typeof COPY['pt']} T */
 
 /** Pixel size of each picture in public/img. @type {Record<string, [number, number]>} */
-const SIZE = { columns: [1650, 1290], key: [1650, 1100], shapes: [1650, 1100], spotify: [1650, 1290] };
+const SIZE = { columns: [1650, 1290], key: [1650, 1100], shapes: [1650, 1100] };
 
 const esc = (/** @type {string} */ s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const out = (/** @type {string} */ href, /** @type {string} */ text, cls = '') =>
@@ -24,7 +24,22 @@ const langKey = (/** @type {T} */ t) => (t === COPY.pt ? 'pt' : 'en');
 const picture = (/** @type {string} */ id, /** @type {string} */ alt) =>
   `<img src="/img/${id}.webp" width="${SIZE[id][0]}" height="${SIZE[id][1]}" alt="${esc(alt)}" loading="lazy" decoding="async">`;
 
-/** @param {T} t @param {{ title: string, description: string, path: string, other: string, page: 'home' | 'news', body: string }} p */
+/**
+ * A video in the page's language, wide or (on phones, see site.js) vertical. `auto` ones play by themselves without
+ * sound and loop while on screen; the others wait for a click. `name` tells them apart in the visit statistics.
+ * @param {T} t @param {string} file @param {string} label @param {{ name?: string, auto?: boolean }} [options]
+ */
+function clip(t, file, label, { name = file, auto = true } = {}) {
+  const key = langKey(t);
+  const poster = `/img/poster-${file === 'better-ui' ? '' : `${file}-`}${key}`;
+  return `<video class="clip" src="/video/${file}-${key}.mp4" poster="${poster}.webp" data-tall="/video/${file}-${key}-vertical.mp4" data-tall-poster="${poster}-vertical.webp" data-video="${name}" width="1920" height="1080" controls${auto ? ' muted loop data-auto' : ''} playsinline preload="${file === 'spotify' ? 'none' : 'metadata'}" aria-label="${esc(label)}"></video>`;
+}
+
+/** @param {{ tag: string, title: string, text: string }} c @param {string} href @param {string} placement @param {string} arrow */
+const callout = (c, href, placement, arrow) => `<a class="callout" href="${href}" data-track="callout_click" data-placement="${placement}"><em>${c.tag}</em><span><b>${c.title}</b> ${c.text}</span><i aria-hidden="true">${arrow}</i></a>`;
+const list = (/** @type {string[]} */ steps) => `<ol>${steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`;
+
+/** @param {T} t @param {{ title: string, description: string, path: string, other: string, page: 'home' | 'news' | 'guide', body: string }} p */
 function layout(t, { title, description, path, other, page, body }) {
   const key = langKey(t);
   const [ptPath, enPath] = key === 'pt' ? [path, other] : [other, path];
@@ -62,6 +77,7 @@ function layout(t, { title, description, path, other, page, body }) {
 <header class="top">
 <a class="brand" href="${t.home}"${here(page === 'home')}><img src="/icon.svg" alt="" width="36" height="36"><span>Cifra Club Better UI</span></a>
 <nav aria-label="${t.nav.label}">
+<a href="${t.guide}"${here(page === 'guide')}>${t.nav.guide}</a>
 <a href="${t.news}"${here(page === 'news')}>${t.nav.news}</a>
 <a href="${t.home}#coffee">${t.nav.coffee}</a>
 <a class="lang" href="${other}" data-track="language_switch" hreflang="${key === 'pt' ? 'en' : 'pt-BR'}" lang="${key === 'pt' ? 'en' : 'pt-BR'}" aria-label="${t.nav.other}: ${t.nav.otherLabel}">${t.nav.other}</a>
@@ -74,6 +90,7 @@ ${body}
 <p class="by">${t.footer.by} ${out(AUTHOR.url, AUTHOR.name)}</p>
 <ul>
 <li>${out(AUTHOR.url, t.footer.linkedin)}</li>
+<li><a href="${t.guide}">${t.guidePage.h1}</a></li>
 <li><a href="${t.news}">${t.nav.news}</a></li>
 <li>${out(`${STORE}/reviews`, t.footer.rate)}</li>
 <li>${out(SOURCE, t.footer.source)}</li>
@@ -93,10 +110,9 @@ ${body}
 /** @param {T} t */
 export function homePage(t) {
   const key = langKey(t);
-  const film = `/video/better-ui-${key}`;
-  const features = t.features.map((f) => `<article class="feature${f.wide ? ' wide' : ''}${f.dark ? ' dark' : ''}" id="${f.id}" data-section="${f.id}">
+  const features = t.features.map((f) => `<article class="feature${f.wide ? ' wide' : ''}${f.video ? ' show' : ''}" id="${f.id}" data-section="${f.id}">
 <div class="words"><h2>${f.title}</h2><p>${f.text}</p></div>
-${picture(f.id, f.alt)}
+${f.video ? clip(t, f.id, f.alt) : picture(f.id, f.alt)}
 </article>`).join('\n');
   const c = t.coffee;
   const pills = PIX_AMOUNTS.map((a) => `<button type="button" data-amount="${a ?? ''}" aria-pressed="${a === null}">${a === null ? c.free : `R$ ${a}`}</button>`).join('');
@@ -107,11 +123,12 @@ ${picture(f.id, f.alt)}
 <p class="act">${install(t, 'home')}<span>${t.hero.note}</span></p>
 </section>
 <section class="film" aria-label="${esc(t.video.label)}">
-<video src="${film}.mp4" poster="/img/poster-${key}.webp" data-tall="${film}-vertical.mp4" data-tall-poster="/img/poster-${key}-vertical.webp" width="1920" height="1080" controls muted loop playsinline preload="metadata" aria-label="${esc(t.video.label)}"></video>
-<a class="callout" href="#spotify" data-track="callout_click"><em>${t.callout.tag}</em><span><b>${t.callout.title}</b> ${t.callout.text}</span><i aria-hidden="true">↓</i></a>
+${clip(t, 'better-ui', t.video.label, { name: 'intro' })}
+${callout(t.callout, '#spotify', 'spotify', '↓')}
 </section>
 <section class="features">
 ${features}
+${callout(t.guideCallout, t.guide, 'how_to', '→')}
 </section>
 <section class="faq" data-section="faq">
 <h2>${t.faqTitle}</h2>
@@ -143,8 +160,7 @@ export function newsPage(t) {
 <div class="items">${r.note ? `<p class="note">${esc(r.note[key])}</p>` : ''}
 ${r.items.map((it) => {
     const x = it[key];
-    const steps = x.steps ? `<ol>${x.steps.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>` : '';
-    return `<section><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>${it.image ? picture(it.image, x.alt ?? '') : ''}${steps}</section>`;
+    return `<section><h3>${esc(x.title)}</h3><p>${esc(x.text)}</p>${it.image ? picture(it.image, x.alt ?? '') : ''}${it.video ? clip(t, it.video, x.alt ?? '') : ''}${x.steps ? list(x.steps) : ''}</section>`;
   }).join('\n')}
 </div>
 </article>`).join('\n');
@@ -153,6 +169,19 @@ ${r.items.map((it) => {
 ${releases}
 <p class="act end">${install(t, 'whats_new')}</p>`;
   return layout(t, { title: t.newsTitle, description: t.newsDescription, path: t.news, other: key === 'pt' ? COPY.en.news : COPY.pt.news, page: 'news', body });
+}
+
+/** @param {T} t */
+export function guidePage(t) {
+  const g = t.guidePage;
+  const body = `<div class="newshead"><h1>${g.h1}</h1><p class="lead">${g.lead}</p></div>
+<section class="film lesson" aria-label="${esc(g.video)}">
+${clip(t, 'how-to', g.video, { auto: false })}
+</section>
+${g.parts.map((p) => `<section class="release part"><h2>${esc(p.title)}</h2>
+<div class="items">${p.steps ? list(p.steps) : `<p>${esc(p.text ?? '')}</p>`}</div></section>`).join('\n')}
+<p class="act end">${install(t, 'how_to')}</p>`;
+  return layout(t, { title: t.guideTitle, description: t.guideDescription, path: t.guide, other: t === COPY.pt ? COPY.en.guide : COPY.pt.guide, page: 'guide', body });
 }
 
 export function notFoundPage() {
@@ -164,7 +193,7 @@ export function notFoundPage() {
 }
 
 export function sitemap() {
-  const pairs = [[COPY.pt.home, COPY.en.home], [COPY.pt.news, COPY.en.news]];
+  const pairs = [[COPY.pt.home, COPY.en.home], [COPY.pt.news, COPY.en.news], [COPY.pt.guide, COPY.en.guide]];
   const urls = pairs.flatMap(([pt, en]) => [pt, en].map((p) => `<url><loc>${SITE}${p}</loc><xhtml:link rel="alternate" hreflang="pt-BR" href="${SITE}${pt}"/><xhtml:link rel="alternate" hreflang="en" href="${SITE}${en}"/></url>`));
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
 }

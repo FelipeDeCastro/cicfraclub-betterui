@@ -8,7 +8,7 @@
 
 ## 2. Store video
 - [x] 2.1 YouTube title and description per language in `store/listing.pt_BR.md` and `store/listing.en.md`.
-- [ ] 2.2 Final widescreen videos on YouTube; put the links in both listings.
+- [x] 2.2 Final widescreen videos on YouTube; put the links in both listings.
 - [ ] 2.3 Add each link to its language's listing in the developer dashboard.
 
 ## 3. Verification
