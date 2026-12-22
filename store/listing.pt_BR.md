@@ -76,6 +76,19 @@ Português (Brasil)
 - Capturas de tela (1280×800): `store/screenshot-1-escolha.png`, `store/screenshot-2-todas.png`, `store/screenshot-3-formatos.png`, `store/screenshot-4-spotify.png`
 - Bloco promocional pequeno (440×280): `store/promo-small-440x280.png`
 
+## Vídeo promocional
+A Chrome Web Store recebe um link do YouTube, não um arquivo, e aceita um por idioma. Use a versão horizontal (16:9) em português.
+- **Link:** (a preencher depois de publicar no YouTube)
+- **Título no YouTube:** Cifra Club Better UI: arrume uma vez, toque sempre
+- **Descrição no YouTube:**
+
+> Suas colunas, o tom, o capotraste e os formatos de acordes, lembrados em toda música do Cifra Club. E a cifra ao lado das suas listas do Spotify.
+>
+> Grátis na Chrome Web Store: https://chromewebstore.google.com/detail/cifraclub-better-ui/odmhdbeejmcijacbhgpnjcgomdiclcmb
+> Site e novidades: https://cfbetterui.decastrofelipe.com
+>
+> O Cifra Club libera as colunas para assinantes, ou por 24 horas depois de um anúncio. Extensão não oficial, sem ligação com o Cifra Club ou o Spotify.
+
 ## Práticas de privacidade (aba "Privacidade")
 - **Finalidade única:** abrir e mostrar as cifras do Cifra Club do jeito que o usuário prefere: lembrar a divisão em colunas, o tom, o capotraste, a afinação e os formatos de acordes e aplicar essas escolhas sempre, inclusive nas cifras abertas a partir das listas do Spotify, no painel lateral.
 - **Justificativa de `storage`:** guardar a escolha de colunas (modo, altura e largura), o tom, o capotraste, a afinação e os formatos de acordes escolhidos por música, o botão liga/desliga, se as novidades da versão já foram vistas e os ajustes de "Cifras no Spotify" (só neste computador), e por sessão os resultados da busca, apagados ao fechar o Chrome.

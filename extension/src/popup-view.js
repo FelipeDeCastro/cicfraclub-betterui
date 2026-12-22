@@ -106,6 +106,14 @@ export function mountPopup({ root, prefs, t, iconUrl, shapes, news, splitStatus,
     ]);
   }
 
+  /** Always there, so the release history can be found after the card is gone (whats-new-on-website, design D2). */
+  function whatsNewLink() {
+    if (!news) return null;
+    const link = h('button', { class: 'link', type: 'button', 'data-whats-new': '' }, [t('popupWhatsNew')]);
+    link.addEventListener('click', () => news.openPage());
+    return link;
+  }
+
   /** What is remembered per song: key, capo, tuning and chord shapes (remember-song-key, design D7). */
   function shapesSection() {
     if (!shapes || shapeSongs === null) return null;
@@ -218,6 +226,7 @@ export function mountPopup({ root, prefs, t, iconUrl, shapes, news, splitStatus,
 
     body.push(shapesSection());
     body.push(spotifySection());
+    body.push(whatsNewLink());
     body.push(pixSupport);
     body.push(credit(document, t));
     root.replaceChildren(header, ...body.filter((n) => n !== null));

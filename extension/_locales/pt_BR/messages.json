@@ -246,7 +246,7 @@
   },
   "newsTitle": {
     "message": "Novidades da $VERSION$",
-    "description": "Title of the news card and page",
+    "description": "Title of the news card",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -256,7 +256,7 @@
   },
   "newsSeeAll": {
     "message": "Ver tudo",
-    "description": "Opens the Novidades page"
+    "description": "Opens the release history on the website"
   },
   "newsGotIt": {
     "message": "Entendi",
@@ -264,23 +264,15 @@
   },
   "newsTryNow": {
     "message": "Experimentar agora",
-    "description": "Page card: opens the Novidades page at how to turn the new feature on"
+    "description": "Page card: opens the website at this release, with how to turn the new feature on"
   },
-  "whatsNewTip": {
-    "message": "Tudo o que a extensão lembra aparece no botão dela, na barra do Chrome.",
-    "description": "Novidades page"
+  "whatsNewUrl": {
+    "message": "https://cfbetterui.decastrofelipe.com/novidades",
+    "description": "The release history on the website, in this language"
   },
-  "whatsNewRate": {
-    "message": "Gostou? Avalie na Chrome Web Store",
-    "description": "Novidades page"
-  },
-  "whatsNewUnofficial": {
-    "message": "Extensão não oficial, sem ligação com o Cifra Club",
-    "description": "Novidades page"
-  },
-  "whatsNewSource": {
-    "message": "Código aberto",
-    "description": "Novidades page"
+  "popupWhatsNew": {
+    "message": "Novidades",
+    "description": "Popup: link to the release history on the website"
   },
   "newsByExtension": {
     "message": "Extensão $NAME$",
@@ -405,29 +397,5 @@
   "newsFeatureSpotify": {
     "message": "Abra a cifra de qualquer música das listas do Spotify, ao lado, no painel do Chrome.",
     "description": "News line: chords from Spotify lists"
-  },
-  "whatsNewSpotifyTitle": {
-    "message": "Cifras no Spotify",
-    "description": "Novidades section title: chords from Spotify lists"
-  },
-  "whatsNewSpotifyText": {
-    "message": "Cada música das listas do Spotify ganha um ícone de cifra. Toque nele e a cifra abre ao lado, com o seu tom, capotraste, afinação e formatos de acordes. Vem desligado: nada é enviado até você ativar.",
-    "description": "Novidades section text"
-  },
-  "whatsNewSpotifyStep1": {
-    "message": "No botão da extensão, em \"Cifras no Spotify\", toque em \"Ativar\" e aceite o pedido do Chrome.",
-    "description": "Step 1; quote the popup's labels"
-  },
-  "whatsNewSpotifyStep2": {
-    "message": "No Spotify (open.spotify.com), abra uma playlist, um álbum ou a fila.",
-    "description": "Step 2"
-  },
-  "whatsNewSpotifyStep3": {
-    "message": "Toque no ícone de cifra ao lado de uma música. Na cifra, as setas levam à anterior e à próxima da lista. As teclas vírgula (,) e ponto (.) também.",
-    "description": "Step 3"
-  },
-  "whatsNewSpotifyAlt": {
-    "message": "Uma playlist do Spotify com ícones de cifra e, ao lado, a cifra aberta no painel do Chrome",
-    "description": "Image description"
   }
 }

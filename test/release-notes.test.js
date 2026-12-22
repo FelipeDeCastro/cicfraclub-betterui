@@ -2,6 +2,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { makeT } from './i18n.js';
 import { NEWS, hasNews, compareVersions } from '../extension/src/release-notes.js';
 import { startBackground } from '../extension/src/background-core.js';
 
@@ -26,7 +27,7 @@ describe('release notes', () => {
 });
 
 /** A chrome stand-in for the background: events, storage.local, action badge, tabs, i18n. */
-function fakeChrome(version = '2.3.0', stored = {}) {
+function fakeChrome(version = '2.3.0', stored = {}, /** @type {'pt_BR' | 'en'} */ locale = 'pt_BR') {
   /** @type {Record<string, any[]>} */
   const listeners = { installed: [], startup: [], message: [], changed: [] };
   /** @type {Record<string, any>} */
@@ -53,7 +54,7 @@ function fakeChrome(version = '2.3.0', stored = {}) {
     },
     action: { setBadgeText: vi.fn(async () => {}), setBadgeBackgroundColor: vi.fn(async () => {}) },
     tabs: { create: vi.fn(async () => {}) },
-    i18n: { getMessage: (/** @type {string} */ k) => ({ newsBadge: 'Novo' })[k] ?? k },
+    i18n: { getMessage: makeT(locale) },
   };
   const fire = async (/** @type {string} */ name, /** @type {any[]} */ ...args) => { for (const l of listeners[name]) await l(...args); };
   return { chrome, fire, local };
@@ -117,24 +118,32 @@ describe('background', () => {
     expect(chrome.action.setBadgeText).not.toHaveBeenCalled();
   });
 
-  it('opens the Novidades page when asked, and counts the news as seen', async () => {
+  it('opens the website\'s release history when asked, and counts the news as seen', async () => {
     const { chrome, fire, local } = fakeChrome('2.3.0', { news: { version: '2.3.0', seen: false, cardShown: true } });
     startBackground(/** @type {any} */ (chrome));
     await fire('message', { type: 'open-whats-new' }, {}, () => {});
     await settle();
-    expect(chrome.tabs.create).toHaveBeenCalledWith({ url: 'chrome-extension://id/whats-new.html' });
+    expect(chrome.tabs.create).toHaveBeenCalledWith({ url: 'https://cfbetterui.decastrofelipe.com/novidades' });
     expect(local.news.seen).toBe(true);
   });
 
-  it('opens it at a feature\'s section when asked ("Experimentar agora"), and ignores unknown sections', async () => {
+  it('opens it at this release when asked for one of its features ("Experimentar agora"), and ignores unknown sections', async () => {
     const { chrome, fire } = fakeChrome('2.3.0', { news: { version: '2.3.0', seen: false, cardShown: true } });
     startBackground(/** @type {any} */ (chrome));
     await fire('message', { type: 'open-whats-new', section: 'spotify' }, {}, () => {});
     await settle();
-    expect(chrome.tabs.create).toHaveBeenLastCalledWith({ url: 'chrome-extension://id/whats-new.html#spotify' });
+    expect(chrome.tabs.create).toHaveBeenLastCalledWith({ url: 'https://cfbetterui.decastrofelipe.com/novidades#v2.3' });
     await fire('message', { type: 'open-whats-new', section: '"><script>' }, {}, () => {});
     await settle();
-    expect(chrome.tabs.create).toHaveBeenLastCalledWith({ url: 'chrome-extension://id/whats-new.html' });
+    expect(chrome.tabs.create).toHaveBeenLastCalledWith({ url: 'https://cfbetterui.decastrofelipe.com/novidades' });
+  });
+
+  it('opens the English page when the extension speaks English', async () => {
+    const { chrome, fire } = fakeChrome('2.3.0', {}, 'en');
+    startBackground(/** @type {any} */ (chrome));
+    await fire('message', { type: 'open-whats-new', section: 'spotify' }, {}, () => {});
+    await settle();
+    expect(chrome.tabs.create).toHaveBeenCalledWith({ url: 'https://cfbetterui.decastrofelipe.com/en/whats-new#v2.3' });
   });
 
   it('ignores other messages', async () => {
