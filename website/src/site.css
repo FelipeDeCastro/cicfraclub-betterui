@@ -93,6 +93,14 @@ figcaption { margin-top: 12px; text-align: center; font-weight: 500; font-size: 
 .foot .by { font-weight: 700; font-size: 1.3rem; }
 .foot ul { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 26px; font-size: 1rem; }
 .foot li a { display: inline-block; padding: 6px 0; }
+.stats { justify-self: start; border: 0; background: none; color: var(--soft); font: inherit; font-size: .95rem; padding: 6px 0; text-decoration: underline; text-underline-offset: .18em; cursor: pointer; }
+.consent { position: fixed; z-index: 8; inset: auto 16px 16px; width: min(760px, 100% - 32px); margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; background: var(--night); color: #f4f1ec; border-radius: var(--round); padding: 18px 22px; font-size: 1rem; line-height: 1.4; box-shadow: 0 12px 40px rgb(0 0 0 / .3); }
+.consent[hidden], .stats[hidden] { display: none; }
+.consent p { flex: 1 1 300px; }
+.consent div { display: flex; flex-wrap: wrap; gap: 10px; }
+.consent .button { background: #f4f1ec; color: var(--ink); font-size: 1rem; padding: 12px 18px; }
+.consent .button:hover { background: #fff; }
+.consent :focus-visible { outline-color: var(--orange); }
 .small { font-size: .95rem; color: var(--soft); max-width: 46em; }
 
 /* Release history */

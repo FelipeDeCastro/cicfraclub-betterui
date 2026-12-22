@@ -26,10 +26,11 @@ export const COPY = {
     ],
     faqTitle: 'Bom saber',
     faq: [
-      ['Preciso assinar o Cifra Club?', 'Não. Sem assinatura, o Cifra Club pede um anúncio rápido antes de dividir em colunas e libera por 24 horas. A extensão aplica as suas colunas nesse período. Ela não pula nem esconde o anúncio. Tom, capotraste, afinação e formatos de acordes não dependem disso.'],
-      ['O que a extensão guarda?', 'Só as suas escolhas, no seu perfil do Chrome: até 400 músicas. Com a sincronização do Chrome ligada, elas vão com você para outros computadores. Nada é coletado.'],
-      ['E com o Spotify ligado?', 'O título e o artista da música que você pede vão para a busca do Cifra Club, sem cookies. Se você ligar "Mostrar quais músicas têm cifra", isso vale para cada música que aparece na tela. Nada da sua conta do Spotify é lido.'],
-      ['Como faço para pausar ou esquecer?', 'No botão da extensão, na barra do Chrome. Lá você vê o que está lembrado, pausa tudo ou apaga os ajustes.'],
+      ['Preciso assinar o Cifra Club?', 'Não. Sem assinatura, o Cifra Club pede um anúncio rápido antes de dividir em colunas e libera por 24 horas. A extensão aplica as suas colunas nesse período. Ela não pula nem esconde o anúncio. Tom, capotraste, afinação e formatos de acordes não dependem disso.', 'subscription'],
+      ['O que a extensão guarda?', 'Só as suas escolhas, no seu perfil do Chrome: até 400 músicas. Com a sincronização do Chrome ligada, elas vão com você para outros computadores. A extensão não coleta nada.', 'what_it_keeps'],
+      ['E com o Spotify ligado?', 'O título e o artista da música que você pede vão para a busca do Cifra Club, sem cookies. Se você ligar "Mostrar quais músicas têm cifra", isso vale para cada música que aparece na tela. Nada da sua conta do Spotify é lido.', 'spotify'],
+      ['Como faço para pausar ou esquecer?', 'No botão da extensão, na barra do Chrome. Lá você vê o que está lembrado, pausa tudo ou apaga os ajustes.', 'pause'],
+      ['E este site?', 'O site, e só ele, conta as visitas com o Google Analytics, que usa cookies: páginas vistas, cliques, país e tipo de aparelho, sem anúncios. Na Europa, só depois do seu sim. Você muda de ideia no rodapé, quando quiser.', 'this_website'],
     ],
     coffee: {
       title: 'Ajudou a tocar? Pague um café.',
@@ -38,6 +39,7 @@ export const COPY = {
     },
     newsPage: { h1: 'Novidades', lead: 'O que mudou em cada versão da extensão.', version: 'Versão', jump: 'Versões', latest: 'Mais recente' },
     footer: { by: 'Feito por', linkedin: 'LinkedIn', source: 'Código aberto no GitHub', rate: 'Avaliar na Chrome Web Store', unofficial: 'Extensão não oficial, sem ligação com o Cifra Club ou o Spotify. As músicas e os artistas das imagens são inventados.' },
+    stats: { label: 'Estatísticas de visita', ask: 'Posso contar a sua visita com o Google Analytics? Ele usa cookies e me ajuda a melhorar este site. A extensão continua sem coletar nada.', yes: 'Pode contar', no: 'Não contar', on: 'Estatísticas de visita ligadas. Desligar', off: 'Estatísticas de visita desligadas. Ligar' },
   },
   en: {
     lang: 'en',
@@ -65,10 +67,11 @@ export const COPY = {
     ],
     faqTitle: 'Good to know',
     faq: [
-      ['Do I need a Cifra Club subscription?', "No. Without one, Cifra Club asks for a short ad before splitting a song into columns, then unlocks them for 24 hours. The extension applies your columns during that time. It never skips or hides the ad. Key, capo, tuning and chord shapes don't depend on it."],
-      ['What does the extension keep?', 'Only your choices, in your Chrome profile: up to 400 songs. With Chrome sync on, they follow you to other computers. Nothing is collected.'],
-      ['And with Spotify turned on?', 'The title and artist of the song you ask for go to Cifra Club\'s search, without cookies. If you also turn on "Show which songs have chords", that covers every song that shows on screen. Nothing from your Spotify account is read.'],
-      ['How do I pause it or make it forget?', "In the extension's button, on Chrome's toolbar. It shows what is remembered, pauses everything or clears your settings."],
+      ['Do I need a Cifra Club subscription?', "No. Without one, Cifra Club asks for a short ad before splitting a song into columns, then unlocks them for 24 hours. The extension applies your columns during that time. It never skips or hides the ad. Key, capo, tuning and chord shapes don't depend on it.", 'subscription'],
+      ['What does the extension keep?', 'Only your choices, in your Chrome profile: up to 400 songs. With Chrome sync on, they follow you to other computers. The extension collects nothing.', 'what_it_keeps'],
+      ['And with Spotify turned on?', 'The title and artist of the song you ask for go to Cifra Club\'s search, without cookies. If you also turn on "Show which songs have chords", that covers every song that shows on screen. Nothing from your Spotify account is read.', 'spotify'],
+      ['How do I pause it or make it forget?', "In the extension's button, on Chrome's toolbar. It shows what is remembered, pauses everything or clears your settings.", 'pause'],
+      ['And this website?', 'The website, and only the website, counts visits with Google Analytics, which uses cookies: pages viewed, clicks, country and type of device, with no ads. In Europe, only after you say yes. You can change your mind in the footer at any time.', 'this_website'],
     ],
     coffee: {
       title: 'Did it help you play? Buy me a coffee.',
@@ -77,6 +80,7 @@ export const COPY = {
     },
     newsPage: { h1: "What's new", lead: 'What changed in each version of the extension.', version: 'Version', jump: 'Versions', latest: 'Latest' },
     footer: { by: 'Made by', linkedin: 'LinkedIn', source: 'Open source on GitHub', rate: 'Rate it in the Chrome Web Store', unofficial: 'Unofficial extension, not affiliated with Cifra Club or Spotify. The songs and artists in the pictures are made up.' },
+    stats: { label: 'Visit statistics', ask: 'May I count your visit with Google Analytics? It uses cookies and helps me improve this website. The extension still collects nothing.', yes: 'Count me in', no: "Don't count me", on: 'Visit statistics are on. Turn off', off: 'Visit statistics are off. Turn on' },
   },
 };
 
