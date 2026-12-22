@@ -10,7 +10,7 @@ Unofficial; not affiliated with Cifra Club.
 
 ## Install
 
-Install it from the [Chrome Web Store](https://chromewebstore.google.com/search/Cifra%20Club%20Better%20UI). Then pin it from Chrome's puzzle-piece menu so its button stays in the toolbar.
+See it in action at [cfbetterui.decastrofelipe.com](https://cfbetterui.decastrofelipe.com), or install it from the [Chrome Web Store](https://chromewebstore.google.com/search/Cifra%20Club%20Better%20UI). Then pin it from Chrome's puzzle-piece menu so its button stays in the toolbar.
 
 ## Columns on every song
 
@@ -82,7 +82,7 @@ By default it sends nothing and runs only on Cifra Club pages. **Chords from Spo
 - Search results are kept only until Chrome closes, so no listening history is stored.
 - In the side panel, cookies Cifra Club writes to remember a message it showed ("don't show again") are marked so the panel keeps them, as a tab does.
 
-Permissions: `storage`, `sidePanel`, `scripting` and the two Cifra Club sites; Spotify and Cifra Club's search are asked for only when you turn the feature on.
+Permissions: `storage`, `sidePanel`, `scripting` and the two Cifra Club sites; access to Spotify is asked for only when you turn the feature on. Cifra Club's search needs no permission.
 
 ## How it works
 
@@ -164,6 +164,16 @@ Images are rendered from `store/src/` with headless Chrome. To update a screensh
 ```bash
 bash store/src/render.sh
 ```
+
+### Website
+
+`website/` holds [cfbetterui.decastrofelipe.com](https://cfbetterui.decastrofelipe.com), in Portuguese and English. Vercel builds and publishes it when `main` changes. To see it locally:
+
+```bash
+node website/build.mjs && npx serve website/dist
+```
+
+For each release with news, add an entry at the top of `website/src/releases.js`.
 
 ### One-time Chrome Web Store setup
 
