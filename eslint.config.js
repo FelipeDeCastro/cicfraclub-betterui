@@ -14,11 +14,11 @@ export default [
   },
   {
     files: ['website/build.mjs', 'website/src/**/*.js'],
-    ignores: ['website/src/site.js'],
+    ignores: ['website/src/site.js', 'website/src/analytics.js'],
     languageOptions: { globals: { ...globals.node } },
   },
   {
-    files: ['website/src/site.js'],
+    files: ['website/src/site.js', 'website/src/analytics.js'],
     languageOptions: { globals: { ...globals.browser } },
   },
   {

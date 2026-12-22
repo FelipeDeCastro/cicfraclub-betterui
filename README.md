@@ -175,6 +175,18 @@ node website/build.mjs && npx serve website/dist
 
 For each release with news, add an entry at the top of `website/src/releases.js`.
 
+Visits are counted with Google Analytics (property "Cifra Club Better UI website"), on the website only, never in the extension. `website/src/analytics.js` has the measurement ID and the rules: in Europe nothing loads until the visitor says yes, elsewhere it counts and the footer turns it off. Vercel previews send too, so a change can be checked in Analytics' Realtime report, but data filters in the property keep them out of the other reports. A local copy sends nothing. `install_click` and `pix_copy` are the property's key events. Besides Google's page views, scrolling and outbound clicks, it sends:
+
+| Event | When | Detail |
+|---|---|---|
+| `install_click` | "Adicionar ao Chrome" is clicked | `placement`: `home`, `whats_new` |
+| `pix_copy`, `pix_amount` | the PIX code is copied, an amount is picked | `amount` |
+| `video_watched` | the video reaches 25, 50, 75 and 95% for the first time | `percent` |
+| `video_sound_on` | the video's sound is turned on | |
+| `section_view` | a section of the home page is reached | `section` |
+| `faq_open` | a question is opened | `question` |
+| `callout_click`, `language_switch` | the Spotify call-out or the other language is clicked | |
+
 ### One-time Chrome Web Store setup
 
 Until this is done, releases are still created and the store upload is skipped with a warning.
