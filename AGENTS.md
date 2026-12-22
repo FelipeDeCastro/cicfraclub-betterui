@@ -62,7 +62,7 @@ Rules for any change to AI instructions, skills, commands, rules or MCP config:
 
 ## Technology Stack & Architecture
 - **Extension**: Chrome Manifest V3, plain JavaScript (ES modules where Chrome allows them) type-checked with `// @ts-check` and `tsc --noEmit`. No bundler and no runtime dependencies.
-- **Layout**: `extension/` is exactly what ships (manifest, background service worker, content script, popup, "Novidades" page, icons). What's new in a release is `extension/src/release-notes.js` (`NEWS`), its messages and `extension/whats-new/` media; the next release with news replaces them. `scripts/build.mjs` copies it to `dist/<env>/`, writes the version and the environment's name into the manifest, and zips production builds.
+- **Layout**: `extension/` is exactly what ships (manifest, background service worker, content script, popup, icons). What's new in a release is `extension/src/release-notes.js` (`NEWS`) and its one-line messages, replaced by the next release with news; the full text is the website's release history, which the extension links to (`whatsNewUrl`), so the site must have the release before the extension ships. `scripts/build.mjs` copies it to `dist/<env>/`, writes the version and the environment's name into the manifest, and zips production builds.
 - **Storage**: `chrome.storage.sync` (follows the user's Chrome profile across devices).
 - **Tests**: Vitest + jsdom for all logic and DOM code, against fixtures captured from the live site (`test/fixtures/`). Every change ships with tests.
 - **Store listing**: copy, screenshots and promo images live in `store/`; the README and the listing are rewritten together.

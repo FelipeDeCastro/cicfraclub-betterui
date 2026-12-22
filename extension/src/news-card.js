@@ -179,7 +179,7 @@ export function startNewsCard({ doc, store, t, openPage, delayMs = 600 }) {
     tryNow.type = 'button';
     tryNow.className = 'primary';
     tryNow.textContent = t('newsTryNow');
-    // The Novidades page at how to turn the first feature on; nothing is turned on from here.
+    // The website at this release, with how to turn the first feature on; nothing is turned on from here.
     tryNow.addEventListener('click', () => { dismiss(); openPage(NEWS.features[0]); });
     actions.append(tryNow);
     const seeAll = doc.createElement('button');

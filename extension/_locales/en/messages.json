@@ -212,7 +212,7 @@
   },
   "newsTitle": {
     "message": "What's new in $VERSION$",
-    "description": "Title of the news card and page",
+    "description": "Title of the news card",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -222,7 +222,7 @@
   },
   "newsSeeAll": {
     "message": "See all",
-    "description": "Opens the Novidades page"
+    "description": "Opens the release history on the website"
   },
   "newsGotIt": {
     "message": "Got it",
@@ -230,23 +230,15 @@
   },
   "newsTryNow": {
     "message": "Try it now",
-    "description": "Page card: opens the Novidades page at how to turn the new feature on"
+    "description": "Page card: opens the website at this release, with how to turn the new feature on"
   },
-  "whatsNewTip": {
-    "message": "Everything the extension remembers shows in its button on Chrome's toolbar.",
-    "description": "Novidades page"
+  "whatsNewUrl": {
+    "message": "https://cfbetterui.decastrofelipe.com/en/whats-new",
+    "description": "The release history on the website, in this language"
   },
-  "whatsNewRate": {
-    "message": "Like it? Rate it in the Chrome Web Store",
-    "description": "Novidades page"
-  },
-  "whatsNewUnofficial": {
-    "message": "Unofficial extension, not affiliated with Cifra Club",
-    "description": "Novidades page"
-  },
-  "whatsNewSource": {
-    "message": "Open source",
-    "description": "Novidades page"
+  "popupWhatsNew": {
+    "message": "What's new",
+    "description": "Popup: link to the release history on the website"
   },
   "newsByExtension": {
     "message": "$NAME$ extension",
@@ -371,29 +363,5 @@
   "newsFeatureSpotify": {
     "message": "Open the chords of any song in Spotify's lists, beside it in Chrome's side panel.",
     "description": "News line: chords from Spotify lists"
-  },
-  "whatsNewSpotifyTitle": {
-    "message": "Chords on Spotify",
-    "description": "Novidades section title: chords from Spotify lists"
-  },
-  "whatsNewSpotifyText": {
-    "message": "Every song in Spotify's lists gets a chord icon. Tap it and the chords open beside it, with your key, capo, tuning and chord shapes. It's off until you turn it on: nothing is sent before that.",
-    "description": "Novidades section text"
-  },
-  "whatsNewSpotifyStep1": {
-    "message": "In the extension's button, under \"Chords on Spotify\", tap \"Turn on\" and accept Chrome's prompt.",
-    "description": "Step 1; quote the popup's labels"
-  },
-  "whatsNewSpotifyStep2": {
-    "message": "On Spotify (open.spotify.com), open a playlist, an album or the queue.",
-    "description": "Step 2"
-  },
-  "whatsNewSpotifyStep3": {
-    "message": "Tap the chord icon next to a song. On the chords page, the arrows go to the previous and next song in the list. So do the comma (,) and period (.) keys.",
-    "description": "Step 3"
-  },
-  "whatsNewSpotifyAlt": {
-    "message": "A Spotify playlist with chord icons and, beside it, the chords open in Chrome's side panel",
-    "description": "Image description"
   }
 }
