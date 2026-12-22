@@ -4,7 +4,7 @@
 
 `whatsNewUrl` is a message, so the page always matches the language the extension itself is shown in, with Chrome's own fallback (Portuguese for any language we don't have). "Ver tudo" opens the page at the top. "Experimentar agora" adds `#v<version>`, the id the website gives each release, using the version in `NEWS`, never text from the message.
 
-The website must have a release before the extension announces it. `test/website.test.js` (website branch) fails when `NEWS` has no entry there.
+The website must have a release before the extension announces it. `test/website.test.js` fails when `NEWS` has no entry there, or when `whatsNewUrl` and the release's id don't match a page the website builds.
 
 ## D2. A permanent link in the popup
 
