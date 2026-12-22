@@ -1,6 +1,6 @@
 // @ts-check
-// The background's work (release-notes, design D2): news after an update, the badge, opening "Novidades".
-import { NEWS, NEWS_KEY, OPEN_WHATS_NEW, hasNews } from './release-notes.js';
+// The background's work (release-notes, design D2): news after an update, the badge, opening the website's release history.
+import { NEWS, NEWS_KEY, OPEN_WHATS_NEW, displayVersion, hasNews } from './release-notes.js';
 
 const BADGE_COLOR = '#ff6600';
 
@@ -40,9 +40,11 @@ export function startBackground(chrome) {
     (async () => {
       const news = await readNews();
       if (news) await local.set({ [NEWS_KEY]: { ...news, seen: true } });
-      // At a feature's section for "Experimentar agora"; only the release's own features.
-      const section = NEWS.features.find((f) => f === message.section);
-      await chrome.tabs.create({ url: chrome.runtime.getURL(section ? `whats-new.html#${section}` : 'whats-new.html') });
+      // On the website, in the extension's own language. "Experimentar agora" names a feature and lands on its
+      // release; the website gives each release the id v<version> (whats-new-on-website, design D1).
+      const page = chrome.i18n.getMessage('whatsNewUrl');
+      const known = NEWS.features.some((f) => f === message.section);
+      await chrome.tabs.create({ url: known ? `${page}#v${displayVersion(NEWS.version)}` : page });
     })();
   });
 }

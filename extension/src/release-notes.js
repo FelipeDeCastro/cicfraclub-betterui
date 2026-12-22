@@ -1,6 +1,6 @@
 // @ts-check
 // What's new, for users updating into this release (release-notes, design D1).
-// Read by the badge, the popup card, the page card and the "Novidades" page.
+// Read by the badge, the popup card and the page card; the full text is on the website (website/src/releases.js).
 
 /** @typedef {'spotify'} Feature */
 

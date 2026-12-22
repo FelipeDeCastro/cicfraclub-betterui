@@ -68,7 +68,7 @@ It shows what is remembered, in the site's own words. It also has:
 - **Esquecer**, to forget the split;
 - **Ajustes por música**, how many songs have a remembered key, capo, tuning or shape, and **Esquecer ajustes** to forget them all.
 
-After an update that brings something new, the button shows a **Novo** badge until you open it, and the popup starts with a short "Novidades" card. The first song you open also shows that card once, with **Experimentar agora**. **Ver tudo** opens a page that explains each new feature. Nothing opens by itself.
+After an update that brings something new, the button shows a **Novo** badge until you open it, and the popup starts with a short "Novidades" card. The first song you open also shows that card once, with **Experimentar agora**. **Ver tudo** opens the [release history](https://cfbetterui.decastrofelipe.com/novidades) on the website, and so does **Novidades** at the bottom of the popup, at any time. Nothing opens by itself.
 
 ## Privacy
 

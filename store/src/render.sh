@@ -20,6 +20,5 @@ for f in "$root"/store/src/screenshot-*.html; do
   name="$(basename "$f" .html)"
   shot "$f" 1280 800 "$root/store/$name.png"
 done
-node "$root/store/src/webp.mjs" "$root/store/src/whats-new-spotify.html" 1200 672 "$root/extension/whats-new/spotify.webp"
 rm -rf "$tmp"
 echo "Rendered icons into extension/icons and images into store/."

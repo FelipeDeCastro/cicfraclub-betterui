@@ -76,7 +76,7 @@ export async function start(chrome = globalThis.chrome, win = window) {
     t: (key, subs) => chrome.i18n.getMessage(key, subs),
     openPage: (section) => {
       if (!isAlive()) return;
-      chrome.runtime.sendMessage({ type: OPEN_WHATS_NEW, section }).catch((error) => console.debug('[Cifra Club Better UI] could not open Novidades:', error));
+      chrome.runtime.sendMessage({ type: OPEN_WHATS_NEW, section }).catch((error) => console.debug('[Cifra Club Better UI] could not open the release history:', error));
     },
   });
 }
