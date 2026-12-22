@@ -110,7 +110,8 @@ describe('applying the remembered split', () => {
   it('never clicks the menu button while the menu fades out, and hides the menu until it is gone', async () => {
     fake = createFakeSite(document, { closeDelayMs: 5, exitMs: 40, stepDelayMs: 10 }); // the menu closes mid-stepping
     const watch = watchRoot('data-cbu-applying', () => ({ menuGone: site.isMenuGone(document) }));
-    await start(await prefsWith({ split: 'normal', height: 50, width: 80 })).idle();
+    // The real menu timeout: on a busy CI runner the closing click and the 40 ms fade can take longer than FAST's 60 ms.
+    await start(await prefsWith({ split: 'normal', height: 50, width: 80 }), undefined, { ...FAST, menuTimeoutMs: 1000 }).idle();
     watch.stop();
     expect(fake.state).toMatchObject({ mode: 'normal', height: 50, width: 80, open: false, closing: false });
     expect(fake.state.clicksWhileClosing).toBe(0);
