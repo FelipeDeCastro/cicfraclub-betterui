@@ -1,0 +1,60 @@
+// @vitest-environment node
+import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { build } from '../website/build.mjs';
+import { RELEASES } from '../website/src/releases.js';
+import { NEWS, compareVersions } from '../extension/src/release-notes.js';
+import { AUTHOR } from '../extension/src/author.js';
+import { buildPixPayload } from '../extension/src/pix.js';
+import { renderQrSvg } from '../extension/src/qr.js';
+
+/** @type {string} */
+let out;
+const read = (/** @type {string} */ f) => readFileSync(join(out, f), 'utf8');
+const PAGES = ['index.html', 'en.html', 'novidades.html', 'en/whats-new.html'];
+
+beforeAll(() => {
+  out = join(mkdtempSync(join(tmpdir(), 'website-')), 'dist');
+  build(out);
+});
+afterAll(() => rmSync(join(out, '..'), { recursive: true, force: true }));
+
+describe('website', () => {
+  it('has Portuguese at the root and English under /en', () => {
+    expect(read('index.html')).toContain('<html lang="pt-BR">');
+    expect(read('novidades.html')).toContain('<html lang="pt-BR">');
+    expect(read('en.html')).toContain('<html lang="en">');
+    expect(read('en/whats-new.html')).toContain('<html lang="en">');
+  });
+
+  it('links every page to its other language, the author and files that exist', () => {
+    for (const page of PAGES) {
+      const html = read(page);
+      expect(html).toContain(AUTHOR.url);
+      expect(html).toMatch(/class="lang" href="\/[^"]*"/);
+      for (const [, path] of html.matchAll(/(?:href|src|srcset|poster|data-tall|data-tall-poster)="(\/[^"#]*)/g)) {
+        const file = path === '/' ? '/index.html' : path;
+        expect(existsSync(join(out, file)) && file !== '/en' ? true : existsSync(join(out, `${file}.html`)), `${page} → ${path}`).toBe(true);
+      }
+    }
+  });
+
+  it('shows the video in each language and the extension\'s own PIX code', () => {
+    expect(read('index.html')).toContain('/video/better-ui-pt.mp4');
+    expect(read('en.html')).toContain('/video/better-ui-en.mp4');
+    for (const page of ['index.html', 'en.html']) expect(read(page)).toMatch(/<video [^>]*\bcontrols\b[^>]*\bmuted\b/);
+    for (const page of ['index.html', 'en.html']) expect(read(page)).toMatch(/class="callout" href="#spotify"/);
+    expect(read('en.html')).toContain(renderQrSvg(buildPixPayload(), { label: 'PIX QR code to support the author' }));
+  });
+
+  it('keeps the release history complete, newest first, and off the home page', () => {
+    expect(RELEASES.map((r) => r.version)).toContain(NEWS.version);
+    for (let i = 1; i < RELEASES.length; i++) expect(compareVersions(RELEASES[i - 1].version, RELEASES[i].version)).toBeGreaterThan(0);
+    for (const page of ['novidades.html', 'en/whats-new.html']) {
+      expect(read(page).match(/class="release"/g)).toHaveLength(RELEASES.length);
+    }
+    expect(read('index.html')).not.toContain('class="release"');
+  });
+});
