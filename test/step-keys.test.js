@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { stepKey, listenStepKeys } from '../extension/src/step-keys.js';
+import { stepKey, listenStepKeys, textKey, listenTextKeys } from '../extension/src/step-keys.js';
 
 /** @param {string} key @param {KeyboardEventInit} [init] @param {EventTarget} [target] */
 const press = (key, init = {}, target = document.body) => {
@@ -61,5 +61,35 @@ describe('keys for previous and next (spotify-song-lists D11)', () => {
     listenStepKeys(window, onStep)();
     press('.');
     expect(onStep).not.toHaveBeenCalled();
+  });
+});
+
+describe('keys for the text size (panel-reading-comfort D4)', () => {
+  /** @param {string} key @param {KeyboardEventInit} [init] */
+  const key = (key, init = {}) => textKey(new KeyboardEvent('keydown', { key, ...init }));
+  it('"+" and "=" enlarge, "-" shrinks: "+" needs Shift on most keyboards', () => {
+    expect(key('+', { shiftKey: true })).toBe(1);
+    expect(key('+')).toBe(1); // the number pad
+    expect(key('=')).toBe(1);
+    expect(key('-')).toBe(-1);
+    expect(key('_', { shiftKey: true })).toBeNull();
+    expect(key('0')).toBeNull();
+  });
+  it('leaves Cmd/Ctrl and "+" or "-" to Chrome\'s own zoom, and Alt to the system', () => {
+    for (const mod of ['ctrlKey', 'altKey', 'metaKey']) {
+      for (const k of ['+', '=', '-']) expect(key(k, { [mod]: true })).toBeNull();
+    }
+  });
+  it('does nothing while the user types in a field, and stops listening', () => {
+    const onKey = vi.fn(() => true);
+    const stop = listenTextKeys(document, onKey);
+    document.body.innerHTML = '<input>';
+    press('-', {}, /** @type {Element} */ (document.querySelector('input')));
+    expect(onKey).not.toHaveBeenCalled();
+    expect(press('-').defaultPrevented).toBe(true);
+    expect(onKey).toHaveBeenCalledWith(-1);
+    stop();
+    press('-');
+    expect(onKey).toHaveBeenCalledTimes(1);
   });
 });

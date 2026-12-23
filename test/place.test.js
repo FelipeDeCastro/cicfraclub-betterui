@@ -4,7 +4,7 @@ import { createFakeSite, isUserEvent, USER } from './fake-site.js';
 import { createFakeStorageArea } from './fake-storage.js';
 import { createPrefs, STORAGE_KEY } from '../extension/src/prefs.js';
 import { startController } from '../extension/src/controller.js';
-import { alignChords } from '../extension/src/place.js';
+import { alignChords, holdPlace } from '../extension/src/place.js';
 
 const FAST = { pollMs: 2, menuTimeoutMs: 60, stepTimeoutMs: 60, retryDelayMs: 20, maxAttempts: 5, settleMs: 40, leaveTimeoutMs: 80, noticeBurstMs: 40 };
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
@@ -39,6 +39,21 @@ describe('alignChords: one column', () => {
   it('stays put when they are all in view already', () => {
     expect(layout(300, 300)).toBeUndefined();
   });
+});
+
+it('keeps the line in the middle of the window there when the chords change size (D4)', () => {
+  document.body.innerHTML = '<pre data-chord-content></pre>';
+  Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+  const scrollBy = vi.spyOn(window, 'scrollBy').mockImplementation(() => {});
+  at('pre', -600, 2000); // the middle of the window is half way down
+  const putBack = holdPlace(document);
+  at('pre', -600, 2400);
+  putBack();
+  expect(scrollBy).toHaveBeenCalledWith({ top: 200, behavior: 'auto' });
+  scrollBy.mockClear();
+  at('pre', 500, 2000); // not reading them yet: stays put
+  holdPlace(document)();
+  expect(scrollBy).not.toHaveBeenCalled();
 });
 
 describe('when a song opens', () => {

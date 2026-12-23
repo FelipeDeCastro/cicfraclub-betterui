@@ -22,3 +22,11 @@
 - **Columns:** `applySplit` leaves the scroll to the site unless the user has already scrolled; once everything is applied a `resize` event makes the site align again, and three more times within 1.2 s for content that arrives late.
 - **One column, panel only:** chords that fit are centred between the pinned diagrams and the floating bar; longer ones start under the diagrams, from the key line.
 - Any wheel, touch, press or key from the user stops it for that song.
+
+### D4. Keys for the text size in the panel
+Asked by Felipe after trying the panel: Cmd and + or - zooms Spotify, not the panel.
+- **"+" (or "=", the same key without Shift) and "-"**, single keys like "," and ".". Free on Cifra Club (pressed live, nothing reacts) and absent from Spotify's own list of shortcuts. With Cmd or Ctrl they stay Chrome's zoom. Nothing while typing in a field.
+- They work with the focus on Cifra Club's page, on the panel, or on Spotify: Spotify's key goes to the panel in the same window, and from there to the page over its port. In a Cifra Club tab they do nothing: Chrome's zoom works there.
+- They press the site's own "Aumentar" and "Diminuir" buttons out of sight, so the sizes are the site's (from 100%: 121, 135, 157, 171, 185, 200% up, 78 and 64% down, seen live), and the size is remembered and confirmed as any other pick, once per burst.
+- In one column, the line in the middle of the panel stays there while the text changes size.
+- *Alternative:* taking Cmd and + or - inside the panel: only works while the panel has the focus, and takes away Chrome's own zoom. *Alternative:* `chrome.commands`: needs Ctrl or Alt combinations, and Chrome doesn't allow + and - there.

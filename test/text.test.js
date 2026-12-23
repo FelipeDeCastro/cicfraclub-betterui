@@ -14,7 +14,7 @@ const A = '/jack-johnson/one-step-ahead/';
 const B = '/djavan/samurai/';
 const sleep = (/** @type {number} */ ms) => new Promise((r) => setTimeout(r, ms));
 
-/** @type {{ stop(): void, idle(): Promise<void> } | undefined} */ let controller;
+/** @type {ReturnType<typeof startController> | undefined} */ let controller;
 /** @type {boolean[]} */ let hidden = [];
 const record = (/** @type {Event} */ e) => { if (!isUserEvent(e)) hidden.push(document.documentElement.getAttribute('data-cbu-applying') === 'text'); };
 afterEach(async () => {
@@ -111,6 +111,70 @@ describe.each([['desktop', false], ['narrow (side panel)', true]])('text size pe
     expect((await store.getSong(A))?.text).toBe(text.percent());
     expect(notify).toHaveBeenCalledTimes(1);
   });
+});
+
+describe.each([['desktop', false], ['narrow (side panel)', true]])('text size keys, %s layout (D4)', (_name, narrow) => {
+  it('presses the site\'s own button out of sight, and saves a burst once for this song', async () => {
+    const { text, store, prefs, notify } = await start({ narrow, panel: true });
+    expect(controller?.resizeText(1)).toBe(true);
+    await sleep(15);
+    controller?.resizeText(1);
+    controller?.resizeText(1);
+    await sleep(150);
+    await controller?.idle();
+    const now = text.percent();
+    expect(now).toBeGreaterThan(150);
+    expect((await store.getSong(A))?.text).toBe(now);
+    expect(prefs.current.textBase).toBe(100);
+    expect(notify.mock.calls).toEqual([['noticeTextSaved', `${now}%`]]);
+    expect(site.textSlider(document)).toBeNull();
+    expect(hidden.length).toBeGreaterThan(0);
+    expect(hidden.every(Boolean)).toBe(true);
+    expect(document.documentElement.hasAttribute('data-cbu-applying')).toBe(false);
+  });
+
+  it('brings a song back to the usual size', async () => {
+    const { store, notify, text } = await start({ narrow, panel: true, own: 121, base: 100 });
+    controller?.resizeText(-1);
+    await sleep(120);
+    expect(text.percent()).toBe(100);
+    expect(await store.getSong(A)).toBeNull();
+    expect(notify).toHaveBeenLastCalledWith('noticeTextReset', '100%');
+  });
+
+  it('stops at the largest size without saving or saying anything', async () => {
+    const { notify } = await start({ narrow, panel: true, percent: 200 });
+    controller?.resizeText(1);
+    await sleep(150);
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it('leaves "Texto" open when the user has it open', async () => {
+    const { text } = await start({ narrow, panel: true });
+    text.open();
+    controller?.resizeText(1);
+    await sleep(120);
+    expect(text.percent()).toBeGreaterThan(100);
+    expect(site.textSlider(document)).not.toBeNull();
+  });
+
+  it('does nothing while paused', async () => {
+    const { text } = await start({ narrow, panel: true, enabled: false });
+    expect(controller?.resizeText(1)).toBe(false);
+    expect(text.percent()).toBe(100);
+  });
+});
+
+it('a size set with the keys stays with its song when the next one opens at once', async () => {
+  const { text, go, store } = await start({ panel: true });
+  controller?.resizeText(1);
+  await sleep(20);
+  const big = text.percent();
+  expect(big).toBeGreaterThan(100);
+  await go(B);
+  expect(text.percent()).toBe(100);
+  expect((await store.getSong(A))?.text).toBe(big);
+  expect(await store.getSong(B)).toBeNull();
 });
 
 describe('text size across songs', () => {

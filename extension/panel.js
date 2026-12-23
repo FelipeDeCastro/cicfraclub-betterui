@@ -3,7 +3,7 @@
 import { mountPanel } from './src/panel-view.js';
 import { startPanelZoom } from './src/panel-zoom.js';
 import { createSpotifySettings } from './src/spotify-settings.js';
-import { LOOKUP, STEP, NOW, SCREEN, PANEL_SONG_KEY, PANEL_FRAME } from './src/spotify-messages.js';
+import { LOOKUP, STEP, NOW, SCREEN, KEY_TEXT, PANEL_SONG_KEY, PANEL_FRAME } from './src/spotify-messages.js';
 
 document.documentElement.lang = chrome.i18n.getUILanguage();
 document.title = chrome.i18n.getMessage('extName');
@@ -56,6 +56,11 @@ mountPanel({
   setFollow: (on) => settings.set({ follow: on }),
   frameName,
   ready: zoom.ready,
+  // Every open panel hears it: only the one beside that Spotify tab answers.
+  onTextKey: (listener) => chrome.runtime.onMessage.addListener((message, sender) => {
+    if (message?.type !== KEY_TEXT || (message.dir !== 1 && message.dir !== -1)) return;
+    chrome.windows.getCurrent().then((win) => { if (win.id === sender.tab?.windowId) listener(message.dir); }).catch(() => {});
+  }),
   openTab: (url) => { if (CIFRA_CLUB.test(new URL(url).origin)) chrome.tabs.create({ url }); },
   onFrame: (listener) => chrome.runtime.onConnect.addListener((port) => {
     if (port.name !== `${PANEL_FRAME}:${frameName}` || !CIFRA_CLUB.test(port.sender?.origin ?? '')) return;

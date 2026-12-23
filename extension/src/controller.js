@@ -5,12 +5,12 @@ import { applySplit, APPLY_TIMING } from './apply.js';
 import { nextFrame, startLearning } from './learn.js';
 import { applyKeySteps, KEY_NOTICES, pendingKeySteps, startKeyLearning } from './keys.js';
 import { applyShapes, pendingShapes, startShapeLearning } from './shapes.js';
-import { createPlacer } from './place.js';
-import { applyText, pendingText, startTextLearning } from './text.js';
+import { createPlacer, holdPlace } from './place.js';
+import { applyText, pendingText, pressText, saveText, startTextLearning } from './text.js';
 import { songKeyOf } from './shapes-store.js';
 import {
   instrument, isKeyMenuOpen, isNarrowSongPage, isPickerOpen, isSongPage, isSplitApplied, leadsToAnotherPage, shapeSheet, sidebar,
-  splitAccess, textSlider, versionOf,
+  splitAccess, textPercent, textSlider, versionOf,
 } from './site.js';
 
 /** On <html> while a song waits for its split: the song's chords are hidden, then fade in (content.css). */
@@ -157,19 +157,25 @@ export function startController({
   // The text size: the song's own, or the one songs without their own share (panel-reading-comfort D2).
   let textBusy = false;
   let applyingText = false;
+  /** The text size keys are being handled, until the size is saved. */
+  let resizing = false;
+  /** @param {string} saved @param {number | null} text */
+  const textSaved = (saved, text) => {
+    if (song.key === saved) { song.text = text; song.textSkipped = false; }
+    if (text !== null) anyShapes = true;
+  };
   const stopTextLearning = shapes
     ? startTextLearning({
       doc, prefs, store: shapes, isUserEvent, settleMs: timing.noticeBurstMs, narrow: panel,
       onBusy: (busy) => { textBusy = busy; if (!busy) schedule(); },
       onSaved: ({ song: saved, text, shown, announce }) => {
-        if (song.key === saved) { song.text = text; song.textSkipped = false; }
-        if (text !== null) anyShapes = true;
+        textSaved(saved, text);
         if (announce) notify(text === null ? 'noticeTextReset' : 'noticeTextSaved', `${shown}%`);
       },
     })
     : () => {};
   const textToApply = () => {
-    if (!shapesOn() || !song.loaded || !song.key || song.textSkipped || textBusy) return null;
+    if (!shapesOn() || !song.loaded || !song.key || song.textSkipped || textBusy || resizing) return null;
     if (!applyingText && textSlider(doc)) return null; // the user has "Texto" open
     return pendingText(doc, song.text, prefs.current.textBase);
   };
@@ -387,6 +393,39 @@ export function startController({
     queueMicrotask(check);
   }
 
+  // The text size keys (panel-reading-comfort D4): the site's own buttons, pressed for the user. A burst is one change.
+  /** @type {(1 | -1)[]} */
+  let presses = [];
+  /** @param {import('./shapes-store.js').ShapesStore} store */
+  async function resize(store) {
+    // Everything remembered goes on first, so the presses start from the song's own size.
+    while (running || scheduled || loading) await (running ?? loading ?? Promise.resolve());
+    const key = song.key;
+    const before = textPercent(doc);
+    if (!key || before === null) return;
+    const here = () => !stopped && songKeyOf(location.pathname) === key;
+    let now = before;
+    let quietSince = Date.now();
+    while (here() && Date.now() - quietSince < timing.noticeBurstMs) {
+      if (!presses.length || running) {
+        await new Promise((r) => setTimeout(r, timing.pollMs));
+        continue;
+      }
+      const putBack = placer.moved ? holdPlace(doc) : placer.place;
+      running = pressText(doc, () => (here() ? presses.shift() : undefined), timing).then((result) => { if (result === 'failed') presses = []; });
+      try { await running; } finally { running = null; }
+      if (here()) {
+        now = textPercent(doc) ?? now;
+        putBack();
+      }
+      quietSince = Date.now();
+    }
+    if (now === before) return;
+    const text = await saveText({ prefs, store, song: key, before, now });
+    textSaved(key, text);
+    if (here()) notify(text === null ? 'noticeTextReset' : 'noticeTextSaved', `${now}%`);
+  }
+
   /** The site moved to another page: hide the new song from its first frame if a split is to be applied. */
   function onNewPage() {
     placer.reset();
@@ -459,6 +498,18 @@ export function startController({
 
   return {
     stop,
+    /**
+     * A text size key: bigger (1) or smaller (-1). @param {1 | -1} dir @returns {boolean} whether it is handled
+     */
+    resizeText(dir) {
+      if (stopped || !isAlive() || !shapes || !prefs.current.enabled || textBusy || !songPage() || textPercent(doc) === null) return false;
+      presses.push(dir);
+      if (!resizing) {
+        resizing = true;
+        resize(shapes).catch(() => {}).finally(() => { resizing = false; presses = []; schedule(); }); // never break the page
+      }
+      return true;
+    },
     /**
      * For the popup (design D6): "held-back" when a split is remembered but the site keeps it from this page (no access,
      * or it answered with its prompt), "applied" when the song shows it, "idle" otherwise.

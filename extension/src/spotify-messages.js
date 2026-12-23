@@ -13,6 +13,8 @@ export const NOW = 'spotify:now';
 export const SCREEN = 'spotify:screen';
 /** Spotify script → background: "," or "." was pressed (D11), { dir }. The background opens the panel, then STEPs. */
 export const KEY_STEP = 'spotify:key-step';
+/** Spotify script → side panel: "-" or "+" was pressed (panel-reading-comfort D4), { dir }. */
+export const KEY_TEXT = 'spotify:key-text';
 /** Port from the Cifra Club page in the panel's frame to the panel (D10): `${PANEL_FRAME}:${frame name}`. */
 export const PANEL_FRAME = 'panel:frame';
 /** chrome.storage.session key holding the panel's song: { track, tabId, at }. */

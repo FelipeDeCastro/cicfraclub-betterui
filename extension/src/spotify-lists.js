@@ -4,8 +4,8 @@
 // or turns on "show which songs have chords", which searches only songs that stay on screen for a moment.
 // The song is always read from the row at the moment it is needed: Spotify reuses rows while scrolling.
 import { songRows, readTrack, iconCell, rowPlace, findRow, rowWithoutSong, listPresent, nowPlaying, barAnchor, trackId } from './spotify-page.js';
-import { OPEN, LOOKUP, PLAYING, KEY_STEP } from './spotify-messages.js';
-import { listenStepKeys } from './step-keys.js';
+import { OPEN, LOOKUP, PLAYING, KEY_STEP, KEY_TEXT } from './spotify-messages.js';
+import { listenStepKeys, listenTextKeys } from './step-keys.js';
 
 export const ICON_CLASS = 'cbu-chords';
 const BAR_CLASS = 'cbu-chords--bar';
@@ -263,7 +263,11 @@ export function createSpotifyLists({ doc, send, t, IntersectionObserverImpl = gl
       if (running) return;
       running = true;
       // Sent within the key press, so the panel can open (D11).
-      stopKeys = listenStepKeys(/** @type {Window} */ (doc.defaultView), (dir) => { send({ type: KEY_STEP, dir }).catch(() => {}); return true; });
+      const win = /** @type {Window} */ (doc.defaultView);
+      const stopStep = listenStepKeys(win, (dir) => { send({ type: KEY_STEP, dir }).catch(() => {}); return true; });
+      // Heard by the panel, when it is open.
+      const stopText = listenTextKeys(win, (dir) => { send({ type: KEY_TEXT, dir }).catch(() => {}); return true; });
+      stopKeys = () => { stopStep(); stopText(); };
       observer = new MutationObserver(schedule);
       if (mark) watchVisible();
       scan();

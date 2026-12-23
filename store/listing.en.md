@@ -42,7 +42,7 @@ Without a subscription, Cifra Club asks for a short ad before it splits a song i
 CHORDS ON SPOTIFY (OPTIONAL)
 • In the toolbar button, "Cifras no Spotify" (Chords on Spotify) → "Ativar" (Turn on). Chrome asks for access to Spotify.
 • In Spotify's lists (open.spotify.com: playlists, albums, artists, radios, search and the queue), every song gets a chord icon. Tap it and the chords open beside it, in Chrome's side panel, without playing the song and with your key, capo, tuning and chord shapes.
-• The panel's controls sit among Cifra Club's own. Its arrows open the previous or next song of the list; so do the "," and "." keys, in the panel and on Spotify. "Seguir o que está tocando" (follow what's playing) keeps up with the song Spotify plays.
+• The panel's controls sit among Cifra Club's own. Its arrows open the previous or next song of the list; so do the "," and "." keys, in the panel and on Spotify. The "+" and "-" keys change the size of the song's text in the panel. "Seguir o que está tocando" (follow what's playing) keeps up with the song Spotify plays.
 • On Cifra Club, "," and "." also move through your own Cifra Club lists.
 • When Cifra Club has more than one version, or only another artist's, the panel says so and lets you pick. "Abrir em nova aba" opens the chords in a tab.
 • "Mostrar quais músicas têm cifra" (show which songs have chords) marks them in the list. Off by default, because it searches every song on screen.

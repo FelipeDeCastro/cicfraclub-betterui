@@ -5,6 +5,7 @@
 // - In one column (the side panel only) the site does nothing: chords that fit are centred in the free space between the
 //   pinned diagrams and the floating bar; longer ones start right under the diagrams, from the key line.
 import { isSplitApplied } from './site.js';
+import { textKey } from './step-keys.js';
 
 /** Again after these delays: diagrams, video and notes above the chords arrive late and push them down. */
 const AGAIN_MS = [0, 150, 500, 1200];
@@ -30,6 +31,24 @@ export function alignChords(doc) {
 }
 
 /**
+ * Before the chords change size in one column: what to call after, so the line in the middle of the window stays there.
+ * @param {Document} doc @returns {() => void}
+ */
+export function holdPlace(doc) {
+  const win = /** @type {Window} */ (doc.defaultView);
+  const box = () => doc.querySelector('pre[data-chord-content]')?.getBoundingClientRect();
+  const before = box();
+  const middle = win.innerHeight / 2;
+  if (!before?.height || before.top > middle || before.bottom < middle || isSplitApplied(doc)) return () => {};
+  const share = (middle - before.top) / before.height;
+  return () => {
+    const after = box();
+    const by = after ? after.top + share * after.height - middle : 0;
+    if (Math.abs(by) >= 1) win.scrollBy({ top: by, behavior: 'auto' });
+  };
+}
+
+/**
  * @param {{ doc: Document, panel: boolean, isUserEvent: (event: Event) => boolean }} options
  */
 export function createPlacer({ doc, panel, isUserEvent }) {
@@ -40,7 +59,7 @@ export function createPlacer({ doc, panel, isUserEvent }) {
   const cancel = () => { timers.forEach(clearTimeout); timers = []; };
   /** The user took over: the page stays where they put it. @param {Event} event */
   const onUser = (event) => {
-    if (!isUserEvent(event)) return;
+    if (!isUserEvent(event) || (event.type === 'keydown' && textKey(/** @type {KeyboardEvent} */ (event)) !== null)) return;
     moved = true;
     cancel();
   };

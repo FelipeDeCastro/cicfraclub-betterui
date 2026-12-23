@@ -408,6 +408,11 @@ const TEXT_BIGGER = 'button[aria-label="Aumentar tamanho do texto"]';
 /** The chords' font size at 100%: the site writes the size into the chords' own style, 1.4rem at 100%. */
 const TEXT_REM = 1.4;
 
+const TEXT_SMALLER = 'button[aria-label="Diminuir tamanho do texto"]';
+
+/** The open "Texto" control's button for bigger (1) or smaller (-1). @param {Document} doc @param {1 | -1} dir */
+export const textButton = (doc, dir) => /** @type {HTMLElement | null} */ (doc.querySelector(dir === 1 ? TEXT_BIGGER : TEXT_SMALLER));
+
 /** The size "Texto" shows, in percent (50 to 200), read off the chords; null when the page doesn't say. @param {Document} doc */
 export function textPercent(doc) {
   const size = /** @type {HTMLElement | null} */ (doc.querySelector(CHORDS))?.style.fontSize ?? '';

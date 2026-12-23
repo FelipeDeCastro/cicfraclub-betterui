@@ -5,7 +5,7 @@
 import { APPLYING_ATTR } from './apply.js';
 import { songKeyOf } from './shapes-store.js';
 import {
-  clickElsewhere, closeSheet, isNarrowSongPage, isRestoreDefaults, isTextControl, optionsButton, restoreChip, textBackButton, textPercent,
+  clickElsewhere, closeSheet, isNarrowSongPage, isRestoreDefaults, isTextControl, optionsButton, restoreChip, textBackButton, textButton, textPercent,
   textPosition, textRow, textSlider,
 } from './site.js';
 
@@ -37,6 +37,19 @@ export function pendingText(doc, own, base) {
   const wanted = own ?? base;
   const now = textPercent(doc);
   return wanted === null || now === null || Math.abs(now - wanted) <= SAME ? null : wanted;
+}
+
+/**
+ * Remembers the size picked for a song; the usual size is forgotten rather than stored.
+ * @param {{ prefs: import('./prefs.js').PrefsStore, store: import('./shapes-store.js').ShapesStore, song: string, before: number, now: number }} pick
+ * @returns {Promise<number | null>} what is remembered
+ */
+export async function saveText({ prefs, store, song, before, now }) {
+  const base = prefs.current.textBase ?? before;
+  if (prefs.current.textBase === null) prefs.update({ textBase: base });
+  const text = Math.abs(now - base) <= SAME ? null : now;
+  await store.setText(song, text);
+  return text;
 }
 
 /**
@@ -76,10 +89,7 @@ export function startTextLearning({ doc, prefs, store, isUserEvent = isTrusted, 
         return;
       }
       if (now === done.before) return;
-      const base = prefs.current.textBase ?? done.before;
-      if (prefs.current.textBase === null) prefs.update({ textBase: base });
-      const text = Math.abs(now - base) <= SAME ? null : now;
-      await store.setText(done.song, text);
+      const text = await saveText({ prefs, store, song: done.song, before: done.before, now });
       onSaved({ song: done.song, text, shown: now, announce: true });
     } finally {
       if (change === done) {
@@ -123,16 +133,15 @@ export function startTextLearning({ doc, prefs, store, isUserEvent = isTrusted, 
 }
 
 /**
- * Sets the size with the site's own slider, out of sight: opens "Texto", clicks the track where the size sits (it takes
- * any size in one click, seen live), closes it.
- * @param {Document} doc @param {number} percent @param {{ pollMs: number, menuTimeoutMs: number }} timing
- * @returns {Promise<'applied' | 'failed' | 'unreachable'>} unreachable: the slider has no such size
+ * Opens "Texto" out of sight, uses it and closes it.
+ * @template T
+ * @param {Document} doc @param {{ pollMs: number, menuTimeoutMs: number }} timing @param {() => Promise<T>} use
+ * @returns {Promise<T | 'failed'>} failed: it didn't open
  */
-export async function applyText(doc, percent, { pollMs, menuTimeoutMs }) {
+async function withText(doc, { pollMs, menuTimeoutMs }, use) {
   const root = doc.documentElement;
   const scroller = doc.scrollingElement ?? root;
   const { scrollTop, scrollLeft } = scroller;
-  const reached = () => pendingText(doc, percent, null) === null;
   root.setAttribute(APPLYING_ATTR, 'text');
   try {
     if (!textSlider(doc)) {
@@ -143,18 +152,7 @@ export async function applyText(doc, percent, { pollMs, menuTimeoutMs }) {
       textRow(doc)?.click();
       if (!(await until(() => !!textSlider(doc), menuTimeoutMs, pollMs))) return 'failed';
     }
-    let at = textPosition(percent);
-    for (let i = 0; i < MAX_TRIES && !reached(); i++) {
-      const slider = textSlider(doc);
-      const box = slider?.track.getBoundingClientRect();
-      if (!slider || !box?.width) return 'failed';
-      slider.track.dispatchEvent(new MouseEvent('click', {
-        bubbles: true, cancelable: true, clientX: box.left + (box.width * at) / 100, clientY: box.top + box.height / 2,
-      }));
-      await until(reached, pollMs * 6, pollMs);
-      at += textPosition(percent) - (textSlider(doc)?.position ?? at); // the site rounds near its own steps: correct for it
-    }
-    return reached() ? 'applied' : 'unreachable';
+    return await use();
   } finally {
     if (textSlider(doc)) {
       const back = textBackButton(doc);
@@ -170,4 +168,48 @@ export async function applyText(doc, percent, { pollMs, menuTimeoutMs }) {
     scroller.scrollLeft = scrollLeft;
     root.removeAttribute(APPLYING_ATTR);
   }
+}
+
+/**
+ * Sets the size with the site's own slider: a click on the track where the size sits (it takes any size in one click,
+ * seen live).
+ * @param {Document} doc @param {number} percent @param {{ pollMs: number, menuTimeoutMs: number }} timing
+ * @returns {Promise<'applied' | 'failed' | 'unreachable'>} unreachable: the slider has no such size
+ */
+export function applyText(doc, percent, timing) {
+  const reached = () => pendingText(doc, percent, null) === null;
+  return withText(doc, timing, async () => {
+    let at = textPosition(percent);
+    for (let i = 0; i < MAX_TRIES && !reached(); i++) {
+      const slider = textSlider(doc);
+      const box = slider?.track.getBoundingClientRect();
+      if (!slider || !box?.width) return 'failed';
+      slider.track.dispatchEvent(new MouseEvent('click', {
+        bubbles: true, cancelable: true, clientX: box.left + (box.width * at) / 100, clientY: box.top + box.height / 2,
+      }));
+      await until(reached, timing.pollMs * 6, timing.pollMs);
+      at += textPosition(percent) - (textSlider(doc)?.position ?? at); // the site rounds near its own steps: correct for it
+    }
+    return reached() ? 'applied' : 'unreachable';
+  });
+}
+
+/**
+ * Presses the site's own bigger and smaller buttons, so the sizes are its own (panel-reading-comfort D4). With "Texto"
+ * already open, it stays open and in sight.
+ * @param {Document} doc @param {() => 1 | -1 | undefined} next the presses still to make @param {{ pollMs: number, menuTimeoutMs: number }} timing
+ * @returns {Promise<'applied' | 'failed'>}
+ */
+export async function pressText(doc, next, timing) {
+  const press = async () => {
+    for (let dir = next(); dir; dir = next()) {
+      const before = textPercent(doc);
+      const button = textButton(doc, dir);
+      if (!button) return /** @type {const} */ ('failed');
+      button.click();
+      await until(() => textPercent(doc) !== before, timing.pollMs * 6, timing.pollMs); // at either end nothing changes
+    }
+    return /** @type {const} */ ('applied');
+  };
+  return textSlider(doc) ? press() : withText(doc, timing, press);
 }

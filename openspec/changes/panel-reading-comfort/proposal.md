@@ -8,6 +8,7 @@ Felipe, reading songs in the side panel (2026-12-23): the page is zoomed in with
 
 - The side panel always shows at 100%, whatever zoom Chrome gives it.
 - The size set in "Texto" is remembered per song, in a tab and in the panel; other songs keep their usual size.
+- "+" and "-" change that size in the panel, also while Spotify has the focus.
 - When a song opens in the panel, it scrolls so the chords are in view. In columns, in a tab too, the site's own scroll to the columns is no longer undone.
 - The labels the panel adds to the bottom bar stay on one line.
 

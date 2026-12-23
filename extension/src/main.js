@@ -12,6 +12,7 @@ import { frameRole } from './frame.js';
 import { startPanelFrame } from './panel-frame.js';
 import { startPanelControls, panelLabels } from './panel-controls.js';
 import { PANEL_FRAME } from './spotify-messages.js';
+import { listenTextKeys } from './step-keys.js';
 import { startListKeys } from './list-keys.js';
 
 /**
@@ -51,6 +52,8 @@ export async function start(chrome = globalThis.chrome, win = window) {
   });
   if (panel) {
     startPanelFrame({ doc: document, prefs });
+    // "-" and "+" change the text size (panel-reading-comfort D4): in a tab, Chrome's own zoom does.
+    listenTextKeys(document, controller.resizeText);
     // The panel's controls, among Cifra Club's own (spotify-song-lists D10). Only the panel that named this frame.
     if (String(win.name ?? '').startsWith('cbu-panel-')) {
       const port = chrome.runtime.connect({ name: `${PANEL_FRAME}:${win.name}` });
@@ -62,6 +65,7 @@ export async function start(chrome = globalThis.chrome, win = window) {
       port.onMessage.addListener((message) => {
         if (message?.type === 'state') controls.update(message);
         else if (message?.type === 'note' && typeof message.text === 'string') notice.show(message.text);
+        else if (message?.type === 'text' && (message.dir === 1 || message.dir === -1)) controller.resizeText(message.dir);
       });
       port.onDisconnect.addListener(() => controls.stop());
     }
