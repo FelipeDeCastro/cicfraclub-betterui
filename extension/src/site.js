@@ -400,3 +400,52 @@ export function appSheetButton(doc) {
   const sheet = doc.querySelector(SHEET);
   return sheet ? buttonNamed(sheet, 'Continuar no site') : null;
 }
+
+// ── "Texto": the size of the chords (panel-reading-comfort, design Context) ─────────────────────────────────────
+
+const TEXT_ROW = 'button#fontSize';
+const TEXT_BIGGER = 'button[aria-label="Aumentar tamanho do texto"]';
+/** The chords' font size at 100%: the site writes the size into the chords' own style, 1.4rem at 100%. */
+const TEXT_REM = 1.4;
+
+const TEXT_SMALLER = 'button[aria-label="Diminuir tamanho do texto"]';
+
+/** The open "Texto" control's button for bigger (1) or smaller (-1). @param {Document} doc @param {1 | -1} dir */
+export const textButton = (doc, dir) => /** @type {HTMLElement | null} */ (doc.querySelector(dir === 1 ? TEXT_BIGGER : TEXT_SMALLER));
+
+/** The size "Texto" shows, in percent (50 to 200), read off the chords; null when the page doesn't say. @param {Document} doc */
+export function textPercent(doc) {
+  const size = /** @type {HTMLElement | null} */ (doc.querySelector(CHORDS))?.style.fontSize ?? '';
+  const rem = /^([\d.]+)rem$/.exec(size);
+  return rem ? Math.round((Number(rem[1]) / TEXT_REM) * 100) : null;
+}
+
+/** The open "Texto" control's slider and its track. @param {Document} doc */
+export function textSlider(doc) {
+  const slider = /** @type {HTMLElement | null} */ (doc.querySelector(TEXT_BIGGER)?.parentElement?.querySelector('[role="slider"]') ?? null);
+  const track = slider?.parentElement;
+  return slider && track ? { track, position: Number(slider.getAttribute('aria-valuenow')) } : null;
+}
+
+/** Where a size sits on the slider (0 to 100): 50% at 0, 100% at 35, 200% at 100 (seen live). @param {number} percent */
+export const textPosition = (percent) => (percent >= 100 ? 35 + (percent - 100) * 0.65 : (percent - 50) * 0.7);
+
+/** The sidebar's "Texto" row, or the one in the open "Opções" sheet. @param {Document} doc */
+export const textRow = (doc) => /** @type {HTMLElement | null} */ (doc.querySelector(TEXT_ROW));
+
+/** "Opções" in the narrow layout's bar, which opens the sheet with "Texto". @param {Document} doc */
+export const optionsButton = (doc) => {
+  const bar = /** @type {HTMLElement | null} */ (doc.querySelector('nav[data-chord-tools] [data-menu-tools]'));
+  return /** @type {HTMLButtonElement | null} */ (bar?.querySelector('[data-onboarding-anchor="cifragem-options"]') ?? (bar && buttonNamed(bar, 'Opções')));
+};
+
+/** Closes "Texto" in the narrow layout, where it takes the bar's place. @param {Document} doc */
+export const textBackButton = (doc) => /** @type {HTMLButtonElement | null} */ (textSlider(doc) && doc.querySelector('nav[data-chord-tools] button[aria-label="Opções"]'));
+
+/** Whether an element belongs to the "Texto" control: its slider, buttons or "Restaurar". @param {Element} el */
+export function isTextControl(el) {
+  if (el.closest('button[aria-label="Redefinir tamanho da fonte"], button[aria-label="Diminuir tamanho do texto"]') || el.closest(TEXT_BIGGER)) return true;
+  if (el.closest('#chord-tools-root > *')?.getAttribute('style')?.includes('--fontSize')) return true;
+  const track = el.ownerDocument && textSlider(el.ownerDocument)?.track;
+  return !!track?.contains(el);
+}

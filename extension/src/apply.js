@@ -36,10 +36,11 @@ async function until(pred, timeoutMs, pollMs) {
  * @param {Document} doc
  * @param {import('./prefs.js').Prefs} prefs with a split other than "none"
  * @param {ApplyTiming} [timing]
- * @param {{ onReady?: () => void }} [hooks] called as soon as the song shows the remembered split
+ * @param {{ onReady?: () => void, keepScroll?: boolean }} [hooks] onReady: called as soon as the song shows the remembered
+ *   split; keepScroll: put the page back where it was scrolled (default), or leave it where the site brings the columns
  * @returns {Promise<ApplyResult>}
  */
-export async function applySplit(doc, prefs, timing = APPLY_TIMING, { onReady } = {}) {
+export async function applySplit(doc, prefs, timing = APPLY_TIMING, { onReady, keepScroll = true } = {}) {
   const { pollMs, menuTimeoutMs, stepTimeoutMs, openRetryMs = 250 } = timing;
   const root = doc.documentElement;
   const scroller = doc.scrollingElement ?? root;
@@ -103,8 +104,10 @@ export async function applySplit(doc, prefs, timing = APPLY_TIMING, { onReady } 
     return 'applied';
   } finally {
     await closeMenu();
-    scroller.scrollTop = scrollTop;
-    scroller.scrollLeft = scrollLeft;
+    if (keepScroll || !isSplitApplied(doc)) {
+      scroller.scrollTop = scrollTop;
+      scroller.scrollLeft = scrollLeft;
+    }
     if (focused && focused !== doc.activeElement && typeof focused.focus === 'function') focused.focus({ preventScroll: true });
     root.removeAttribute(APPLYING_ATTR);
   }
