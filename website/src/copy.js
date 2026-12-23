@@ -31,6 +31,7 @@ export const COPY = {
     shortcuts: {
       title: 'Atalhos do teclado',
       lead: 'Uma tecla só, sem Ctrl nem Cmd. Enquanto você digita em um campo, elas não fazem nada.',
+      tryIt: 'Experimente: aperte uma delas agora.',
       groups: [
         {
           title: 'Trocar de música',
@@ -105,6 +106,7 @@ export const COPY = {
     shortcuts: {
       title: 'Keyboard shortcuts',
       lead: 'Just one key, without Ctrl or Cmd. While you type in a field, they do nothing.',
+      tryIt: 'Try it: press one of them now.',
       groups: [
         {
           title: 'Change songs',
