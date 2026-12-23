@@ -67,6 +67,7 @@ describe('website', () => {
       const section = read(home).match(/<section class="keys" id="shortcuts" data-section="shortcuts">[\s\S]*?<\/section>\n<section class="faq"/)?.[0] ?? '';
       expect([...section.matchAll(/<kbd data-key="(.)" aria-hidden="true">(.)<\/kbd>/g)].map((m) => m[1] + m[2])).toEqual([',,', '..', '-−', '++']);
       for (const name of names) expect(section).toContain(`<small>${name}</small>`);
+      expect(section).toMatch(/<b>(Experimente|Try it): [^<]+<\/b>/);
       expect(section).toContain('2.3.2'); // the text size keys came with it
     }
   });

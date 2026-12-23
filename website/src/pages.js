@@ -135,7 +135,7 @@ ${features}
 ${callout(t.guideCallout, t.guide, 'how_to', '→')}
 </section>
 <section class="keys" id="shortcuts" data-section="shortcuts">
-<header><h2>${s.title}</h2><p>${s.lead}</p></header>
+<header><h2>${s.title}</h2><p>${s.lead} <b>${s.tryIt}</b></p></header>
 ${shortcuts}
 </section>
 <section class="faq" data-section="faq">
