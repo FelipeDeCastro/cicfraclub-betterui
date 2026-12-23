@@ -5,4 +5,4 @@
 - [x] 3. Text size per song: learn, store, apply, notices, both layouts
 - [x] 4. Chords in view: columns and one column; scroll and slider behaviour checked on the live site
 - [x] 5. Keys for the text size, in the panel and in tabs, checked in a real Chrome
-- [ ] 6. Felipe checks the Dev build in his Chrome: panel zoom, text size on two songs, "+" and "-", columns and one column
+- [x] 6. Felipe checks the Dev build in his Chrome: panel zoom, text size on two songs, "+" and "-", columns and one column
