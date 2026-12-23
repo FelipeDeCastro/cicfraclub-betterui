@@ -3,7 +3,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { createFakeStorageArea } from './fake-storage.js';
 import { FRAME_ATTR } from '../extension/src/frame.js';
 
-const startController = vi.fn(() => ({ splitStatus: () => 'idle', stop() {} }));
+const resizeText = vi.fn(() => true);
+const startController = vi.fn(() => ({ splitStatus: () => 'idle', stop() {}, resizeText }));
 const startNewsCard = vi.fn();
 const startPanelFrame = vi.fn(() => () => {});
 const controls = { update: vi.fn(), stop: vi.fn() };
@@ -55,8 +56,26 @@ describe('Cifra Club entry', () => {
     expect(controls.update).toHaveBeenCalledWith({ type: 'state', follow: true, versions: [], shown: '' });
     /** @type {any} */ (startPanelControls.mock.calls[0])[0].send({ type: 'step', dir: 1 });
     expect(port.postMessage).toHaveBeenCalledWith({ type: 'step', dir: 1 });
+    onMessage({ type: 'text', dir: -1 }); // a key pressed on Spotify or on the panel's own page
+    expect(resizeText).toHaveBeenLastCalledWith(-1);
     port.onDisconnect.addListener.mock.calls[0][0]();
     expect(controls.stop).toHaveBeenCalled();
+  });
+
+  it('"+" and "-" change the text size in a tab and in the panel, once each (panel-reading-comfort D4)', async () => {
+    const listen = vi.spyOn(document, 'addEventListener');
+    const keydowns = () => listen.mock.calls.filter(([type]) => type === 'keydown').length;
+    await start(fakeChrome(), fakeWindow(true));
+    expect(keydowns()).toBe(1);
+    document.documentElement.setAttribute(FRAME_ATTR, 'panel');
+    await start(fakeChrome(), fakeWindow(false));
+    expect(keydowns()).toBe(2);
+    document.documentElement.setAttribute(FRAME_ATTR, 'other');
+    await start(fakeChrome(), fakeWindow(false));
+    expect(keydowns()).toBe(2);
+    listen.mockRestore();
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: '+', shiftKey: true }));
+    expect(resizeText).toHaveBeenCalledWith(1);
   });
 
   it('in a panel frame nobody named: no controls', async () => {

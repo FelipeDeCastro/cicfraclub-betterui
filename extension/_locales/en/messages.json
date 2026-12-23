@@ -149,6 +149,26 @@
     "message": "Original tuning back for this song.",
     "description": "Notice after the user brings the tuning back to what the page opens with"
   },
+  "noticeTextSaved": {
+    "message": "Text size $VALUE$ saved for this song.",
+    "description": "Notice after the user changes the text size",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "135%"
+      }
+    }
+  },
+  "noticeTextReset": {
+    "message": "Text size back to $VALUE$ for this song.",
+    "description": "Notice after the user brings the text size back to what other songs show",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "135%"
+      }
+    }
+  },
   "popupShapesTitle": {
     "message": "Song settings"
   },
@@ -165,13 +185,13 @@
     }
   },
   "popupShapesWhat": {
-    "message": "Key, capo, tuning and chord shapes of each song."
+    "message": "Key, capo, tuning, text size and chord shapes of each song."
   },
   "popupShapesCap": {
     "message": "Keeps up to 400 songs in your Chrome profile; the ones used longest ago are forgotten first."
   },
   "popupShapesNone": {
-    "message": "None remembered. On any song, change the key, capo or tuning, or tap a chord, Variar, pick a shape and Aplicar."
+    "message": "None remembered. On any song, change the key, capo, tuning or text size, or tap a chord, Variar, pick a shape and Aplicar."
   },
   "popupShapesForget": {
     "message": "Forget song settings"

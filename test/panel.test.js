@@ -12,6 +12,8 @@ const flush = async () => { for (let i = 0; i < 10; i++) await Promise.resolve()
 function setup({ song = null, answers = {}, stepAnswer = { ok: false, reason: 'end' }, follow = false, now = null, locale = 'pt_BR' } = {}) {
   /** @type {((song: any) => void)[]} */
   const songListeners = [];
+  /** @type {(dir: 1 | -1) => void} */
+  let textKey = () => {};
   const state = { song, follow };
   const deps = {
     getSong: async () => state.song,
@@ -23,6 +25,7 @@ function setup({ song = null, answers = {}, stepAnswer = { ok: false, reason: 'e
     getFollow: async () => state.follow,
     setFollow: vi.fn(async (/** @type {boolean} */ on) => { state.follow = on; }),
     openTab: vi.fn(),
+    onTextKey: (/** @type {(dir: 1 | -1) => void} */ l) => { textKey = l; },
     /** @type {(listener: (link: any) => void) => void} */
     onFrame: (listener) => { frameListeners.push(listener); },
   };
@@ -44,7 +47,7 @@ function setup({ song = null, answers = {}, stepAnswer = { ok: false, reason: 'e
   const $ = (/** @type {string} */ sel) => /** @type {HTMLElement} */ (root.querySelector(sel));
   const frame = () => /** @type {HTMLIFrameElement} */ (root.querySelector('iframe'));
   const text = () => root.textContent?.replace(/\s+/g, ' ') ?? '';
-  return { root, deps, state, $, frame, text, connect, header: () => /** @type {HTMLElement} */ (root.querySelector('header')), open: (/** @type {any} */ s) => deps.setSong(s) };
+  return { root, textKey: (/** @type {1 | -1} */ dir) => textKey(dir), deps, state, $, frame, text, connect, header: () => /** @type {HTMLElement} */ (root.querySelector('header')), open: (/** @type {any} */ s) => deps.setSong(s) };
 }
 
 beforeEach(() => document.body.replaceChildren());
@@ -347,5 +350,21 @@ describe('side panel: keys (spotify-song-lists D11)', () => {
     window.dispatchEvent(new KeyboardEvent('keydown', { key: ',', cancelable: true }));
     await flush();
     expect(p.deps.step).toHaveBeenLastCalledWith(7, -1);
+  });
+});
+
+describe('side panel: text size keys (panel-reading-comfort D4)', () => {
+  it('passes them to the page, from the panel itself and from Spotify', async () => {
+    const p = setup({ answers: { 'Pais e Filhos': { kind: 'match', matches: [doc('Pais e Filhos', 'Legião Urbana', PAIS_URL)], others: [] } } });
+    await p.open({ track: PAIS, tabId: 7 });
+    await flush();
+    const before = new KeyboardEvent('keydown', { key: '-', cancelable: true });
+    window.dispatchEvent(before);
+    expect(before.defaultPrevented).toBe(false); // no page yet
+    const f = p.connect();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '-', cancelable: true }));
+    expect(f.link.post).toHaveBeenLastCalledWith({ type: 'text', dir: -1 });
+    p.textKey(1);
+    expect(f.link.post).toHaveBeenLastCalledWith({ type: 'text', dir: 1 });
   });
 });
