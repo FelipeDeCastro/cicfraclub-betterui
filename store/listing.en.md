@@ -26,12 +26,12 @@ CHORD SHAPES
 • On any song, tap a chord, "Variar", pick the shape and "Aplicar".
 • Whenever you come back to that song (also its Simplificada version or from your list), the chord shows in the shape you picked.
 • Applying the default shape again forgets that chord. Shapes are kept per instrument.
-• Key, capo, tuning and shapes are kept for up to 400 songs in your Chrome profile; the ones used longest ago are forgotten first.
+• Key, capo, tuning, text size and shapes are kept for up to 400 songs in your Chrome profile; the ones used longest ago are forgotten first.
 
 IN THE TOOLBAR BUTTON
 • See what is remembered, in Cifra Club's own words.
 • Pause it when you want to play without columns.
-• "Esquecer" (forget) clears the remembered split; "Esquecer ajustes" clears key, capo, tuning and chord shapes for every song.
+• "Esquecer" (forget) clears the remembered split; "Esquecer ajustes" clears key, capo, tuning, text size and chord shapes for every song.
 
 WORKS ON
 cifraclub.com.br and cifraclub.com, with the same choice on both. Your choice follows your Chrome profile to other computers when Chrome sync is on.
@@ -52,7 +52,7 @@ FULL SCREEN
 Browsers only go full screen on your own click. So when "Dividir em tela cheia" is remembered, the extension splits the song in the normal window; one click in the site's menu takes it full screen.
 
 PRIVACY
-The extension stores only your column choice, the key, capo, tuning and chord shapes you picked per song, whether it is on, whether you have seen what's new, and the "Chords on Spotify" settings. It collects no data. To know whether Cifra Club will let columns through, it checks the site's subscriber flag and its 24-hour ad-pass cookie on the page, and keeps neither.
+The extension stores only your column choice, the key, capo, tuning, text size and chord shapes you picked per song, whether it is on, whether you have seen what's new, and the "Chords on Spotify" settings. It collects no data. To know whether Cifra Club will let columns through, it checks the site's subscriber flag and its 24-hour ad-pass cookie on the page, and keeps neither.
 Without "Chords on Spotify" it sends nothing and runs only on Cifra Club pages. Once on, it also runs on open.spotify.com and sends Cifra Club's search, without cookies, the title and artist of the song you ask for (its icon, the arrows, or following what's playing), and of every song on screen only if "Show which songs have chords" is on too. Nothing from your Spotify account is read or sent, and results are kept only until you close Chrome.
 
 SUPPORT
@@ -90,7 +90,7 @@ The Chrome Web Store takes a YouTube link, not a file, and accepts one per langu
 ## Privacy practices
 The dashboard's privacy tab is filled in once; the Portuguese listing has the same answers and the list of what to change by hand for 2.3.
 - **Single purpose:** open and show Cifra Club songs the way the user likes: remember the column split, key, capo, tuning and chord shapes and apply them every time, also on songs opened from Spotify's lists, in the side panel.
-- **`storage` justification:** keep the column choice (mode, height, width), the key, capo, tuning and chord shapes picked per song, the on/off switch, whether the release news was seen and the "Chords on Spotify" settings (local only), and, per session, search results, cleared when Chrome closes.
+- **`storage` justification:** keep the column choice (mode, height, width), the key, capo, tuning, text size and chord shapes picked per song, the on/off switch, whether the release news was seen and the "Chords on Spotify" settings (local only), and, per session, search results, cleared when Chrome closes.
 - **`sidePanel` justification:** show the chords of the song picked on Spotify in Chrome's side panel. The panel exists only for users who turned "Chords on Spotify" on.
 - **`scripting` justification:** add the chord icons to open.spotify.com only after the user turns "Chords on Spotify" on and grants access, and remove them when they turn it off.
 - **Host access justification (cifraclub.com.br, cifraclub.com):** read the choices made in the site's controls ("Dividir em colunas", "Tom", "Capotraste", "Afinação", "Variar") and re-apply them on each song, also inside the side panel.

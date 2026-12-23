@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
-import { createFakeSite, isUserEvent } from './fake-site.js';
+import { createFakeSite, isUserEvent, USER } from './fake-site.js';
 import { createFakeStorageArea } from './fake-storage.js';
 import { createPrefs, STORAGE_KEY } from '../extension/src/prefs.js';
 import { startController } from '../extension/src/controller.js';
@@ -392,14 +392,18 @@ describe('applying the remembered split', () => {
     expect(site.isMenuOpen(document)).toBe(false);
   });
 
-  it('keeps the scroll position', async () => {
+  it.each([[true, 500], [false, 0]])('keeps the scroll position only if the user scrolled (%s): else the site brings the columns into view', async (scrolled, expected) => {
     fake = createFakeSite(document);
     const scroller = /** @type {Element} */ (document.scrollingElement ?? document.documentElement);
     scroller.scrollTop = 500;
     const jump = () => { scroller.scrollTop = 0; };
     site.splitButton(document)?.addEventListener('click', jump);
-    await start(await prefsWith({ split: 'normal' })).idle();
-    expect(scroller.scrollTop).toBe(500);
+    const c = start(await prefsWith({ split: 'normal' }));
+    const wheel = new Event('wheel', { bubbles: true });
+    Object.defineProperty(wheel, USER, { value: scrolled });
+    document.body.dispatchEvent(wheel);
+    await c.idle();
+    expect(scroller.scrollTop).toBe(expected);
   });
 
   it('changes nothing when nothing is remembered', async () => {

@@ -44,7 +44,7 @@ To change it, pick another option in the same menu. **Não dividir** or **Restau
 
 - **Shapes are kept per song and instrument.** A chord that isn't in the song (after a key change, say) is left alone, and its shape is kept for when it comes back.
 - **To forget a shape,** apply the default one again: it's the first shape **Variar** offers. **Restaurar** in the picker followed by **Aplicar** does the same.
-- **Up to 400 songs are kept** in your Chrome profile, counting songs with a remembered key, capo, tuning or shape together. When more room is needed, the songs used longest ago are forgotten first.
+- **Up to 400 songs are kept** in your Chrome profile, counting songs with a remembered key, capo, tuning, text size or shape together. When more room is needed, the songs used longest ago are forgotten first.
 
 ## Chords from Spotify (optional)
 
@@ -66,13 +66,13 @@ It shows what is remembered, in the site's own words. It also has:
 
 - a switch to pause the extension;
 - **Esquecer**, to forget the split;
-- **Ajustes por música**, how many songs have a remembered key, capo, tuning or shape, and **Esquecer ajustes** to forget them all.
+- **Ajustes por música**, how many songs have a remembered key, capo, tuning, text size or shape, and **Esquecer ajustes** to forget them all.
 
 After an update that brings something new, the button shows a **Novo** badge until you open it, and the popup starts with a short "Novidades" card. The first song you open also shows that card once, with **Experimentar agora**. **Ver tudo** opens the [release history](https://cfbetterui.decastrofelipe.com/novidades) on the website, and so does **Novidades** at the bottom of the popup, at any time. Nothing opens by itself.
 
 ## Privacy
 
-The extension stores only your column choice, your key, capo, tuning and chord shapes per song and its on/off switch, in your Chrome profile (synced to your other computers when Chrome sync is on), plus whether you've seen what's new and the Spotify settings, on this computer only. It collects nothing. To know whether Cifra Club will let columns through, it checks two things on the page, the site's subscriber flag and its 24-hour ad-pass cookie, and keeps neither.
+The extension stores only your column choice, your key, capo, tuning, text size and chord shapes per song and its on/off switch, in your Chrome profile (synced to your other computers when Chrome sync is on), plus whether you've seen what's new and the Spotify settings, on this computer only. It collects nothing. To know whether Cifra Club will let columns through, it checks two things on the page, the site's subscriber flag and its 24-hour ad-pass cookie, and keeps neither.
 
 By default it sends nothing and runs only on Cifra Club pages. **Chords from Spotify** is the one exception, and only once you turn it on:
 

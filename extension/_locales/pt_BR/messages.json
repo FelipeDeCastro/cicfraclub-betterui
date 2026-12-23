@@ -175,6 +175,26 @@
     "message": "Afinação original de volta nesta cifra.",
     "description": "Notice after the user brings the tuning back to what the page opens with"
   },
+  "noticeTextSaved": {
+    "message": "Texto em $VALUE$ salvo nesta cifra.",
+    "description": "Notice after the user changes the text size",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "135%"
+      }
+    }
+  },
+  "noticeTextReset": {
+    "message": "Texto de volta a $VALUE$ nesta cifra.",
+    "description": "Notice after the user brings the text size back to what other songs show",
+    "placeholders": {
+      "value": {
+        "content": "$1",
+        "example": "135%"
+      }
+    }
+  },
   "popupShapesTitle": {
     "message": "Ajustes por música",
     "description": "Section heading: what is remembered per song (key, capo, tuning, chord shapes)"
@@ -194,7 +214,7 @@
     }
   },
   "popupShapesWhat": {
-    "message": "Tom, capotraste, afinação e formatos de acordes de cada cifra.",
+    "message": "Tom, capotraste, afinação, tamanho do texto e formatos de acordes de cada cifra.",
     "description": "What the section keeps per song"
   },
   "popupShapesCap": {
@@ -202,7 +222,7 @@
     "description": "Explains the cap"
   },
   "popupShapesNone": {
-    "message": "Nenhum lembrado. Em qualquer cifra, mude o tom, o capotraste ou a afinação, ou toque num acorde, em Variar, escolha o formato e Aplicar.",
+    "message": "Nenhum lembrado. Em qualquer cifra, mude o tom, o capotraste, a afinação ou o tamanho do texto, ou toque num acorde, em Variar, escolha o formato e Aplicar.",
     "description": "Empty state, how to remember song settings"
   },
   "popupShapesForget": {

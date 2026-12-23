@@ -5,8 +5,9 @@
 import { createPrefs } from './prefs.js';
 import { createSpotifySettings } from './spotify-settings.js';
 import { createSpotifyLists, ICON_CLASS } from './spotify-lists.js';
+import { screenInfo } from './panel-zoom.js';
 import { PORT_NAME } from './spotify-access.js';
-import { STEP, NOW } from './spotify-messages.js';
+import { STEP, NOW, SCREEN } from './spotify-messages.js';
 
 const RECONNECT_MS = 250;
 const TOKEN = '__cbuSpotifyToken';
@@ -58,6 +59,7 @@ export async function start(chromeApi = chrome, doc = document) {
   chromeApi.runtime.onMessage.addListener((/** @type {any} */ message, _sender, sendResponse) => {
     if (!alive()) return;
     if (message?.type === NOW) sendResponse(lists.now());
+    if (message?.type === SCREEN) sendResponse(screenInfo(win));
     if (message?.type === STEP && (message.dir === 1 || message.dir === -1)) {
       lists.step(message.dir).then(sendResponse, () => sendResponse({ ok: false, reason: 'gone' }));
       return true;

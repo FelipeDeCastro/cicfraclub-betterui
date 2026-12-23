@@ -1,14 +1,16 @@
 // @ts-check
-// Watches for song pages and re-applies the remembered split, key settings and chord shapes; learns the user's picks
+// Watches for song pages and re-applies the remembered split, key settings and chord shapes, and the text size; learns the user's picks
 // (design D4, D5, D15, D16; remember-chord-shapes D4, D5; remember-song-key D3-D6).
 import { applySplit, APPLY_TIMING } from './apply.js';
 import { nextFrame, startLearning } from './learn.js';
 import { applyKeySteps, KEY_NOTICES, pendingKeySteps, startKeyLearning } from './keys.js';
 import { applyShapes, pendingShapes, startShapeLearning } from './shapes.js';
+import { createPlacer } from './place.js';
+import { applyText, pendingText, startTextLearning } from './text.js';
 import { songKeyOf } from './shapes-store.js';
 import {
   instrument, isKeyMenuOpen, isNarrowSongPage, isPickerOpen, isSongPage, isSplitApplied, leadsToAnotherPage, shapeSheet, sidebar,
-  splitAccess, versionOf,
+  splitAccess, textSlider, versionOf,
 } from './site.js';
 
 /** On <html> while a song waits for its split: the song's chords are hidden, then fade in (content.css). */
@@ -48,6 +50,7 @@ const isTrusted = (event) => event.isTrusted;
  *   sinceNavigation?: () => number,
  *   panel?: boolean,
  *   notify?: (messageKey: 'noticeSplitSaved' | 'noticeNoSplitSaved' | 'noticeSizeSaved' | 'noticeShapeSaved' | 'noticeShapeReset'
+ *     | 'noticeTextSaved' | 'noticeTextReset'
  *     | typeof KEY_NOTICES[keyof typeof KEY_NOTICES][keyof typeof KEY_NOTICES['key']], sub?: string) => void,
  * }} options
  * isAlive: false once the extension was reloaded, updated or removed under this tab; the controller then stops.
@@ -90,22 +93,23 @@ export function startController({
   // capo and tuning per version.
   /**
    * @type {{ key: string | null, shapes: import('./shapes-store.js').SongShapes | null, keys: import('./shapes-store.js').SongKeys | null,
-   *   loaded: boolean, skipped: Set<string>, keySkipped: Set<import('./site.js').KeyControl> }}
+   *   text: number | null, textSkipped: boolean, loaded: boolean, skipped: Set<string>, keySkipped: Set<import('./site.js').KeyControl> }}
    */
-  let song = { key: null, shapes: null, keys: null, loaded: true, skipped: new Set(), keySkipped: new Set() };
+  let song = { key: null, shapes: null, keys: null, text: null, textSkipped: false, loaded: true, skipped: new Set(), keySkipped: new Set() };
   let anyShapes = false;
   /** @type {Promise<unknown> | null} the shapes being loaded (awaited by idle()) */
   let loading = null;
   const shapesOn = () => !!shapes && prefs.current.enabled;
   function loadShapes() {
     const key = songKeyOf(location.pathname);
-    if (song.key === key && song.loaded) { song.skipped = new Set(); song.keySkipped = new Set(); return; }
-    song = { key, shapes: null, keys: null, loaded: !shapes || !key, skipped: new Set(), keySkipped: new Set() };
+    if (song.key === key && song.loaded) { song.skipped = new Set(); song.keySkipped = new Set(); song.textSkipped = false; return; }
+    song = { key, shapes: null, keys: null, text: null, textSkipped: false, loaded: !shapes || !key, skipped: new Set(), keySkipped: new Set() };
     if (!shapes || !key) return;
     const load = shapes.getSong(key).then((found) => {
       if (song.key !== key) return;
       song.shapes = found?.shapes ?? null;
       song.keys = found?.keys ?? null;
+      song.text = found?.text ?? null;
       song.loaded = true;
       schedule();
     });
@@ -150,6 +154,28 @@ export function startController({
       },
     })
     : () => {};
+  // The text size: the song's own, or the one songs without their own share (panel-reading-comfort D2).
+  let textBusy = false;
+  let applyingText = false;
+  const stopTextLearning = shapes
+    ? startTextLearning({
+      doc, prefs, store: shapes, isUserEvent, settleMs: timing.noticeBurstMs, narrow: panel,
+      onBusy: (busy) => { textBusy = busy; if (!busy) schedule(); },
+      onSaved: ({ song: saved, text, shown, announce }) => {
+        if (song.key === saved) { song.text = text; song.textSkipped = false; }
+        if (text !== null) anyShapes = true;
+        if (announce) notify(text === null ? 'noticeTextReset' : 'noticeTextSaved', `${shown}%`);
+      },
+    })
+    : () => {};
+  const textToApply = () => {
+    if (!shapesOn() || !song.loaded || !song.key || song.textSkipped || textBusy) return null;
+    if (!applyingText && textSlider(doc)) return null; // the user has "Texto" open
+    return pendingText(doc, song.text, prefs.current.textBase);
+  };
+  const placer = createPlacer({ doc, panel, isUserEvent });
+  /** The song already scrolled into view, by path (the panel only). */
+  let placedPath = '';
   let applyingKeys = false;
   /** The key settings to apply to this page: its version and instrument, only while nobody else is at the controls. */
   const pendingKeys = () => {
@@ -267,9 +293,9 @@ export function startController({
   /** A split is to be applied on this page: only the desktop layout offers it. */
   const splitHere = () => splitOn() && isSongPage(doc);
   const splitWanted = () => splitHere() && !isSplitApplied(doc);
-  const wanted = () => songPage() && (splitWanted() || pendingKeys().length > 0 || pending().length > 0);
+  const wanted = () => songPage() && (splitWanted() || pendingKeys().length > 0 || textToApply() !== null || pending().length > 0);
   /** Song changes fade out and in when something is to be applied (a split, or shapes for some songs). */
-  const transitions = () => splitHere() || (shapesOn() && anyShapes);
+  const transitions = () => splitHere() || (shapesOn() && (anyShapes || prefs.current.textBase !== null));
 
   async function check() {
     scheduled = false;
@@ -285,6 +311,10 @@ export function startController({
         settleTimer = setTimeout(schedule, left + 1);
         return;
       }
+      if (panel && songPage() && placedPath !== songKey()) {
+        placedPath = songKey();
+        placer.place();
+      }
       reveal();
       return;
     }
@@ -297,8 +327,12 @@ export function startController({
       try {
         // The split first, then key, capo and tuning, then the shapes (their chord names follow the key); the song is
         // shown once all are in place.
-        if (splitWanted()) {
-          result = await applySplit(doc, prefs.current, timing, { onReady: () => { if (!pendingKeys().length && !pending().length) reveal(); } });
+        const splitting = splitWanted();
+        if (splitting) {
+          result = await applySplit(doc, prefs.current, timing, {
+            keepScroll: placer.moved,
+            onReady: () => { if (!pendingKeys().length && textToApply() === null && !pending().length) reveal(); },
+          });
           if (result === 'gated') {
             // Nothing more to do for the split on this page; key settings and shapes still apply (design D8).
             gated = true;
@@ -310,14 +344,27 @@ export function startController({
           applyingKeys = true;
           try { result = await applyKeySteps(doc, keysToApply, timing, song.keySkipped); } finally { applyingKeys = false; }
         }
+        const text = result === 'applied' ? textToApply() : null;
+        if (text !== null) {
+          applyingText = true;
+          try {
+            const answer = await applyText(doc, text, timing);
+            if (answer === 'unreachable') song.textSkipped = true; // the slider lacks it: keep it remembered
+            else result = answer;
+          } finally { applyingText = false; }
+        }
         const shapesToApply = result === 'applied' ? pending() : [];
         if (shapesToApply.length) {
           applyingShapes = true;
           try { result = await applyShapes(doc, shapesToApply, timing, song.skipped); } finally { applyingShapes = false; }
         }
         if (result === 'applied') {
+          if (panel || (splitting && isSplitApplied(doc))) {
+            placedPath = songKey();
+            placer.place();
+          }
           reveal();
-          if ((keysToApply.length || shapesToApply.length) && song.key) shapes?.touch(song.key);
+          if ((keysToApply.length || text !== null || shapesToApply.length) && song.key) shapes?.touch(song.key);
         }
       } catch {
         result = 'failed'; // never break the page
@@ -342,6 +389,8 @@ export function startController({
 
   /** The site moved to another page: hide the new song from its first frame if a split is to be applied. */
   function onNewPage() {
+    placer.reset();
+    placedPath = '';
     loadShapes();
     if (transitions() && songPage()) {
       if (!root.hasAttribute(ARRIVING_ATTR)) recordSidebar();
@@ -402,6 +451,8 @@ export function startController({
     stopLearning();
     stopShapeLearning();
     stopKeyLearning();
+    stopTextLearning();
+    placer.stop();
     stopLeaving();
     reveal();
   }

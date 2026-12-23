@@ -38,10 +38,11 @@ export const FALLBACK_MS = 3000;
  *   step: (tabId: number, dir: 1 | -1) => Promise<{ ok: true, track: Track } | { ok: false, reason: 'end' | 'gone' }>,
  *   now: (tabId?: number) => Promise<PanelSong | null>,
  *   getFollow: () => Promise<boolean>, setFollow: (on: boolean) => Promise<void>,
- *   openTab?: (url: string) => void, onFrame?: (listener: (link: FrameLink) => void) => void, frameName?: string,
+ *   openTab?: (url: string) => void, onFrame?: (listener: (link: FrameLink) => void) => void, frameName?: string, ready?: Promise<unknown>,
  * }} options
+ * ready: the panel has its size (panel-zoom.js); no page is loaded before, so it doesn't change layout while loading.
  */
-export function mountPanel({ root, t, getSong, onSong, setSong, lookup, step, now, getFollow, setFollow, openTab: openInTab = () => {}, onFrame = () => {}, frameName = '' }) {
+export function mountPanel({ root, t, getSong, onSong, setSong, lookup, step, now, getFollow, setFollow, openTab: openInTab = () => {}, onFrame = () => {}, frameName = '', ready = Promise.resolve() }) {
   /** @type {PanelSong | null} */
   let song = null;
   let run = 0;
@@ -165,6 +166,7 @@ export function mountPanel({ root, t, getSong, onSong, setSong, lookup, step, no
     } catch {
       answer = { kind: 'unreachable' };
     }
+    await ready;
     if (mine !== run) return; // another song was opened meanwhile
     if (answer?.kind === 'paused') return showMessage(t('panelPaused'));
     if (!answer || answer.kind === 'unreachable') return showMessage(t('panelUnreachable'), { canRetry: true });

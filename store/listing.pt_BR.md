@@ -26,7 +26,7 @@ FORMATOS DE ACORDES
 • Em qualquer cifra, toque num acorde, em "Variar", escolha o formato e "Aplicar".
 • Sempre que você voltar a essa música (inclusive na versão Simplificada ou pela sua lista), o acorde já aparece no formato que você escolheu.
 • Aplicar o formato padrão de novo faz a extensão esquecer aquele acorde. Os formatos ficam separados por instrumento.
-• Tom, capotraste, afinação e formatos guardam até 400 músicas no seu perfil do Chrome; as usadas há mais tempo são esquecidas primeiro.
+• Tom, capotraste, afinação, tamanho do texto e formatos guardam até 400 músicas no seu perfil do Chrome; as usadas há mais tempo são esquecidas primeiro.
 
 CIFRAS NO SPOTIFY (OPCIONAL)
 • No botão da extensão, "Cifras no Spotify" → "Ativar". O Chrome pede acesso ao Spotify.
@@ -40,7 +40,7 @@ CIFRAS NO SPOTIFY (OPCIONAL)
 NO BOTÃO DA EXTENSÃO
 • Veja o que está lembrado, com os mesmos nomes do Cifra Club.
 • Pause quando quiser tocar sem colunas.
-• "Esquecer" apaga a divisão lembrada; "Esquecer ajustes" apaga tom, capotraste, afinação e formatos de acordes de todas as músicas.
+• "Esquecer" apaga a divisão lembrada; "Esquecer ajustes" apaga tom, capotraste, afinação, tamanho do texto e formatos de acordes de todas as músicas.
 
 FUNCIONA EM
 cifraclub.com.br e cifraclub.com, com a mesma escolha nos dois. Sua escolha acompanha o seu perfil do Chrome em outros computadores quando a sincronização está ligada.
@@ -52,7 +52,7 @@ TELA CHEIA
 O navegador só entra em tela cheia com um clique seu. Por isso, quando "Dividir em tela cheia" está lembrado, a extensão divide a música na tela normal; um clique no menu do site leva para a tela cheia.
 
 PRIVACIDADE
-A extensão só guarda a sua escolha de colunas, o tom, o capotraste, a afinação e os formatos de acordes que você escolheu por música, se ela está ligada, se você já viu as novidades e os ajustes de "Cifras no Spotify". Não coleta dados. Para saber se o Cifra Club libera as colunas, ela confere na página o aviso de assinante do site e o cookie do anúncio de 24 horas, sem guardar nenhum dos dois.
+A extensão só guarda a sua escolha de colunas, o tom, o capotraste, a afinação, o tamanho do texto e os formatos de acordes que você escolheu por música, se ela está ligada, se você já viu as novidades e os ajustes de "Cifras no Spotify". Não coleta dados. Para saber se o Cifra Club libera as colunas, ela confere na página o aviso de assinante do site e o cookie do anúncio de 24 horas, sem guardar nenhum dos dois.
 Sem "Cifras no Spotify", não envia nada e só roda nas páginas do Cifra Club. Ligado, roda também no open.spotify.com e envia à busca do Cifra Club, sem cookies, o título e o artista da música que você pede (pelo ícone, pelas setas ou ao seguir o que está tocando), e de cada música na tela só se "Mostrar quais músicas têm cifra" também estiver ligado. Nada da sua conta do Spotify é lido ou enviado, e os resultados só ficam guardados até você fechar o Chrome.
 
 APOIE
@@ -91,7 +91,7 @@ A Chrome Web Store recebe um link do YouTube, não um arquivo, e aceita um por i
 
 ## Práticas de privacidade (aba "Privacidade")
 - **Finalidade única:** abrir e mostrar as cifras do Cifra Club do jeito que o usuário prefere: lembrar a divisão em colunas, o tom, o capotraste, a afinação e os formatos de acordes e aplicar essas escolhas sempre, inclusive nas cifras abertas a partir das listas do Spotify, no painel lateral.
-- **Justificativa de `storage`:** guardar a escolha de colunas (modo, altura e largura), o tom, o capotraste, a afinação e os formatos de acordes escolhidos por música, o botão liga/desliga, se as novidades da versão já foram vistas e os ajustes de "Cifras no Spotify" (só neste computador), e por sessão os resultados da busca, apagados ao fechar o Chrome.
+- **Justificativa de `storage`:** guardar a escolha de colunas (modo, altura e largura), o tom, o capotraste, a afinação, o tamanho do texto e os formatos de acordes escolhidos por música, o botão liga/desliga, se as novidades da versão já foram vistas e os ajustes de "Cifras no Spotify" (só neste computador), e por sessão os resultados da busca, apagados ao fechar o Chrome.
 - **Justificativa de `sidePanel`:** mostrar no painel lateral do Chrome a cifra da música escolhida no Spotify. O painel só existe para quem ativou "Cifras no Spotify".
 - **Justificativa de `scripting`:** pôr os ícones de cifra no open.spotify.com só depois que o usuário ativa "Cifras no Spotify" e concede o acesso, e tirá-los quando ele desativa.
 - **Justificativa de acesso aos sites (cifraclub.com.br, cifraclub.com):** ler as escolhas feitas nos controles do site ("Dividir em colunas", "Tom", "Capotraste", "Afinação", "Variar") e reaplicá-las em cada música, também dentro do painel lateral.
