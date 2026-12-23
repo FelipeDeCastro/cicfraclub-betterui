@@ -59,15 +59,14 @@ export async function saveText({ prefs, store, song, before, now }) {
  *   prefs: import('./prefs.js').PrefsStore,
  *   store: import('./shapes-store.js').ShapesStore,
  *   isUserEvent?: (event: Event) => boolean,
- *   settleMs: number, narrow?: boolean,
+ *   settleMs: number,
  *   onBusy?: (busy: boolean) => void,
  *   onSaved?: (saved: { song: string, text: number | null, shown: number, announce: boolean }) => void,
  * }} options
  * onBusy: true from the first touch until the size is learned (the controller then leaves it alone).
- * narrow: also learn in the narrow layout (the side panel only).
  * @returns {() => void} stops learning
  */
-export function startTextLearning({ doc, prefs, store, isUserEvent = isTrusted, settleMs, narrow = false, onBusy = () => {}, onSaved = () => {} }) {
+export function startTextLearning({ doc, prefs, store, isUserEvent = isTrusted, settleMs, onBusy = () => {}, onSaved = () => {} }) {
   const location = /** @type {Location} */ (doc.defaultView?.location);
   /** @type {{ song: string, before: number, restoreAll: boolean } | null} the change being made */
   let change = null;
@@ -106,7 +105,6 @@ export function startTextLearning({ doc, prefs, store, isUserEvent = isTrusted, 
   /** @param {Event} event */
   const onTouch = (event) => {
     if (!(event.target instanceof Element) || !isUserEvent(event) || !prefs.current.enabled) return;
-    if (!narrow && isNarrowSongPage(doc)) return;
     const restoreAll = event.type === 'click' && isRestoreDefaults(event.target);
     if (!restoreAll && !isTextControl(event.target)) return;
     const song = songKeyOf(location.pathname);

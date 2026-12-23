@@ -177,6 +177,32 @@ it('a size set with the keys stays with its song when the next one opens at once
   expect(await store.getSong(B)).toBeNull();
 });
 
+describe('in a Cifra Club tab (D4)', () => {
+  it.each([['wide', false], ['narrow', true]])('the keys work and the size is remembered, %s window', async (_name, narrow) => {
+    const { text, store, notify } = await start({ narrow, panel: false });
+    expect(controller?.resizeText(1)).toBe(true);
+    await sleep(120);
+    expect(text.percent()).toBe(121);
+    expect((await store.getSong(A))?.text).toBe(121);
+    expect(notify).toHaveBeenCalledWith('noticeTextSaved', '121%');
+  });
+
+  it('applies the remembered size in a narrow window too, and learns a pick there', async () => {
+    const { text, store } = await start({ narrow: true, panel: false, own: 121, base: 100 });
+    expect(text.percent()).toBe(121);
+    text.open();
+    text.reset();
+    await sleep(70);
+    expect(await store.getSong(A)).toBeNull();
+  });
+
+  it('leaves the key alone on a page without a song', async () => {
+    await start({ panel: false });
+    document.body.replaceChildren();
+    expect(controller?.resizeText(1)).toBe(false);
+  });
+});
+
 describe('text size across songs', () => {
   it('stays with its song: the next one keeps the usual size, and coming back brings it again', async () => {
     const { text, go, prefs } = await start({ percent: 121 }); // the user's usual size on the site

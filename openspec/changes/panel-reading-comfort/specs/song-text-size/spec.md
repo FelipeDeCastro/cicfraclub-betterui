@@ -20,12 +20,16 @@ Songs without a size of their own SHALL show at the size songs had before the us
 - **WHEN** the user has never changed "Texto" with the extension on
 - **THEN** the extension leaves the text size alone
 
-### Requirement: Keys for the text size in the side panel
-In the side panel, "+" (or "=") and "-" SHALL make the song's text one step of the site's larger or smaller, with the focus on the panel or on Spotify in the same window, and the size SHALL be remembered as any other pick. The keys SHALL do nothing with Cmd, Ctrl or Alt, while typing in a field, while paused, or in a Cifra Club tab.
+### Requirement: Keys for the text size
+On a song, in a tab of any width and in the side panel, "+" (or "=") and "-" SHALL make the song's text one step of the site's larger or smaller, with the focus on the page, on the panel, or on Spotify in the same window as the panel, and the size SHALL be remembered as any other pick. The keys SHALL do nothing with Cmd, Ctrl or Alt, while typing in a field, or while paused.
 
 #### Scenario: From Spotify
 - **WHEN** a song is open in the panel and the user presses "+" on Spotify
 - **THEN** the song's text grows one step, Spotify stays as it is, and the size is saved for that song
+
+#### Scenario: In a tab
+- **WHEN** the user presses "+" on a song in a Cifra Club tab
+- **THEN** the song's text grows one step and the size is saved for that song
 
 #### Scenario: Chrome's zoom
 - **WHEN** the user presses Cmd and "+"

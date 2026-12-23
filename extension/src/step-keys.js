@@ -2,7 +2,7 @@
 // "," for the previous song and "." for the next (spotify-song-lists D11): single keys, free on Spotify and Cifra Club
 // (checked live on 2026-12-20). A key with a modifier is the site's (Spotify's Shift + "." is its playback speed),
 // and so is one typed in a field, a repeat, or one the site already handled.
-// "+" (or "=", the same key without Shift) and "-" for the text size in the side panel (panel-reading-comfort D4), also free
+// "+" (or "=", the same key without Shift) and "-" for the text size (panel-reading-comfort D4), also free
 // on both sites (checked on 2026-12-23). With Cmd or Ctrl they stay Chrome's zoom.
 
 /** @param {EventTarget | null} target */

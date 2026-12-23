@@ -62,14 +62,17 @@ describe('Cifra Club entry', () => {
     expect(controls.stop).toHaveBeenCalled();
   });
 
-  it('"+" and "-" change the text size in the panel, not in a tab (panel-reading-comfort D4)', async () => {
+  it('"+" and "-" change the text size in a tab and in the panel, once each (panel-reading-comfort D4)', async () => {
     const listen = vi.spyOn(document, 'addEventListener');
     const keydowns = () => listen.mock.calls.filter(([type]) => type === 'keydown').length;
     await start(fakeChrome(), fakeWindow(true));
-    expect(keydowns()).toBe(0);
+    expect(keydowns()).toBe(1);
     document.documentElement.setAttribute(FRAME_ATTR, 'panel');
     await start(fakeChrome(), fakeWindow(false));
-    expect(keydowns()).toBe(1);
+    expect(keydowns()).toBe(2);
+    document.documentElement.setAttribute(FRAME_ATTR, 'other');
+    await start(fakeChrome(), fakeWindow(false));
+    expect(keydowns()).toBe(2);
     listen.mockRestore();
     document.dispatchEvent(new KeyboardEvent('keydown', { key: '+', shiftKey: true }));
     expect(resizeText).toHaveBeenCalledWith(1);

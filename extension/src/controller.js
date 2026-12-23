@@ -65,6 +65,8 @@ export function startController({
 }) {
   /** A song page the extension works on: in a tab the desktop layout only, in the panel the narrow one too. */
   const songPage = () => isSongPage(doc) || (panel && isNarrowSongPage(doc));
+  /** Where the text size works: in a narrow tab too, where the site's control is the panel's (panel-reading-comfort D4). */
+  const textPage = () => isSongPage(doc) || isNarrowSongPage(doc);
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let sizeNotice;
   // Confirm what was saved, like the site's own notice (design D18); a burst of size presses gets one.
@@ -166,7 +168,7 @@ export function startController({
   };
   const stopTextLearning = shapes
     ? startTextLearning({
-      doc, prefs, store: shapes, isUserEvent, settleMs: timing.noticeBurstMs, narrow: panel,
+      doc, prefs, store: shapes, isUserEvent, settleMs: timing.noticeBurstMs,
       onBusy: (busy) => { textBusy = busy; if (!busy) schedule(); },
       onSaved: ({ song: saved, text, shown, announce }) => {
         textSaved(saved, text);
@@ -175,7 +177,7 @@ export function startController({
     })
     : () => {};
   const textToApply = () => {
-    if (!shapesOn() || !song.loaded || !song.key || song.textSkipped || textBusy || resizing) return null;
+    if (!textPage() || !shapesOn() || !song.loaded || !song.key || song.textSkipped || textBusy || resizing) return null;
     if (!applyingText && textSlider(doc)) return null; // the user has "Texto" open
     return pendingText(doc, song.text, prefs.current.textBase);
   };
@@ -185,7 +187,7 @@ export function startController({
   let applyingKeys = false;
   /** The key settings to apply to this page: its version and instrument, only while nobody else is at the controls. */
   const pendingKeys = () => {
-    if (!shapesOn() || !song.loaded || keyBusy) return [];
+    if (!songPage() || !shapesOn() || !song.loaded || keyBusy) return [];
     if (!applyingKeys && (isKeyMenuOpen(doc, 'capo') || isKeyMenuOpen(doc, 'tuning') || isKeyMenuOpen(doc, 'key'))) return [];
     const version = versionOf(location.pathname);
     const inst = instrument(doc);
@@ -197,7 +199,7 @@ export function startController({
   // reset their selection (seen live on 2026-11-28).
   let applyingShapes = false;
   const pending = () => {
-    if (!shapesOn() || !song.loaded) return [];
+    if (!songPage() || !shapesOn() || !song.loaded) return [];
     if (!applyingShapes && (isPickerOpen(doc) || shapeSheet(doc))) return [];
     return pendingShapes(doc, song.shapes, song.skipped);
   };
@@ -299,7 +301,7 @@ export function startController({
   /** A split is to be applied on this page: only the desktop layout offers it. */
   const splitHere = () => splitOn() && isSongPage(doc);
   const splitWanted = () => splitHere() && !isSplitApplied(doc);
-  const wanted = () => songPage() && (splitWanted() || pendingKeys().length > 0 || textToApply() !== null || pending().length > 0);
+  const wanted = () => splitWanted() || pendingKeys().length > 0 || textToApply() !== null || pending().length > 0;
   /** Song changes fade out and in when something is to be applied (a split, or shapes for some songs). */
   const transitions = () => splitHere() || (shapesOn() && (anyShapes || prefs.current.textBase !== null));
 
@@ -502,7 +504,7 @@ export function startController({
      * A text size key: bigger (1) or smaller (-1). @param {1 | -1} dir @returns {boolean} whether it is handled
      */
     resizeText(dir) {
-      if (stopped || !isAlive() || !shapes || !prefs.current.enabled || textBusy || !songPage() || textPercent(doc) === null) return false;
+      if (stopped || !isAlive() || !shapes || !prefs.current.enabled || textBusy || !textPage() || textPercent(doc) === null) return false;
       presses.push(dir);
       if (!resizing) {
         resizing = true;

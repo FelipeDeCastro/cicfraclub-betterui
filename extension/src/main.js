@@ -50,10 +50,10 @@ export async function start(chrome = globalThis.chrome, win = window) {
     sendResponse(controller.splitStatus());
     return undefined;
   });
+  // "-" and "+" change the text size (panel-reading-comfort D4); with Cmd or Ctrl they stay Chrome's zoom.
+  listenTextKeys(document, controller.resizeText);
   if (panel) {
     startPanelFrame({ doc: document, prefs });
-    // "-" and "+" change the text size (panel-reading-comfort D4): in a tab, Chrome's own zoom does.
-    listenTextKeys(document, controller.resizeText);
     // The panel's controls, among Cifra Club's own (spotify-song-lists D10). Only the panel that named this frame.
     if (String(win.name ?? '').startsWith('cbu-panel-')) {
       const port = chrome.runtime.connect({ name: `${PANEL_FRAME}:${win.name}` });
