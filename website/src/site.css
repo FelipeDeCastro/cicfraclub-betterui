@@ -81,7 +81,8 @@ p { text-wrap: pretty; }
 .keys li { display: flex; align-items: center; gap: 16px; line-height: 1.2; }
 .keys li b { display: block; font-size: 1.2rem; }
 .keys small { font-size: 1rem; color: var(--soft); }
-kbd { flex: none; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 16px; background: var(--night); color: #f4f1ec; font: 700 2.6rem/1 Bricolage, system-ui, sans-serif; box-shadow: 0 6px 0 var(--orange); }
+kbd { flex: none; display: grid; place-items: center; width: 76px; height: 76px; border-radius: 16px; background: var(--night); color: #f4f1ec; font: 700 2.6rem/1 Bricolage, system-ui, sans-serif; box-shadow: 0 6px 0 var(--orange); transition: transform .09s ease-out, box-shadow .09s ease-out, background .09s, color .09s; }
+kbd.down { transform: translateY(6px); box-shadow: 0 0 0 var(--orange), 0 0 0 6px rgb(255 122 26 / .3); background: var(--orange); color: var(--ink); }
 .keys .since { margin-top: 10px; color: var(--ink); font-weight: 600; }
 
 .faq { display: grid; grid-template-columns: 5fr 7fr; gap: 24px; width: min(1240px, 100% - 2 * var(--gap)); margin: clamp(72px, 10vw, 150px) auto; }
