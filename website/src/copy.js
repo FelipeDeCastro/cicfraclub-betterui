@@ -28,6 +28,23 @@ export const COPY = {
       { id: 'shapes', title: 'Seu formato de acorde também', text: 'Troque o formato em "Variar" e ele volta naquela música, inclusive na versão Simplificada.', alt: 'O seletor "Variar" aberto em um acorde de Bm.' },
       { id: 'spotify', video: true, title: 'No Spotify, a cifra abre ao lado', text: 'Um ícone ao lado de cada música abre a cifra no painel do Chrome, com os seus ajustes. As setas seguem a sua playlist. É opcional e vem desligado.', alt: 'Vídeo: cifras do Cifra Club abrindo ao lado do Spotify' },
     ],
+    shortcuts: {
+      title: 'Atalhos do teclado',
+      lead: 'Uma tecla só, sem Ctrl nem Cmd. Enquanto você digita em um campo, elas não fazem nada.',
+      groups: [
+        {
+          title: 'Trocar de música',
+          keys: [[',', 'vírgula', 'Anterior'], ['.', 'ponto', 'Próxima']],
+          text: 'No Spotify e no painel ao lado, com as cifras no Spotify ativadas. No Cifra Club, nas músicas abertas de uma lista sua.',
+        },
+        {
+          title: 'Mudar o tamanho do texto',
+          keys: [['−', 'menos', 'Menor'], ['+', 'mais', 'Maior']],
+          text: 'Na cifra aberta no Cifra Club ou no painel, até com o foco no Spotify. A extensão lembra o tamanho em cada música. A tecla = também aumenta.',
+          since: 'A partir da versão 2.3.2',
+        },
+      ],
+    },
     faqTitle: 'Bom saber',
     faq: [
       ['Preciso assinar o Cifra Club?', 'Não. Sem assinatura, o Cifra Club pede um anúncio rápido antes de dividir em colunas e libera por 24 horas. A extensão aplica as suas colunas nesse período. Ela não pula nem esconde o anúncio. Tom, capotraste, afinação e formatos de acordes não dependem disso.', 'subscription'],
@@ -85,6 +102,23 @@ export const COPY = {
       { id: 'shapes', title: 'So does your chord shape', text: 'Swap a shape in "Variar" and it comes back on that song, in its simplified version too.', alt: 'The "Variar" picker open on a Bm chord.' },
       { id: 'spotify', video: true, title: 'On Spotify, chords open alongside', text: "An icon next to each song opens its chords in Chrome's side panel, with your settings. The arrows follow your playlist. It's optional, and off until you turn it on.", alt: 'Video: Cifra Club chords opening beside Spotify' },
     ],
+    shortcuts: {
+      title: 'Keyboard shortcuts',
+      lead: 'Just one key, without Ctrl or Cmd. While you type in a field, they do nothing.',
+      groups: [
+        {
+          title: 'Change songs',
+          keys: [[',', 'comma', 'Previous'], ['.', 'period', 'Next']],
+          text: 'On Spotify and in the panel beside it, with chords on Spotify turned on. On Cifra Club, on songs opened from one of your lists.',
+        },
+        {
+          title: 'Change the text size',
+          keys: [['−', 'minus', 'Smaller'], ['+', 'plus', 'Bigger']],
+          text: 'On a song open on Cifra Club or in the panel, even while you are on Spotify. The extension remembers the size for each song. The = key makes it bigger too.',
+          since: 'From version 2.3.2',
+        },
+      ],
+    },
     faqTitle: 'Good to know',
     faq: [
       ['Do I need a Cifra Club subscription?', "No. Without one, Cifra Club asks for a short ad before splitting a song into columns, then unlocks them for 24 hours. The extension applies your columns during that time. It never skips or hides the ad. Key, capo, tuning and chord shapes don't depend on it.", 'subscription'],
