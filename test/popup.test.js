@@ -118,7 +118,7 @@ describe('popup: song settings (chord shapes, key, capo and tuning)', () => {
     const { text, root } = await popupWith({}, { [SHAPES_PREFIX + '/a/one/']: item, [SHAPES_PREFIX + '/a/two/']: keyOnly });
     expect(text()).toContain('Ajustes por música');
     expect(text()).toContain('Lembrados em 2 músicas');
-    expect(text()).toContain('Tom, capotraste, afinação e formatos de acordes');
+    expect(text()).toContain('Tom, capotraste, afinação, tamanho do texto e formatos de acordes');
     expect(text()).toContain('até 400 músicas');
     expect(forgetButton(root)).toBeDefined();
   });
@@ -148,7 +148,7 @@ describe('popup: song settings (chord shapes, key, capo and tuning)', () => {
   it('reads the same in English', async () => {
     const { text } = await popupWith({}, { [SHAPES_PREFIX + '/a/one/']: keyOnly }, 'en');
     expect(text()).toContain('Song settings');
-    expect(text()).toContain('Key, capo, tuning and chord shapes');
+    expect(text()).toContain('Key, capo, tuning, text size and chord shapes');
     expect(text()).toContain('Forget song settings');
   });
 });

@@ -5,6 +5,10 @@ html[data-cbu-applying] #chord-modal-root,
 html[data-cbu-applying] #song-sheet-root {
   visibility: hidden !important;
 }
+/* In the narrow layout "Texto" takes the floating bar's place while it is set (panel-reading-comfort D2). */
+html[data-cbu-applying="text"] nav[data-chord-tools] {
+  visibility: hidden !important;
+}
 
 /* Moving between songs is one fade out and one fade in of the song card (title, version tabs, diagrams, chords),
    whose background is the page's. Pages without a song card fall back to the chords alone (design D15, D16).
@@ -57,6 +61,7 @@ html[data-cbu-arriving] aside:has(#full-screen) {
    items they replace stay out of sight, the versions picker covers its row, and previous/next are drawn like the
    site's own list arrows (measured live on 2026-12-20; the site draws them only for its lists). */
 html[data-cbu-frame="panel"] [data-cbu-hidden] { display: none !important; }
+html[data-cbu-frame="panel"] [data-cbu-bar] span { white-space: nowrap; }
 html[data-cbu-frame="panel"] [data-cbu-row="versions"] { position: relative; }
 html[data-cbu-frame="panel"] [data-cbu-versions] {
   position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px;

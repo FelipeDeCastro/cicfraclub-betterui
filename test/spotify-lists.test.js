@@ -380,3 +380,17 @@ describe('keys on Spotify (spotify-song-lists D11)', () => {
     expect(sent).toEqual([]);
   });
 });
+
+describe('text size keys on Spotify (panel-reading-comfort D4)', () => {
+  it('tells the panel while the icons are on, and stops with them', () => {
+    const { lists, sent } = setup();
+    lists.start();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '+', shiftKey: true, cancelable: true }));
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '-', cancelable: true }));
+    expect(sent.filter((m) => m.type === 'spotify:key-text')).toEqual([{ type: 'spotify:key-text', dir: 1 }, { type: 'spotify:key-text', dir: -1 }]);
+    lists.stop();
+    sent.length = 0;
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: '-', cancelable: true }));
+    expect(sent).toEqual([]);
+  });
+});

@@ -7,12 +7,12 @@ afterEach(() => vi.useRealTimers());
 describe('normalize', () => {
   it('fills defaults when nothing is stored', () => {
     expect(normalize(undefined)).toEqual(DEFAULTS);
-    expect(DEFAULTS).toEqual({ schema: 1, enabled: true, split: null, height: null, width: null });
+    expect(DEFAULTS).toEqual({ schema: 1, enabled: true, split: null, height: null, width: null, textBase: null });
   });
 
   it('keeps valid values', () => {
-    expect(normalize({ schema: 1, enabled: false, split: 'fullscreen', height: 100, width: 80 }))
-      .toEqual({ schema: 1, enabled: false, split: 'fullscreen', height: 100, width: 80 });
+    expect(normalize({ schema: 1, enabled: false, split: 'fullscreen', height: 100, width: 80, textBase: 121 }))
+      .toEqual({ schema: 1, enabled: false, split: 'fullscreen', height: 100, width: 80, textBase: 121 });
   });
 
   it('drops malformed values instead of failing', () => {

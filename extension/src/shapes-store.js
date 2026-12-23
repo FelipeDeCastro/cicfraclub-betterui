@@ -1,7 +1,7 @@
 // @ts-check
 // A song's settings, one chrome.storage.sync item per song, capped; least recently used forgotten first:
 // chord shapes in `i` (remember-chord-shapes, design D1, D3) and key, capo and tuning per version in `k`
-// (remember-song-key, design D2). The `shapes:` prefix predates `k` and stays, so synced data needs no migration.
+// (remember-song-key, design D2), and its text size in `t` (panel-reading-comfort, design D2). The `shapes:` prefix predates `k` and stays, so synced data needs no migration.
 
 export const SHAPES_PREFIX = 'shapes:';
 /** Songs kept at most (sync allows 512 items in all). */
@@ -14,8 +14,8 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 /** @typedef {{ key?: number, capo?: string, tuning?: string }} KeySettingsFor one instrument; absent: the page's default */
 /** @typedef {Record<string, Record<string, KeySettingsFor>>} SongKeys version ("" for the main page) → instrument → settings */
 /** @typedef {'key' | 'capo' | 'tuning'} KeyField */
-/** @typedef {{ u: number, i: SongShapes, k?: SongKeys }} Item */
-/** @typedef {{ shapes: SongShapes, keys: SongKeys }} SongSettings */
+/** @typedef {{ u: number, i: SongShapes, k?: SongKeys, t?: number }} Item */
+/** @typedef {{ shapes: SongShapes, keys: SongKeys, text: number | null }} SongSettings */
 /**
  * @typedef {{
  *   get(key?: string | null): Promise<Record<string, unknown>>,
@@ -61,7 +61,7 @@ function parseKeys(raw) {
 /** @param {unknown} raw @returns {Item | null} */
 function parseItem(raw) {
   if (!isObject(raw)) return null;
-  const { u, i, k } = /** @type {Record<string, unknown>} */ (raw);
+  const { u, i, k, t } = /** @type {Record<string, unknown>} */ (raw);
   if (typeof u !== 'number') return null;
   /** @type {SongShapes} */
   const shapes = {};
@@ -71,8 +71,15 @@ function parseItem(raw) {
     if (valid.length) shapes[inst] = Object.fromEntries(valid);
   }
   const keys = parseKeys(k);
-  if (!Object.keys(shapes).length && !Object.keys(keys).length) return null;
-  return Object.keys(keys).length ? { u, i: shapes, k: keys } : { u, i: shapes };
+  const text = typeof t === 'number' && Number.isInteger(t) && t >= 50 && t <= 200 ? t : null;
+  return itemOf(u, shapes, keys, text);
+}
+
+/** An item with what is remembered, or null when that is nothing. @param {number} u @param {SongShapes} shapes @param {SongKeys} keys @param {number | null} text @returns {Item | null} */
+function itemOf(u, shapes, keys, text) {
+  const hasKeys = Object.keys(keys).length > 0;
+  if (!Object.keys(shapes).length && !hasKeys && text === null) return null;
+  return { u, i: shapes, ...(hasKeys ? { k: keys } : {}), ...(text !== null ? { t: text } : {}) };
 }
 
 const sizeOf = (/** @type {string} */ key, /** @type {unknown} */ value) => key.length + JSON.stringify(value).length;
@@ -140,14 +147,15 @@ export function createShapesStore(area, { now = Date.now, maxSongs = MAX_SONGS, 
     }
   }
 
-  /** Writes a song's settings, or removes the song when none are left. @param {string} song @param {SongShapes} shapes @param {SongKeys} keys */
-  async function save(song, shapes, keys) {
+  /** Writes a song's settings, or removes the song when none are left. @param {string} song @param {SongShapes} shapes @param {SongKeys} keys @param {number | null} text */
+  async function save(song, shapes, keys, text) {
     const key = SHAPES_PREFIX + song;
-    if (!Object.keys(shapes).length && !Object.keys(keys).length) {
+    const item = itemOf(now(), shapes, keys, text);
+    if (!item) {
       try { await area.remove(key); } catch (error) { onError(error); }
       return;
     }
-    await write(key, Object.keys(keys).length ? { u: now(), i: shapes, k: keys } : { u: now(), i: shapes });
+    await write(key, item);
   }
 
   return {
@@ -157,7 +165,7 @@ export function createShapesStore(area, { now = Date.now, maxSongs = MAX_SONGS, 
     /** Everything remembered for the song. @param {string} song @returns {Promise<SongSettings | null>} */
     async getSong(song) {
       const item = await read(song);
-      return item ? { shapes: item.i, keys: item.k ?? {} } : null;
+      return item ? { shapes: item.i, keys: item.k ?? {}, text: item.t ?? null } : null;
     },
 
     /**
@@ -176,7 +184,14 @@ export function createShapesStore(area, { now = Date.now, maxSongs = MAX_SONGS, 
       if (!Object.keys(settings).length) delete byInstrument[instrument];
       keys[version] = byInstrument;
       if (!Object.keys(byInstrument).length) delete keys[version];
-      await save(song, item?.i ?? {}, keys);
+      await save(song, item?.i ?? {}, keys, item?.t ?? null);
+    },
+
+    /** Remembers the song's text size in percent, or forgets it with `null`. @param {string} song @param {number | null} text */
+    async setText(song, text) {
+      const item = await read(song);
+      if (!item && text === null) return;
+      await save(song, item?.i ?? {}, item?.k ?? {}, text);
     },
 
     /**
@@ -191,7 +206,7 @@ export function createShapesStore(area, { now = Date.now, maxSongs = MAX_SONGS, 
       else forInstrument[chord] = mount;
       const next = { ...shapes, [instrument]: forInstrument };
       if (!Object.keys(forInstrument).length) delete next[instrument];
-      await save(song, next, item?.k ?? {});
+      await save(song, next, item?.k ?? {}, item?.t ?? null);
     },
 
     /** Marks the song as used, at most once a day (sync limits writes). @param {string} song */

@@ -16,7 +16,12 @@ describe('content.css', () => {
     expect(rule('html[data-cbu-applying] #chord-tools-root')).toContain('visibility: hidden');
     expect(rule('html[data-cbu-applying] #chord-modal-root')).toContain('visibility: hidden');
     expect(rule('html[data-cbu-applying] #song-sheet-root')).toContain('visibility: hidden'); // the narrow layout's sheets (side panel)
+    expect(rule('html[data-cbu-applying="text"] nav[data-chord-tools]')).toContain('visibility: hidden'); // "Texto" in the narrow layout
     expect(css).not.toMatch(/#modal-root/); // the site's ad and sign-in prompts are never hidden (respect-split-ad-gate)
+  });
+
+  it('keeps the labels the panel adds to the bottom bar on one line', () => {
+    expect(rule('html[data-cbu-frame="panel"] [data-cbu-bar] span')).toContain('white-space: nowrap');
   });
 
   it('on a fresh load, hides the chord diagrams too until their shapes are in place', () => {

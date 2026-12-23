@@ -4,8 +4,8 @@ import { isSplitMode } from './site.js';
 
 /** @typedef {import('./site.js').SplitMode} SplitMode */
 /**
- * @typedef {{ schema: 1, enabled: boolean, split: SplitMode | null, height: number | null, width: number | null }} Prefs
- * `null` means never set: nothing is applied.
+ * @typedef {{ schema: 1, enabled: boolean, split: SplitMode | null, height: number | null, width: number | null, textBase: number | null }} Prefs
+ * `null` means never set: nothing is applied. textBase: the text size of songs without one of their own (text.js).
  */
 /** @typedef {Partial<Omit<Prefs, 'schema'>>} PrefsPatch */
 /**
@@ -20,7 +20,7 @@ import { isSplitMode } from './site.js';
 export const STORAGE_KEY = 'prefs';
 
 /** @type {Readonly<Prefs>} */
-export const DEFAULTS = Object.freeze({ schema: 1, enabled: true, split: null, height: null, width: null });
+export const DEFAULTS = Object.freeze({ schema: 1, enabled: true, split: null, height: null, width: null, textBase: null });
 
 /** A column percentage the site could show. @param {unknown} v @returns {v is number} */
 const isPercent = (v) => Number.isInteger(v) && /** @type {number} */ (v) > 0 && /** @type {number} */ (v) <= 200;
@@ -34,6 +34,7 @@ export function normalize(raw) {
     split: isSplitMode(r.split) ? r.split : null,
     height: isPercent(r.height) ? r.height : null,
     width: isPercent(r.width) ? r.width : null,
+    textBase: isPercent(r.textBase) ? r.textBase : null,
   };
 }
 
@@ -43,7 +44,7 @@ function validPatch(patch) {
   const out = {};
   if (typeof patch.enabled === 'boolean') out.enabled = patch.enabled;
   if ('split' in patch && (patch.split === null || isSplitMode(patch.split))) out.split = patch.split;
-  for (const key of /** @type {const} */ (['height', 'width'])) {
+  for (const key of /** @type {const} */ (['height', 'width', 'textBase'])) {
     if (key in patch && (patch[key] === null || isPercent(patch[key]))) out[key] = patch[key];
   }
   return out;
@@ -92,9 +93,9 @@ export async function createPrefs(area, { writeDelayMs = 300, onError = () => {}
       clearTimeout(timer);
       timer = setTimeout(write, writeDelayMs);
     },
-    /** Forgets split, height and width; keeps the on/off switch. Writes at once. */
+    /** Forgets split, height and width; keeps the on/off switch and the songs' usual text size. Writes at once. */
     async forget() {
-      current = { ...DEFAULTS, enabled: current.enabled };
+      current = { ...DEFAULTS, enabled: current.enabled, textBase: current.textBase };
       notify();
       await write();
     },

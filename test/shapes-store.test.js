@@ -146,6 +146,7 @@ describe('song settings: key, capo and tuning next to shapes (remember-song-key,
     expect(await store.getSong(SONG)).toEqual({
       shapes: { guitar: { Bm: 'X 2 4 2 3 2' } },
       keys: { '': { guitar: { key: -2, capo: '2' }, viola: { tuning: '1/2' } }, 'simplificada.html': { guitar: { capo: 'none' } } },
+      text: null,
     });
     expect(await store.get(SONG)).toEqual({ guitar: { Bm: 'X 2 4 2 3 2' } }); // shapes as before
     expect(Object.keys(area.data)).toEqual([SHAPES_PREFIX + SONG]);
@@ -169,10 +170,10 @@ describe('song settings: key, capo and tuning next to shapes (remember-song-key,
     await store.setShape(SONG, 'guitar', 'Bm', 'X 2 4 2 3 2');
     await store.setKeySetting(SONG, '', 'guitar', 'capo', '2');
     await store.setShape(SONG, 'guitar', 'Bm', null);
-    expect(await store.getSong(SONG)).toEqual({ shapes: {}, keys: { '': { guitar: { capo: '2' } } } });
+    expect(await store.getSong(SONG)).toEqual({ shapes: {}, keys: { '': { guitar: { capo: '2' } } }, text: null });
     await store.setShape(SONG, 'guitar', 'Bm', 'X 2 4 2 3 2');
     await store.setKeySetting(SONG, '', 'guitar', 'capo', null);
-    expect(await store.getSong(SONG)).toEqual({ shapes: { guitar: { Bm: 'X 2 4 2 3 2' } }, keys: {} });
+    expect(await store.getSong(SONG)).toEqual({ shapes: { guitar: { Bm: 'X 2 4 2 3 2' } }, keys: {}, text: null });
   });
 
   it('counts songs with either part toward one cap, least recently used forgotten first', async () => {
@@ -191,7 +192,7 @@ describe('song settings: key, capo and tuning next to shapes (remember-song-key,
   it('ignores malformed key settings', async () => {
     const area = createFakeStorageArea({ [SHAPES_PREFIX + SONG]: { u: 1, i: {}, k: { '': { guitar: { key: 'x', capo: 2, tuning: '1/2', other: 1 } }, bad: 3 } } });
     const store = createShapesStore(area);
-    expect(await store.getSong(SONG)).toEqual({ shapes: {}, keys: { '': { guitar: { tuning: '1/2' } } } });
+    expect(await store.getSong(SONG)).toEqual({ shapes: {}, keys: { '': { guitar: { tuning: '1/2' } } }, text: null });
   });
 
   it('writes items that version 2.1 still reads: shapes in `i`, key settings only in `k`', async () => {

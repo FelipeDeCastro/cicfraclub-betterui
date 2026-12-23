@@ -5,7 +5,7 @@
 // holds them only when there is no page to hold them, or the page didn't place them within FALLBACK_MS.
 // Chrome APIs come in through the options, so this is tested without them (panel.js wires them).
 
-import { listenStepKeys } from './step-keys.js';
+import { listenStepKeys, listenTextKeys } from './step-keys.js';
 
 /** @typedef {import('./match.js').Track} Track */
 /** @typedef {import('./match.js').ScoredDoc} ScoredDoc */
@@ -38,10 +38,13 @@ export const FALLBACK_MS = 3000;
  *   step: (tabId: number, dir: 1 | -1) => Promise<{ ok: true, track: Track } | { ok: false, reason: 'end' | 'gone' }>,
  *   now: (tabId?: number) => Promise<PanelSong | null>,
  *   getFollow: () => Promise<boolean>, setFollow: (on: boolean) => Promise<void>,
- *   openTab?: (url: string) => void, onFrame?: (listener: (link: FrameLink) => void) => void, frameName?: string,
+ *   openTab?: (url: string) => void, onFrame?: (listener: (link: FrameLink) => void) => void, frameName?: string, ready?: Promise<unknown>,
+ *   onTextKey?: (listener: (dir: 1 | -1) => void) => void,
  * }} options
+ * onTextKey: "-" and "+" pressed on Spotify in this window.
+ * ready: the panel has its size (panel-zoom.js); no page is loaded before, so it doesn't change layout while loading.
  */
-export function mountPanel({ root, t, getSong, onSong, setSong, lookup, step, now, getFollow, setFollow, openTab: openInTab = () => {}, onFrame = () => {}, frameName = '' }) {
+export function mountPanel({ root, t, getSong, onSong, setSong, lookup, step, now, getFollow, setFollow, openTab: openInTab = () => {}, onFrame = () => {}, frameName = '', ready = Promise.resolve(), onTextKey = () => {} }) {
   /** @type {PanelSong | null} */
   let song = null;
   let run = 0;
@@ -165,6 +168,7 @@ export function mountPanel({ root, t, getSong, onSong, setSong, lookup, step, no
     } catch {
       answer = { kind: 'unreachable' };
     }
+    await ready;
     if (mine !== run) return; // another song was opened meanwhile
     if (answer?.kind === 'paused') return showMessage(t('panelPaused'));
     if (!answer || answer.kind === 'unreachable') return showMessage(t('panelUnreachable'), { canRetry: true });
@@ -201,6 +205,15 @@ export function mountPanel({ root, t, getSong, onSong, setSong, lookup, step, no
   versions.addEventListener('change', () => { setNote(); load(versions.value); });
   // "," and "." (D11), with the focus on the panel's own page; the page in the frame sends its keys over the port.
   listenStepKeys(/** @type {Window} */ (root.ownerDocument.defaultView), (dir) => { if (!song || !root.isConnected) return false; walk(dir); return true; });
+  // "-" and "+" (panel-reading-comfort D4), pressed here or on Spotify, are the page's to act on.
+  /** @param {1 | -1} dir */
+  const resizeText = (dir) => {
+    if (!link || !root.isConnected) return false;
+    link.post({ type: 'text', dir });
+    return true;
+  };
+  listenTextKeys(/** @type {Window} */ (root.ownerDocument.defaultView), resizeText);
+  onTextKey(resizeText);
   retry.addEventListener('click', () => show());
   /** @param {boolean} on */
   async function setFollowing(on) {
