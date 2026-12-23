@@ -116,7 +116,7 @@ ${f.video ? clip(t, f.id, f.alt) : picture(f.id, f.alt)}
 </article>`).join('\n');
   const s = t.shortcuts;
   const shortcuts = s.groups.map((g) => `<article><h3>${g.title}</h3>
-<ul>${g.keys.map(([key, name, does]) => `<li><kbd aria-hidden="true">${key}</kbd><span><b>${does}</b> <small>${name}</small></span></li>`).join('')}</ul>
+<ul>${g.keys.map(([key, name, does]) => `<li><kbd data-key="${key.replace('−', '-')}" aria-hidden="true">${key}</kbd><span><b>${does}</b> <small>${name}</small></span></li>`).join('')}</ul>
 <p>${g.text}</p>${g.since ? `<p class="since">${g.since}</p>` : ''}</article>`).join('\n');
   const c = t.coffee;
   const pills = PIX_AMOUNTS.map((a) => `<button type="button" data-amount="${a ?? ''}" aria-pressed="${a === null}">${a === null ? c.free : `R$ ${a}`}</button>`).join('');
@@ -135,7 +135,7 @@ ${features}
 ${callout(t.guideCallout, t.guide, 'how_to', '→')}
 </section>
 <section class="keys" id="shortcuts" data-section="shortcuts">
-<header><h2>${s.title}</h2><p>${s.lead}</p></header>
+<header><h2>${s.title}</h2><p>${s.lead} <b>${s.tryIt}</b></p></header>
 ${shortcuts}
 </section>
 <section class="faq" data-section="faq">

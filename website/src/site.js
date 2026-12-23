@@ -1,8 +1,10 @@
-// The site's behaviour: strings that ring under the pointer, the videos, and the PIX amounts.
+// The site's behaviour: strings that ring under the pointer, the videos, the shortcut keys and the PIX amounts.
 // Everything works without it: the videos have their own controls and the QR code takes any amount.
 import { buildPixPayload } from '/pix.js';
 import { renderQrSvg } from '/qr.js';
 import { setUpAnalytics, track, trackPage } from '/analytics.js';
+import { lightKeys } from '/keys.js';
+import { stepKey, textKey } from '/step-keys.js';
 
 setUpAnalytics();
 trackPage();
@@ -77,6 +79,8 @@ for (const video of document.querySelectorAll('.clip')) {
     }, { threshold: 0.25 }).observe(video);
   }
 }
+
+if (document.querySelector('kbd')) lightKeys(window, { stepKey, textKey });
 
 const coffee = document.querySelector('#coffee');
 if (coffee) {
