@@ -62,6 +62,15 @@ describe('website', () => {
     }
   });
 
+  it('shows the keyboard shortcuts on the home page, before the questions, with a name for each key', () => {
+    for (const [home, ...names] of [['index.html', 'vírgula', 'ponto', 'menos', 'mais'], ['en.html', 'comma', 'period', 'minus', 'plus']]) {
+      const section = read(home).match(/<section class="keys" id="shortcuts" data-section="shortcuts">[\s\S]*?<\/section>\n<section class="faq"/)?.[0] ?? '';
+      expect([...section.matchAll(/<kbd aria-hidden="true">(.)<\/kbd>/g)].map((m) => m[1])).toEqual([',', '.', '−', '+']);
+      for (const name of names) expect(section).toContain(`<small>${name}</small>`);
+      expect(section).toContain('2.3.2'); // the text size keys came with it
+    }
+  });
+
   it("shows the Spotify video on the home page and in What's new, instead of a picture", () => {
     for (const [page, key] of [['index.html', 'pt'], ['novidades.html', 'pt'], ['en.html', 'en'], ['en/whats-new.html', 'en']]) {
       expect(read(page)).toContain(`src="/video/spotify-${key}.mp4"`);
